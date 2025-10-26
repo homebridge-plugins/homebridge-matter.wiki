@@ -24,3 +24,9 @@
 - [HVAC (§9)](Section-9-HVAC)
 - [Robotic Devices (§12)](Section-12-Robotic)
 - [Custom Devices](Custom-Devices)
+
+### Help/About
+
+* [Support Request](https://github.com/bwp91/homebridge-matter/issues/new/choose)
+* [Changelog](https://github.com/bwp91/homebridge-matter/blob/latest/CHANGELOG.md)
+* [About Me](https://github.com/sponsors/bwp91)
