@@ -212,7 +212,7 @@ const mireds = accessory.clusters.colorControl.colorTemperatureMireds
 const kelvin = Math.round(1000000 / mireds)
 ```
 
-**Value Conversions**:
+#### Value Conversions
 
 ```typescript
 // Kelvin to Mireds
