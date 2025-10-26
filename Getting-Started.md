@@ -262,10 +262,3 @@ export class MyPlatform implements DynamicPlatformPlugin {
   }
 }
 ```
-
-## Next Steps
-
-- Learn about [State Management](State-Management) to read and update device state
-- Understand [Monitoring External Changes](Monitoring-External-Changes) to keep Matter in sync with your physical device
-- See device-specific examples in the [Device Reference](Devices-Lighting)
-- Review [Best Practices](Best-Practices) for production-ready code
