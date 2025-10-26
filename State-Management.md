@@ -248,9 +248,3 @@ api.matter.updateAccessoryState(
   }
 )
 ```
-
-## Next Steps
-
-- Learn about [Monitoring External Changes](Monitoring-External-Changes) to keep Matter in sync with your physical device
-- Review [Best Practices](Best-Practices) for state management
-- See the [API Reference](API-Reference) for complete method signatures
