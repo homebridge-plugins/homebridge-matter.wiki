@@ -145,18 +145,18 @@ clusters: {
 | Property                 | Value                                                                                                                                         |
 |--------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
 | **Device Type**          | `api.matter.deviceTypes.WindowCovering`                                                                                                       |
-| **Description**          | A motorized window covering with lift position control (e.g., blinds, shades, curtains).                                                      |
+| **Description**          | A motorised window covering with lift position control (e.g., blinds, shades, curtains).                                                      |
 | **Matter Specification** | § 8.3                                                                                                                                         |
 
 ### `WindowCovering` Cluster
 
-Controls lift position (and optionally tilt) of window coverings.
+Controls the lift position (and optionally the tilt) of window coverings.
 
 **IMPORTANT - Inverted Position Semantics**: The WindowCovering cluster uses **inverted percentage** values:
 - `0` = Fully **open** (100% open)
 - `10000` = Fully **closed** (0% open)
 
-This is opposite from intuitive expectation. You must convert between "open percentage" and Matter's "closed percentage" in both directions.
+This is the opposite of intuitive expectation. You must convert between "open percentage" and Matter's "closed percentage" in both directions.
 
 #### Attributes
 
@@ -167,7 +167,7 @@ This is opposite from intuitive expectation. You must convert between "open perc
 | `currentPositionTiltPercent100ths`  | number | 0-10000      | Current tilt angle (0=horizontal/open, 10000=vertical/closed) ¹  |
 | `targetPositionTiltPercent100ths`   | number | 0-10000      | Target tilt angle (0=horizontal/open, 10000=vertical/closed) ¹   |
 
-¹ Tilt attributes only present on Venetian blinds with tilt control
+¹ Tilt attributes are only present on Venetian blinds with tilt control
 
 #### Reading State
 
