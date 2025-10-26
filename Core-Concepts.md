@@ -330,9 +330,3 @@ mqttClient.on('message', (topic, message) => {
 ### Why No Automatic Detection?
 
 Your physical device is **not** a Matter device—it's a regular IoT device (HTTP, MQTT, cloud API, etc.). The virtual Matter device in Homebridge cannot magically detect when your physical device changes. You must explicitly tell Homebridge when changes occur.
-
-## Next Steps
-
-- Learn how to [implement your first Matter device](Getting-Started)
-- Understand [state management](State-Management) for reading and updating device state
-- See device-specific examples in the [Device Reference](Devices-Lighting)
