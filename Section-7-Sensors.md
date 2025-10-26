@@ -59,7 +59,7 @@ updateContactState(true) // Sends stateValue: false to Matter
 updateContactState(false) // Sends stateValue: true to Matter
 ```
 
-**Initial State**:
+#### Initial State
 
 ```typescript
 clusters: {
@@ -100,8 +100,8 @@ Detects occupancy using various sensing methods.
 ```typescript
 {
   pir: true,              // Passive infrared
-  ultrasonic: false,      // Ultrasonic
-  physicalContact: false, // Physical contact
+    ultrasonic: false,      // Ultrasonic
+    physicalContact: false, // Physical contact
 }
 ```
 
@@ -128,7 +128,7 @@ mqttClient.on('message', (topic, message) => {
 })
 ```
 
-**Initial State with PIR Sensor**:
+#### Initial State (with PIR Sensor)
 
 ```typescript
 // Configure OccupancySensor with PIR feature
@@ -139,19 +139,19 @@ const OccupancySensorWithPIR = api.matter.deviceTypes.MotionSensor.with(
 
 {
   deviceType: OccupancySensorWithPIR,
-  clusters: {
-    occupancySensing: {
-      occupancy: {
-        occupied: false,  // No occupancy detected initially
-      },
-      occupancySensorType: 0,  // PIR
+    clusters: {
+  occupancySensing: {
+    occupancy: {
+      occupied: false,  // No occupancy detected initially
+    },
+    occupancySensorType: 0,  // PIR
       occupancySensorTypeBitmap: {
-        pir: true,
+      pir: true,
         ultrasonic: false,
         physicalContact: false,
-      },
     },
   },
+},
 }
 ```
 
@@ -219,14 +219,14 @@ function updateIlluminance(lux: number) {
 updateIlluminance(500) // Sends value: ~27000
 ```
 
-**Initial State**:
+#### Initial State
 
 ```typescript
 clusters: {
   illuminanceMeasurement: {
     measuredValue: 5000,   // ~3.16 lux
-    minMeasuredValue: 1,   // Minimum
-    maxMeasuredValue: 65534, // Maximum
+      minMeasuredValue: 1,   // Minimum
+      maxMeasuredValue: 65534, // Maximum
   },
 }
 ```
@@ -285,14 +285,14 @@ function updateTemperature(celsius: number) {
 updateTemperature(21.5) // Sends value: 2150
 ```
 
-**Initial State**:
+#### Initial State
 
 ```typescript
 clusters: {
   temperatureMeasurement: {
     measuredValue: 2100,     // 21.00°C
-    minMeasuredValue: -5000, // -50.00°C
-    maxMeasuredValue: 10000, // 100.00°C
+      minMeasuredValue: -5000, // -50.00°C
+      maxMeasuredValue: 10000, // 100.00°C
   },
 }
 ```
@@ -351,14 +351,14 @@ function updateHumidity(percent: number) {
 updateHumidity(65.5) // Sends value: 6550
 ```
 
-**Initial State**:
+#### Initial State
 
 ```typescript
 clusters: {
   relativeHumidityMeasurement: {
     measuredValue: 5500,  // 55%
-    minMeasuredValue: 0,  // 0%
-    maxMeasuredValue: 10000, // 100%
+      minMeasuredValue: 0,  // 0%
+      maxMeasuredValue: 10000, // 100%
   },
 }
 ```
@@ -445,7 +445,7 @@ function updateCOState(state: 0 | 1 | 2) {
 updateSmokeState(2) // Critical
 ```
 
-**Initial State with Both Features**:
+#### Initial State (with Both Features)
 
 ```typescript
 // Configure Smoke/CO Alarm with both features
@@ -456,9 +456,9 @@ const SmokeSensorWithBoth = api.matter.deviceTypes.SmokeSensor.with(
 
 {
   deviceType: SmokeSensorWithBoth,
-  clusters: {
-    smokeCoAlarm: {
-      smokeState: 0,              // Normal
+    clusters: {
+  smokeCoAlarm: {
+    smokeState: 0,              // Normal
       coState: 0,                 // Normal
       batteryAlert: 0,            // Normal
       deviceMuted: 0,             // Not muted
@@ -470,8 +470,8 @@ const SmokeSensorWithBoth = api.matter.deviceTypes.SmokeSensor.with(
       contaminationState: 0,      // Normal
       smokeSensitivityLevel: 1,   // Standard sensitivity
       expressedState: 0,          // Normal
-    },
   },
+},
 }
 ```
 
@@ -529,7 +529,7 @@ updateLeakState(true) // Sends stateValue: true
 updateLeakState(false) // Sends stateValue: false
 ```
 
-**Initial State**:
+#### Initial State
 
 ```typescript
 clusters: {
