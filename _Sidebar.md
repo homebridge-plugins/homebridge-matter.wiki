@@ -16,10 +16,11 @@
 - [Value Conversions](https://github.com/homebridge-plugins/homebridge-matter/wiki/Value-Conversions)
 
 ### Device Reference
-- [Lighting Devices](https://github.com/homebridge-plugins/homebridge-matter/wiki/Devices-Lighting)
-- [Switches & Outlets](https://github.com/homebridge-plugins/homebridge-matter/wiki/Devices-Switches-Outlets)
-- [Sensors](https://github.com/homebridge-plugins/homebridge-matter/wiki/Devices-Sensors)
-- [HVAC Devices](https://github.com/homebridge-plugins/homebridge-matter/wiki/Devices-HVAC)
-- [Security Devices](https://github.com/homebridge-plugins/homebridge-matter/wiki/Devices-Security)
-- [Window Coverings](https://github.com/homebridge-plugins/homebridge-matter/wiki/Devices-Window-Coverings)
-- [Appliances](https://github.com/homebridge-plugins/homebridge-matter/wiki/Devices-Appliances)
+- [Lighting Devices (§4)](Section-4-Lighting)
+- [Smart Plugs/Actuators (§5)](Section-5-Smart-Plugs)
+- [Switches & Controllers (§6)](Section-6-Switches)**
+- [Sensors (§7)](Section-7-Sensors)
+- [Closure Devices (§8)](Section-8-Closure)
+- [HVAC (§9)](Section-9-HVAC)
+- [Robotic Devices (§12)](Section-12-Robotic)
+- [Custom Devices](Custom-Devices)
