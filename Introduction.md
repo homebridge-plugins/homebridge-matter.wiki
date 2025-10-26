@@ -5,11 +5,12 @@ The Homebridge Matter API allows you to create **virtual Matter devices** that b
 ## Quick Navigation
 
 ### Getting Started
+- **[Enabling Matter](Enabling-Matter)** - Set up Matter in the Homebridge UI
+
+### Development Guide
 - **[Core Concepts](Core-Concepts)** - Understand Matter architecture and how it compares to HAP
 - **[Getting Started](Getting-Started)** - Your first Matter device implementation
 - **[State Management](State-Management)** - Reading and updating device state
-
-### Development Guide
 - **[Monitoring External Changes](Monitoring-External-Changes)** - Keep Matter devices in sync with physical devices
 - **[Best Practices](Best-Practices)** - Recommended patterns and common pitfalls
 - **[Advanced Patterns](Advanced-Patterns)** - Multi-component devices and custom implementations
