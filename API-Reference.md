@@ -49,6 +49,52 @@ if (api.isMatterEnabled()) {
 - Conditional accessory registration
 - User feedback about Matter status
 
+### Matter Accessory Event Types
+
+#### `MatterAccessoryEventTypes`
+
+Event constants for Matter accessory lifecycle events (external accessories only).
+
+**Type:** `enum`
+
+**Available Events:**
+- `READY` - Matter server is running and accessory is available on the network
+- `COMMISSIONED` - A controller has paired with the accessory
+- `DECOMMISSIONED` - A controller has unpaired from the accessory
+
+**Usage:**
+```typescript
+import { MatterAccessoryEventTypes } from 'homebridge'
+
+// Listen for ready event
+accessory._eventEmitter?.on(MatterAccessoryEventTypes.READY, (port: number) => {
+  log.info(`Accessory ready on port ${port}`)
+})
+
+// Listen for commissioning events
+accessory._eventEmitter?.on(MatterAccessoryEventTypes.COMMISSIONED, () => {
+  log.info('Accessory paired')
+})
+
+accessory._eventEmitter?.on(MatterAccessoryEventTypes.DECOMMISSIONED, () => {
+  log.warn('Accessory unpaired')
+})
+```
+
+**HAP Equivalents:**
+- `READY` → `AccessoryEventTypes.ADVERTISED`
+- `COMMISSIONED` → `AccessoryEventTypes.PAIRED`
+- `DECOMMISSIONED` → `AccessoryEventTypes.UNPAIRED`
+
+**Important:**
+- Only available for accessories published via `api.matter.publishExternalAccessories()`
+- Not available for accessories registered via `api.matter.registerPlatformAccessories()`
+- The `_eventEmitter` property is undefined for non-external accessories
+
+**See:** [External Accessory Lifecycle](Appliances#external-accessory-lifecycle) for complete examples
+
+---
+
 ### Matter API Properties
 
 All properties are accessed via `api.matter.*`
@@ -340,6 +386,53 @@ api.matter.publishExternalAccessories(PLUGIN_NAME, accessories)
 
 **Similar to:** HAP's `api.publishExternalAccessories()`
 
+**Lifecycle Events:**
+
+When using `publishExternalAccessories()`, accessories have a `_eventEmitter` property that emits lifecycle events. This allows plugins to know when accessories are ready for state updates and device integration.
+
+**Available Events** (via `MatterAccessoryEventTypes`):
+- `READY` - Emitted when Matter server is running and accessory is available on network
+- `COMMISSIONED` - Emitted when a controller pairs with the accessory
+- `DECOMMISSIONED` - Emitted when a controller unpairs from the accessory
+
+**Usage:**
+```typescript
+import { MatterAccessoryEventTypes } from 'homebridge'
+
+const accessory = {
+  uuid: api.matter.uuid.generate('robot-vacuum'),
+  displayName: 'Robot Vacuum',
+  deviceType: api.matter.deviceTypes.RoboticVacuumCleaner,
+  // ...
+}
+
+// Publish externally
+api.matter.publishExternalAccessories(PLUGIN_NAME, [accessory])
+
+// Listen for when accessory is ready
+accessory._eventEmitter?.on(MatterAccessoryEventTypes.READY, (port: number) => {
+  log.info(`Accessory ready on port ${port}`)
+  // NOW safe to start device polling, webhooks, state updates, etc.
+})
+
+// Listen for commissioning events (optional)
+accessory._eventEmitter?.on(MatterAccessoryEventTypes.COMMISSIONED, () => {
+  log.info('Accessory paired with a controller')
+})
+
+accessory._eventEmitter?.on(MatterAccessoryEventTypes.DECOMMISSIONED, () => {
+  log.warn('Accessory unpaired from controller')
+})
+```
+
+**Important Notes:**
+- Event emitter is only available for **external accessories**
+- For `registerPlatformAccessories()`, `_eventEmitter` is `undefined`
+- The `READY` event is equivalent to HAP's `ADVERTISED` event
+- Wait for `READY` before making state updates or starting device integration
+
+**See:** [Robotic Vacuum Example](Appliances#robotic-vacuum-cleaner) for complete implementation
+
 #### `api.matter.updateAccessoryState()`
 
 Update accessory cluster state when device changes externally (Flow B).
@@ -391,7 +484,7 @@ api.matter.updateAccessoryState(
   uuid,
   api.matter.clusterNames.OnOff,
   { onOff: true },
-  'outlet-2'  // Part ID
+  'outlet-2' // Part ID
 )
 ```
 
@@ -457,7 +550,7 @@ if (colorState?.colorMode === api.matter.types.ColorControl.ColorMode.ColorTempe
 const outlet2State = api.matter.getAccessoryState(
   uuid,
   api.matter.clusterNames.OnOff,
-  'outlet-2'  // Part ID
+  'outlet-2' // Part ID
 )
 if (outlet2State?.onOff) {
   log.info('Outlet 2 is currently on')
