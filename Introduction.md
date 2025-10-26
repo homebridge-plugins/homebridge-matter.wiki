@@ -60,15 +60,3 @@ If you're familiar with HomeKit Accessory Protocol (HAP):
 | **Characteristic** | **Attribute** | A property (On, Brightness, Temperature, etc.) |
 
 The main difference: Matter uses a **declarative configuration** approach (define everything upfront) instead of HAP's object-oriented approach (add services, set characteristics).
-
-## Getting Help
-
-- Found a bug? [Report an issue](https://github.com/homebridge-plugins/homebridge-matter/issues)
-- Need help? Check the [Best Practices](Best-Practices) guide
-- Want to implement a specific device? See the [Device Reference](Devices-Lighting)
-
-## Additional Resources
-
-- [Matter Specification](https://csa-iot.org/all-solutions/matter/)
-- [Homebridge Documentation](https://developers.homebridge.io/)
-- [Homebridge Plugin Development](https://developers.homebridge.io/#/api/platform-plugins)
