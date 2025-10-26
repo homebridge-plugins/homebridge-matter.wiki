@@ -367,27 +367,3 @@ If you prefer a single tile with internal state management instead of separate e
 2. Manage component states internally in your class
 3. Provide custom methods for component control
 4. Note: This won't provide separate Matter endpoints, just logical organisation within your code
-
----
-
-## Next Steps
-
-Now that you understand advanced patterns for complex devices, explore these related topics:
-
-### Device Reference
-- [Lighting Devices](Devices-Lighting) - On/Off, Dimmable, Color Temperature, and Color Lights
-- [Switches & Outlets](Devices-Switches-Outlets) - Smart switches and power outlets
-- [Sensors](Devices-Sensors) - Contact, Motion, Temperature, and more
-- [HVAC Devices](Devices-HVAC) - Thermostats and fans
-- [Security Devices](Devices-Security) - Door locks
-- [Window Coverings](Devices-Window-Coverings) - Blinds and shades
-- [Appliances](Devices-Appliances) - Robotic vacuum cleaners
-
-### API Reference
-- [API Reference](API-Reference) - Complete API documentation
-- [Core Concepts](Core-Concepts) - Understanding Matter architecture
-- [State Management](State-Management) - Reading and updating state
-
-### Best Practices
-- [Best Practices](Best-Practices) - Error handling, logging, and optimization
-- [Monitoring External Changes](Monitoring-External-Changes) - Keeping Matter in sync with physical devices
