@@ -271,3 +271,157 @@ api.matter.publishExternalAccessories(PLUGIN_NAME, accessories)
 
 // This creates a dedicated Matter bridge with its own QR code
 ```
+
+---
+
+### External Accessory Lifecycle
+
+**IMPORTANT:** When using `publishExternalAccessories()`, accessories are published asynchronously. You **must** wait for the `READY` event before making state updates or starting device integration.
+
+#### The Publishing Flow
+
+1. `publishExternalAccessories()` is called (returns immediately)
+2. Homebridge starts a Matter server for the accessory (async)
+3. `READY` event is emitted when server is running
+4. **NOW** safe to update state and integrate with your device
+
+#### Listening for Events
+
+```typescript
+import { MatterAccessoryEventTypes } from 'homebridge'
+
+const accessory = {
+  uuid: api.matter.uuid.generate('robot-vacuum'),
+  displayName: 'Robot Vacuum',
+  deviceType: api.matter.deviceTypes.RoboticVacuumCleaner,
+  // ... clusters, handlers, etc.
+}
+
+// Publish the accessory
+api.matter.publishExternalAccessories(PLUGIN_NAME, [accessory])
+
+// Listen for the READY event
+accessory._eventEmitter?.on(MatterAccessoryEventTypes.READY, (port: number) => {
+  log.info(`Robot vacuum is ready on port ${port}`)
+
+  // NOW it's safe to:
+  // - Start polling your device's API
+  // - Set up webhook listeners
+  // - Make initial state updates
+  // - Connect to device via network/serial/USB
+
+  // Example: Initial state sync
+  const currentState = await myVacuumAPI.getCurrentState()
+  api.matter.updateAccessoryState(
+    accessory.uuid,
+    api.matter.clusterNames.RvcOperationalState,
+    { operationalState: currentState.operationalState }
+  )
+
+  // Example: Start device polling
+  setInterval(async () => {
+    const state = await myVacuumAPI.getState()
+    api.matter.updateAccessoryState(
+      accessory.uuid,
+      api.matter.clusterNames.RvcOperationalState,
+      { operationalState: state.operationalState }
+    )
+  }, 30000) // Poll every 30 seconds
+})
+
+// Listen for commissioning events (optional, for logging)
+accessory._eventEmitter?.on(MatterAccessoryEventTypes.COMMISSIONED, () => {
+  log.info('Robot vacuum paired with a controller')
+})
+
+accessory._eventEmitter?.on(MatterAccessoryEventTypes.DECOMMISSIONED, () => {
+  log.warn('Robot vacuum unpaired from controller')
+})
+```
+
+#### Guarding State Updates
+
+To prevent errors when state updates are called before the accessory is ready, use an `isReady` flag:
+
+```typescript
+class VacuumAccessory {
+  private isReady = false
+  private uuid: string
+
+  constructor(api: API, log: Logger) {
+    this.uuid = api.matter.uuid.generate('robot-vacuum')
+
+    const accessory = {
+      uuid: this.uuid,
+      displayName: 'Robot Vacuum',
+      deviceType: api.matter.deviceTypes.RoboticVacuumCleaner,
+      clusters: { /* ... */ },
+      handlers: { /* ... */ },
+    }
+
+    // Publish externally
+    api.matter.publishExternalAccessories(PLUGIN_NAME, [accessory])
+
+    // Set up event listener
+    accessory._eventEmitter?.on(MatterAccessoryEventTypes.READY, (port: number) => {
+      log.info(`Robot vacuum ready on port ${port}`)
+      this.isReady = true
+
+      // Start device integration
+      this.startDeviceIntegration()
+    })
+  }
+
+  // Update methods with guards
+  updateOperationalState(state: number) {
+    // Guard: Don't update state if not ready yet
+    if (!this.isReady) {
+      log.warn('Cannot update operational state - accessory not ready yet')
+      return
+    }
+
+    api.matter.updateAccessoryState(
+      this.uuid,
+      api.matter.clusterNames.RvcOperationalState,
+      { operationalState: state }
+    )
+  }
+
+  updateRunMode(mode: number) {
+    // Guard: Don't update state if not ready yet
+    if (!this.isReady) {
+      log.warn('Cannot update run mode - accessory not ready yet')
+      return
+    }
+
+    api.matter.updateAccessoryState(
+      this.uuid,
+      api.matter.clusterNames.RvcRunMode,
+      { currentMode: mode }
+    )
+  }
+
+  private async startDeviceIntegration() {
+    // Initial state sync
+    const state = await myVacuumAPI.getCurrentState()
+    this.updateOperationalState(state.operationalState)
+    this.updateRunMode(state.runMode)
+
+    // Set up webhooks/polling
+    myVacuumAPI.onStateChange((newState) => {
+      // These updates are safe because isReady is true
+      this.updateOperationalState(newState.operationalState)
+      this.updateRunMode(newState.runMode)
+    })
+  }
+}
+```
+
+**Key Points:**
+- ✅ **DO** wait for `READY` event before state updates
+- ✅ **DO** use an `isReady` flag to guard update methods
+- ✅ **DO** start device integration after `READY` fires
+- ❌ **DON'T** call `updateAccessoryState()` before `READY`
+- ❌ **DON'T** start polling/webhooks before `READY`
+
+**HAP Equivalent:** This is similar to listening for `AccessoryEventTypes.ADVERTISED` on HAP external accessories.
