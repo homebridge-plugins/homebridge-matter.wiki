@@ -4,12 +4,12 @@ The Homebridge Matter API allows you to create **virtual Matter devices** that b
 
 ## Quick Navigation
 
-### For Beginners
+### Getting Started
 - **[Core Concepts](Core-Concepts)** - Understand Matter architecture and how it compares to HAP
 - **[Getting Started](Getting-Started)** - Your first Matter device implementation
 - **[State Management](State-Management)** - Reading and updating device state
 
-### For Developers
+### Development Guide
 - **[Monitoring External Changes](Monitoring-External-Changes)** - Keep Matter devices in sync with physical devices
 - **[Best Practices](Best-Practices)** - Recommended patterns and common pitfalls
 - **[Advanced Patterns](Advanced-Patterns)** - Multi-component devices and custom implementations
@@ -19,15 +19,16 @@ The Homebridge Matter API allows you to create **virtual Matter devices** that b
 - **[Matter Types](Matter-Types)** - Type definitions and constants
 - **[Value Conversions](Value-Conversions)** - Converting between Matter values and standard units
 
-### Device Implementations
+### Device Reference
 Detailed examples for every supported device type:
-- **[Lighting Devices](Devices-Lighting)** - On/Off, Dimmable, Color Temperature, and Color Lights
-- **[Switches & Outlets](Devices-Switches-Outlets)** - Smart switches and power outlets
-- **[Sensors](Devices-Sensors)** - Contact, Motion, Temperature, Humidity, Smoke, and Leak sensors
-- **[HVAC Devices](Devices-HVAC)** - Thermostats and fans
-- **[Security Devices](Devices-Security)** - Door locks
-- **[Window Coverings](Devices-Window-Coverings)** - Blinds, shades, and curtains
-- **[Appliances](Devices-Appliances)** - Robotic vacuum cleaners
+- **[Lighting Devices (§4)](Section-4-Lighting)** - On/Off, Dimmable, Colour Temperature, and Colour Lights
+- **[Smart Plugs/Actuators (§5)](Section-5-Smart-Plugs)** - On/Off Outlets
+- **[Switches & Controllers (§6)](Section-6-Switches)** - On/Off Switches
+- **[Sensors (§7)](Section-7-Sensors)** - Contact, Occupancy, Light, Temperature, Humidity, Smoke, and Leak
+- **[Closure Devices (§8)](Section-8-Closure)** - Door Locks, Window Blinds, and Venetian Blinds
+- **[HVAC (§9)](Section-9-HVAC)** - Thermostats and Fans
+- **[Robotic Devices (§12)](Section-12-Robotic)** - Robotic Vacuum Cleaners
+- **[Custom Devices](Custom-Devices)** - Power Strip
 
 ## Key Concepts
 
