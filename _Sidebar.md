@@ -1,10 +1,11 @@
 ### Getting Started
 - [Home](https://github.com/homebridge-plugins/homebridge-matter/wiki/Home)
+- [Enabling Matter](https://github.com/homebridge-plugins/homebridge-matter/wiki/Enabling-Matter)
+
+### Development Guide
 - [Introduction](https://github.com/homebridge-plugins/homebridge-matter/wiki/Introduction)
 - [Core Concepts](https://github.com/homebridge-plugins/homebridge-matter/wiki/Core-Concepts)
 - [Getting Started](https://github.com/homebridge-plugins/homebridge-matter/wiki/Getting-Started)
-
-### Development Guide
 - [State Management](https://github.com/homebridge-plugins/homebridge-matter/wiki/State-Management)
 - [Monitoring External Changes](https://github.com/homebridge-plugins/homebridge-matter/wiki/Monitoring-External-Changes)
 - [Best Practices](https://github.com/homebridge-plugins/homebridge-matter/wiki/Best-Practices)
