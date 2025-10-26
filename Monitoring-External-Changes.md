@@ -187,9 +187,3 @@ function connectMQTT() {
   return client
 }
 ```
-
-## Next Steps
-
-- Review [Best Practices](Best-Practices) for production-ready monitoring
-- See [State Management](State-Management) for updating state effectively
-- Check device-specific examples in the [Device Reference](Devices-Lighting)
