@@ -1,4 +1,4 @@
-# Custom Devices
+## Custom Devices
 
 Custom device examples demonstrating advanced patterns and use cases.
 
