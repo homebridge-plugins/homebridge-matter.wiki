@@ -18,7 +18,7 @@
 ### Device Reference
 - [Lighting Devices (§4)](Section-4-Lighting)
 - [Smart Plugs/Actuators (§5)](Section-5-Smart-Plugs)
-- [Switches & Controllers (§6)](Section-6-Switches)**
+- [Switches & Controllers (§6)](Section-6-Switches)
 - [Sensors (§7)](Section-7-Sensors)
 - [Closure Devices (§8)](Section-8-Closure)
 - [HVAC (§9)](Section-9-HVAC)
