@@ -1,6 +1,6 @@
 ## Sensors
 
-This guide covers Matter device types for various sensors including contact, occupancy, light, temperature, humidity, smoke/CO alarm, and water leak detectors.
+This guide covers Matter device types for various sensors, including contact, occupancy, light, temperature, humidity, smoke/CO alarm, and water leak detectors.
 
 ---
 
@@ -20,7 +20,7 @@ Represents the contact sensor state using a boolean value.
 - `true` = Contact **closed** / Normal state (door/window is closed)
 - `false` = Contact **open** / Triggered state (door/window is open)
 
-This is opposite from intuitive expectation, so you must invert values when updating state.
+This is the opposite of intuitive expectation, so you must invert values when updating the state.
 
 #### Attributes
 
@@ -39,7 +39,7 @@ const isOpen = !stateValue // Invert to get intuitive open/closed
 #### Updating State
 
 ```typescript
-// When your physical sensor reports state change
+// When your physical sensor reports a state change
 function updateContactState(isOpen: boolean) {
   // IMPORTANT: Invert the value!
   // Matter BooleanState: false = open/triggered, true = closed/normal
@@ -100,8 +100,8 @@ Detects occupancy using various sensing methods.
 ```typescript
 {
   pir: true,              // Passive infrared
-    ultrasonic: false,      // Ultrasonic
-    physicalContact: false, // Physical contact
+  ultrasonic: false,      // Ultrasonic
+  physicalContact: false, // Physical contact
 }
 ```
 
@@ -202,7 +202,7 @@ log.info(`Light level: ${lux.toFixed(1)} lux`)
 #### Updating State
 
 ```typescript
-// When your physical sensor reports new light level
+// When your physical sensor reports a new light level
 function updateIlluminance(lux: number) {
   const value = Math.round(10000 * Math.log10(lux))
 
@@ -268,7 +268,7 @@ log.info(`Temperature: ${celsius}°C`)
 #### Updating State
 
 ```typescript
-// When your physical sensor reports new temperature
+// When your physical sensor reports a new temperature
 function updateTemperature(celsius: number) {
   const value = Math.round(celsius * 100)
 
@@ -291,8 +291,8 @@ updateTemperature(21.5) // Sends value: 2150
 clusters: {
   temperatureMeasurement: {
     measuredValue: 2100,     // 21.00°C
-      minMeasuredValue: -5000, // -50.00°C
-      maxMeasuredValue: 10000, // 100.00°C
+    minMeasuredValue: -5000, // -50.00°C
+    maxMeasuredValue: 10000, // 100.00°C
   },
 }
 ```
@@ -356,9 +356,9 @@ updateHumidity(65.5) // Sends value: 6550
 ```typescript
 clusters: {
   relativeHumidityMeasurement: {
-    measuredValue: 5500,  // 55%
-      minMeasuredValue: 0,  // 0%
-      maxMeasuredValue: 10000, // 100%
+    measuredValue: 5500,     // 55%
+    minMeasuredValue: 0,     // 0%
+    maxMeasuredValue: 10000, // 100%
   },
 }
 ```
@@ -459,17 +459,17 @@ const SmokeSensorWithBoth = api.matter.deviceTypes.SmokeSensor.with(
     clusters: {
   smokeCoAlarm: {
     smokeState: 0,              // Normal
-      coState: 0,                 // Normal
-      batteryAlert: 0,            // Normal
-      deviceMuted: 0,             // Not muted
-      testInProgress: false,      // No test running
-      hardwareFaultAlert: false,  // No fault
-      endOfServiceAlert: 0,       // Normal
-      interconnectSmokeAlarm: 0,  // Normal
-      interconnectCoAlarm: 0,     // Normal
-      contaminationState: 0,      // Normal
-      smokeSensitivityLevel: 1,   // Standard sensitivity
-      expressedState: 0,          // Normal
+    coState: 0,                 // Normal
+    batteryAlert: 0,            // Normal
+    deviceMuted: 0,             // Not muted
+    testInProgress: false,      // No test running
+    hardwareFaultAlert: false,  // No fault
+    endOfServiceAlert: 0,       // Normal
+    interconnectSmokeAlarm: 0,  // Normal
+    interconnectCoAlarm: 0,     // Normal
+    contaminationState: 0,      // Normal
+    smokeSensitivityLevel: 1,   // Standard sensitivity
+    expressedState: 0,          // Normal
   },
 },
 }
