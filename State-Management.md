@@ -35,13 +35,13 @@ Use the API method when you don't have a reference to the accessory object:
 
 ```typescript
 // Read state by UUID
-const state = api.matter.getAccessoryState(uuid, api.matter.clusterNames.OnOff)
+const state = await api.matter.getAccessoryState(uuid, api.matter.clusterNames.OnOff)
 if (state) {
   const isOn = state.onOff // boolean
 }
 
 // Read brightness
-const levelState = api.matter.getAccessoryState(uuid, api.matter.clusterNames.LevelControl)
+const levelState = await api.matter.getAccessoryState(uuid, api.matter.clusterNames.LevelControl)
 if (levelState) {
   const level = levelState.currentLevel // 1-254
 }
