@@ -108,7 +108,7 @@ handlers: {
 ```typescript
 // Update lock state
 function updateLockState(state: 0 | 1 | 2) {
-  api.matter.updateAccessoryState(
+ await api.matter.updateAccessoryState(
     uuid,
     api.matter.clusterNames.DoorLock,
     { lockState: state }
@@ -241,7 +241,7 @@ handlers: {
       log.info('Opening blind')
       await myBlindAPI.open()
       // Update state after physical device confirms
-      api.matter.updateAccessoryState(
+     await api.matter.updateAccessoryState(
         uuid,
         api.matter.clusterNames.WindowCovering,
         {
@@ -258,7 +258,7 @@ handlers: {
       log.info('Closing blind')
       await myBlindAPI.close()
       // Update state after physical device confirms
-      api.matter.updateAccessoryState(
+     await api.matter.updateAccessoryState(
         uuid,
         api.matter.clusterNames.WindowCovering,
         {
@@ -305,7 +305,7 @@ function updateBlindPosition(openPercent: number) {
   const closedPercent = 100 - openPercent // Invert!
   const value = Math.round(closedPercent * 100)
 
-  api.matter.updateAccessoryState(
+ await api.matter.updateAccessoryState(
     uuid,
     api.matter.clusterNames.WindowCovering,
     {
@@ -325,7 +325,7 @@ function updateTiltPosition(degrees: number) {
   // Convert degrees (0-90) to Matter's tilt percentage (0=horizontal, 10000=vertical)
   const value = Math.round((degrees / 90) * 10000)
 
-  api.matter.updateAccessoryState(
+ await api.matter.updateAccessoryState(
     uuid,
     api.matter.clusterNames.WindowCovering,
     {
