@@ -60,7 +60,7 @@ if (levelState) {
 Use `updateAccessoryState()` to manually update cluster attributes:
 
 ```typescript
-api.matter.updateAccessoryState(
+await api.matter.updateAccessoryState(
   accessory.uuid, // UUID of the accessory
   api.matter.clusterNames.OnOff, // Cluster name (use constants!)
   { onOff: true } // New attribute values
@@ -116,7 +116,7 @@ handlers: {
       await myVacuumAPI.pause()
 
       // ✅ MUST manually update - Homebridge can't infer this!
-      api.matter.updateAccessoryState(
+      await api.matter.updateAccessoryState(
         uuid,
         api.matter.clusterNames.RvcOperationalState,
         { operationalState: 2 } // 2 = Paused
@@ -138,14 +138,14 @@ handlers: {
 
       // ✅ VALID: Update brightness as a side effect
       // The light physically resets to 100%, so update Matter to match
-      api.matter.updateAccessoryState(
+      await api.matter.updateAccessoryState(
         accessory.uuid,
         api.matter.clusterNames.LevelControl,
         { currentLevel: 254 }  // 100% brightness
       )
 
       // ❌ WRONG: Don't update onOff - it's automatically updated
-      // api.matter.updateAccessoryState(
+      // await api.matter.updateAccessoryState(
       //   accessory.uuid,
       //   api.matter.clusterNames.OnOff,
       //   { onOff: true }  // Redundant and unnecessary
@@ -224,21 +224,21 @@ Update each cluster separately:
 
 ```typescript
 // Update power state
-api.matter.updateAccessoryState(
+await api.matter.updateAccessoryState(
   accessory.uuid,
   api.matter.clusterNames.OnOff,
   { onOff: true }
 )
 
 // Update brightness
-api.matter.updateAccessoryState(
+await api.matter.updateAccessoryState(
   accessory.uuid,
   api.matter.clusterNames.LevelControl,
   { currentLevel: 200 }
 )
 
 // Update multiple attributes in the same cluster
-api.matter.updateAccessoryState(
+await api.matter.updateAccessoryState(
   accessory.uuid,
   api.matter.clusterNames.ColorControl,
   {
