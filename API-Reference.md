@@ -152,7 +152,7 @@ api.matter.updateAccessoryState(
   { onOff: true }
 )
 
-const state = api.matter.getAccessoryState(
+const state = await api.matter.getAccessoryState(
   uuid,
   api.matter.clusterNames.LevelControl
 )
