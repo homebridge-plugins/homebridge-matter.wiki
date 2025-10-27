@@ -49,50 +49,6 @@ if (api.isMatterEnabled()) {
 - Conditional accessory registration
 - User feedback about Matter status
 
-### Matter Accessory Event Types
-
-#### `MatterAccessoryEventTypes`
-
-Event constants for Matter accessory lifecycle events (external accessories only).
-
-**Type:** `enum`
-
-**Available Events:**
-- `READY` - Matter server is running and accessory is available on the network
-- `COMMISSIONED` - A controller has paired with the accessory
-- `DECOMMISSIONED` - A controller has unpaired from the accessory
-
-**Usage:**
-```typescript
-import { MatterAccessoryEventTypes } from 'homebridge'
-
-// Listen for ready event
-accessory._eventEmitter?.on(MatterAccessoryEventTypes.READY, (port: number) => {
-  log.info(`Accessory ready on port ${port}`)
-})
-
-// Listen for commissioning events
-accessory._eventEmitter?.on(MatterAccessoryEventTypes.COMMISSIONED, () => {
-  log.info('Accessory paired')
-})
-
-accessory._eventEmitter?.on(MatterAccessoryEventTypes.DECOMMISSIONED, () => {
-  log.warn('Accessory unpaired')
-})
-```
-
-**HAP Equivalents:**
-- `READY` → `AccessoryEventTypes.ADVERTISED`
-- `COMMISSIONED` → `AccessoryEventTypes.PAIRED`
-- `DECOMMISSIONED` → `AccessoryEventTypes.UNPAIRED`
-
-**Important:**
-- Only available for accessories published via `api.matter.publishExternalAccessories()`
-- Not available for accessories registered via `api.matter.registerPlatformAccessories()`
-- The `_eventEmitter` property is undefined for non-external accessories
-
-**See:** [External Accessory Lifecycle](Appliances#external-accessory-lifecycle) for complete examples
-
 ---
 
 ### Matter API Properties
@@ -268,11 +224,11 @@ Register Matter accessories with the platform (standard registration method).
 
 **Signature:**
 ```typescript
-registerPlatformAccessories(
+async registerPlatformAccessories(
   pluginIdentifier: string,
   platformName: string,
   accessories: MatterAccessory[]
-): void
+): Promise<void>
 ```
 
 **Parameters:**
@@ -294,8 +250,10 @@ const accessories = [
   }
 ]
 
-api.matter.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, accessories)
+await api.matter.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, accessories)
 ```
+
+**Important:** Unlike the HAP equivalent, this method is **async** and must be awaited.
 
 **When to use:**
 - Standard accessory registration
@@ -310,11 +268,11 @@ Unregister Matter accessories by UUID.
 
 **Signature:**
 ```typescript
-unregisterPlatformAccessories(
+async unregisterPlatformAccessories(
   pluginIdentifier: string,
   platformName: string,
   accessories: MatterAccessory[]
-): void
+): Promise<void>
 ```
 
 **Parameters:**
@@ -329,109 +287,62 @@ const accessoriesToRemove = [
   { uuid: 'XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX' }
 ]
 
-api.matter.unregisterPlatformAccessories(
+await api.matter.unregisterPlatformAccessories(
   PLUGIN_NAME,
   PLATFORM_NAME,
   accessoriesToRemove
 )
 ```
 
+**Important:** Unlike the HAP equivalent, this method is **async** and must be awaited.
+
 **When to use:**
 - Removing accessories from Homebridge
 - Cleanup during plugin shutdown
 - User-initiated accessory removal
 
-#### `api.matter.publishExternalAccessories()`
+#### `api.matter.updatePlatformAccessories()`
 
-Publish accessories on dedicated Matter bridges (isolated from other accessories).
+Update existing Matter accessories with new configuration.
 
 **Signature:**
 ```typescript
-publishExternalAccessories(
-  pluginIdentifier: string,
+async updatePlatformAccessories(
   accessories: MatterAccessory[]
-): void
+): Promise<void>
 ```
 
 **Parameters:**
-- `pluginIdentifier` - Plugin identifier
-- `accessories` - Array of accessories to publish externally
+- `accessories` - Array of accessories to update (must include `uuid`)
 
 **Usage:**
 ```typescript
-const accessories = [
+const accessoriesToUpdate = [
   {
-    uuid: api.matter.uuid.generate('robot-vacuum'),
-    displayName: 'Robot Vacuum',
-    deviceType: api.matter.deviceTypes.RoboticVacuumCleaner,
-    // ...
+    uuid: 'XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX',
+    displayName: 'Updated Light Name',
+    // ... other updated properties
   }
 ]
 
-// Publish on dedicated bridge
-api.matter.publishExternalAccessories(PLUGIN_NAME, accessories)
+await api.matter.updatePlatformAccessories(accessoriesToUpdate)
 ```
+
+**Important:** Unlike the HAP equivalent, this method is **async** and must be awaited.
 
 **When to use:**
-- Robotic Vacuum Cleaners (required by Apple Home)
-- Cameras and video doorbells
-- Devices requiring isolation
-- Testing single accessories
+- Updating accessory configuration
+- Changing accessory display name
+- Modifying accessory metadata
 
-**Behavior:**
-- Each accessory gets its own Matter server instance
-- Separate port allocation (e.g., 5541, 5542, etc.)
-- Independent QR codes for commissioning
-- Complete isolation from other accessories
+**QR Codes:**
 
-**Similar to:** HAP's `api.publishExternalAccessories()`
+Certain device types will be registered with their own unique QR codes when using `registerPlatformAccessories()`:
+- Robotic Vacuum Cleaners
+- Cameras (when supported)
+- Video Doorbells (when supported)
 
-**Lifecycle Events:**
-
-When using `publishExternalAccessories()`, accessories have a `_eventEmitter` property that emits lifecycle events. This allows plugins to know when accessories are ready for state updates and device integration.
-
-**Available Events** (via `MatterAccessoryEventTypes`):
-- `READY` - Emitted when Matter server is running and accessory is available on network
-- `COMMISSIONED` - Emitted when a controller pairs with the accessory
-- `DECOMMISSIONED` - Emitted when a controller unpairs from the accessory
-
-**Usage:**
-```typescript
-import { MatterAccessoryEventTypes } from 'homebridge'
-
-const accessory = {
-  uuid: api.matter.uuid.generate('robot-vacuum'),
-  displayName: 'Robot Vacuum',
-  deviceType: api.matter.deviceTypes.RoboticVacuumCleaner,
-  // ...
-}
-
-// Publish externally
-api.matter.publishExternalAccessories(PLUGIN_NAME, [accessory])
-
-// Listen for when accessory is ready
-accessory._eventEmitter?.on(MatterAccessoryEventTypes.READY, (port: number) => {
-  log.info(`Accessory ready on port ${port}`)
-  // NOW safe to start device polling, webhooks, state updates, etc.
-})
-
-// Listen for commissioning events (optional)
-accessory._eventEmitter?.on(MatterAccessoryEventTypes.COMMISSIONED, () => {
-  log.info('Accessory paired with a controller')
-})
-
-accessory._eventEmitter?.on(MatterAccessoryEventTypes.DECOMMISSIONED, () => {
-  log.warn('Accessory unpaired from controller')
-})
-```
-
-**Important Notes:**
-- Event emitter is only available for **external accessories**
-- For `registerPlatformAccessories()`, `_eventEmitter` is `undefined`
-- The `READY` event is equivalent to HAP's `ADVERTISED` event
-- Wait for `READY` before making state updates or starting device integration
-
-**See:** [Robotic Vacuum Example](Appliances#robotic-vacuum-cleaner) for complete implementation
+These devices appear with separate QR codes for pairing, even though they use the standard registration method.
 
 #### `api.matter.updateAccessoryState()`
 
@@ -439,12 +350,12 @@ Update accessory cluster state when device changes externally (Flow B).
 
 **Signature:**
 ```typescript
-updateAccessoryState(
+async updateAccessoryState(
   uuid: string,
   cluster: string,
   attributes: Record<string, any>,
   partId?: string
-): void
+): Promise<void>
 ```
 
 **Parameters:**
@@ -456,21 +367,21 @@ updateAccessoryState(
 **Usage:**
 ```typescript
 // Device turned on via native app
-api.matter.updateAccessoryState(
+await api.matter.updateAccessoryState(
   uuid,
   api.matter.clusterNames.OnOff,
   { onOff: true }
 )
 
 // Brightness changed via physical button
-api.matter.updateAccessoryState(
+await api.matter.updateAccessoryState(
   uuid,
   api.matter.clusterNames.LevelControl,
   { currentLevel: 200 }
 )
 
 // Update multiple attributes at once
-api.matter.updateAccessoryState(
+await api.matter.updateAccessoryState(
   uuid,
   api.matter.clusterNames.ColorControl,
   {
@@ -480,7 +391,7 @@ api.matter.updateAccessoryState(
 )
 
 // Update a specific part in a composed device (e.g., outlet 2 in a power strip)
-api.matter.updateAccessoryState(
+await api.matter.updateAccessoryState(
   uuid,
   api.matter.clusterNames.OnOff,
   { onOff: true },
@@ -507,11 +418,11 @@ Get the current cluster state from a Matter accessory.
 
 **Signature:**
 ```typescript
-getAccessoryState(
+async getAccessoryState(
   uuid: string,
   cluster: string,
   partId?: string
-): Record<string, any> | undefined
+): Promise<Record<string, any> | undefined>
 ```
 
 **Parameters:**
@@ -525,20 +436,20 @@ getAccessoryState(
 **Usage:**
 ```typescript
 // Read OnOff state
-const state = api.matter.getAccessoryState(uuid, api.matter.clusterNames.OnOff)
+const state = await api.matter.getAccessoryState(uuid, api.matter.clusterNames.OnOff)
 if (state?.onOff) {
   log.info('Light is currently on')
 }
 
 // Read level control state
-const levelState = api.matter.getAccessoryState(
+const levelState = await api.matter.getAccessoryState(
   uuid,
   api.matter.clusterNames.LevelControl
 )
 log.info(`Current brightness: ${levelState?.currentLevel}`)
 
 // Check color mode
-const colorState = api.matter.getAccessoryState(
+const colorState = await api.matter.getAccessoryState(
   uuid,
   api.matter.clusterNames.ColorControl
 )
@@ -547,7 +458,7 @@ if (colorState?.colorMode === api.matter.types.ColorControl.ColorMode.ColorTempe
 }
 
 // Read state from a specific part in a composed device (e.g., outlet 2 in a power strip)
-const outlet2State = api.matter.getAccessoryState(
+const outlet2State = await api.matter.getAccessoryState(
   uuid,
   api.matter.clusterNames.OnOff,
   'outlet-2' // Part ID
