@@ -16,7 +16,12 @@ Matter devices in Homebridge are **virtual devices** that bridge your physical I
 | **Service**        | **Cluster**       | A capability (Lightbulb, Switch, etc.)         |
 | **Characteristic** | **Attribute**     | A property (On, Brightness, Temperature, etc.) |
 
-**Key difference**: Matter uses a **declarative configuration** approach (define everything upfront) instead of HAP's object-oriented approach (add services, set characteristics). Both protocols automatically update the state after handlers complete successfully.
+**Key differences**:
+- Matter uses a **declarative configuration** approach (define everything upfront) instead of HAP's object-oriented approach (add services, set characteristics)
+- Both protocols automatically update the state after handlers complete successfully
+- Matter's `registerPlatformAccessories()`, `unregisterPlatformAccessories()`, and `updatePlatformAccessories()` are **async** (unlike HAP's synchronous equivalents)
+- Matter provides `updateAccessoryState()` and `getAccessoryState()` methods (async) for state management - these don't exist in HAP
+- **Matter requires re-registering ALL accessories on every startup** (including cached ones) - HAP restores cached accessories automatically via `configureAccessory()`
 
 ## Clusters (HAP: Services)
 
@@ -310,7 +315,7 @@ When your physical device changes externally (button press, cloud app, automatio
 
 ```typescript
 // Example: MQTT listener detecting external changes
-mqttClient.on('message', (topic, message) => {
+mqttClient.on('message', async (topic, message) => {
   const deviceState = JSON.parse(message.toString())
   const deviceIsOn = deviceState.state === 'ON'
 
@@ -318,7 +323,7 @@ mqttClient.on('message', (topic, message) => {
   const currentMatterState = accessory.clusters.onOff.onOff
   if (deviceIsOn !== currentMatterState) {
     // ✅ Update Matter state - this is required!
-    api.matter.updateAccessoryState(
+    await api.matter.updateAccessoryState(
       accessory.uuid,
       api.matter.clusterNames.OnOff,
       { onOff: deviceIsOn }
