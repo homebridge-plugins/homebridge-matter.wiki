@@ -140,30 +140,30 @@ You can query the current state of any outlet using the Matter API with the `par
 
 ```typescript
 // Get state of a specific outlet
-const isOutlet2On = powerStrip.getOutletState(2)
+const isOutlet2On = await powerStrip.getOutletState(2)
 console.log(`Outlet 2 is ${isOutlet2On ? 'ON' : 'OFF'}`)
 
 // Get all outlet states
-const allStates = powerStrip.getAllOutletStates()
+const allStates = await powerStrip.getAllOutletStates()
 console.log('All outlet states:', allStates)
 // Output: { outlet1: true, outlet2: false, outlet3: true, outlet4: false }
 ```
 
 **Method Signatures:**
 ```typescript
-public getOutletState(outletNumber: 1 | 2 | 3 | 4): boolean
-public getAllOutletStates(): Record<string, boolean>
+public async getOutletState(outletNumber: 1 | 2 | 3 | 4): Promise<boolean>
+public async getAllOutletStates(): Promise<Record<string, boolean>>
 ```
 
 <details>
 <summary>Implementation Detail</summary>
 
 ```typescript
-public getOutletState(outletNumber: 1 | 2 | 3 | 4): boolean {
+public async getOutletState(outletNumber: 1 | 2 | 3 | 4): Promise<boolean> {
   const partId = `outlet-${outletNumber}`
 
   // Get state for specific part using partId parameter
-  const state = this.api.matter.getAccessoryState(
+  const state = await this.api.matter.getAccessoryState(
     this.uuid,
     this.api.matter.clusterNames.OnOff,
     partId
@@ -233,7 +233,7 @@ class MyPowerStripPlugin {
     this.powerStrip = new PowerStripAccessory(this.api, this.log)
 
     // Register it with Homebridge
-    this.api.matter.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, [
+    await this.api.matter.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, [
       this.powerStrip.toAccessory()
     ])
 
@@ -251,7 +251,7 @@ class MyPowerStripPlugin {
         // Update each outlet based on external state
         for (let i = 1; i <= 4; i++) {
           const outletNumber = i as 1 | 2 | 3 | 4
-          const currentState = this.powerStrip.getOutletState(outletNumber)
+          const currentState = await this.powerStrip.getOutletState(outletNumber)
           const externalState = deviceState[`outlet${i}`]
 
           // Only update if state changed
