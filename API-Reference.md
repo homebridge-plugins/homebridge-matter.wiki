@@ -253,14 +253,17 @@ const accessories = [
 await api.matter.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, accessories)
 ```
 
-**Important:** Unlike the HAP equivalent, this method is **async** and must be awaited.
+**Important Differences from HAP:**
+- This method is **async** and must be awaited (HAP's version is synchronous)
+- You must call this for **ALL accessories** (including cached ones) on **every plugin startup**
+  - HAP automatically restores cached accessories via `configureAccessory()`
+  - Matter requires explicit re-registration of all accessories each time
 
 **When to use:**
 - Standard accessory registration
 - Multiple accessories on shared bridge
 - Most common use case
-
-**See also:** `publishExternalAccessories()` for isolated accessories
+- **Must be called in `didFinishLaunching` for all accessories (cached + new)**
 
 #### `api.matter.unregisterPlatformAccessories()`
 
