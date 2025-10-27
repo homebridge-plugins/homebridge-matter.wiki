@@ -9,7 +9,7 @@ Avoid unnecessary updates by checking if the state actually changed:
 ```typescript
 const currentState = accessory.clusters.onOff.onOff
 if (newState !== currentState) {
-  api.matter.updateAccessoryState(
+  await api.matter.updateAccessoryState(
     accessory.uuid,
     api.matter.clusterNames.OnOff,
     { onOff: newState }
@@ -62,7 +62,7 @@ handlers: {
   onOff: {
     on: async () => {
       await myDevice.turnOn()
-      api.matter.updateAccessoryState(uuid, api.matter.clusterNames.OnOff, { onOff: true })
+      await api.matter.updateAccessoryState(uuid, api.matter.clusterNames.OnOff, { onOff: true })
       // Redundant! onOff is already updated automatically
     }
   }
@@ -90,7 +90,7 @@ handlers: {
     pause: async () => {
       await myVacuum.pause()
       // MUST manually update - no automatic inference possible
-      api.matter.updateAccessoryState(
+      await api.matter.updateAccessoryState(
         uuid,
         api.matter.clusterNames.RvcOperationalState,
         { operationalState: 2 }
@@ -108,7 +108,7 @@ handlers: {
     on: async () => {
       await myDevice.turnOn()
       // Light resets to 100% when turned on, so update brightness too
-      api.matter.updateAccessoryState(
+      await api.matter.updateAccessoryState(
         uuid,
         api.matter.clusterNames.LevelControl,
         { currentLevel: 254 }
