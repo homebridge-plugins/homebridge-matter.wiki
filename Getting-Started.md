@@ -239,26 +239,44 @@ export function registerLight(api: API, deviceId: string, ipAddress: string) {
 
 ## Registering Your Device
 
-In your platform plugin's `configureAccessory` or `discoverDevices` method:
+In your platform plugin, you must register **ALL** accessories (including cached ones) on every startup:
 
 ```typescript
-import type { API, DynamicPlatformPlugin, PlatformAccessory } from 'homebridge'
+import type { API, DynamicPlatformPlugin, PlatformAccessory, Logger, PlatformConfig } from 'homebridge'
 
 export class MyPlatform implements DynamicPlatformPlugin {
+  private accessories: MatterAccessory[] = []
+
   constructor(
     public readonly log: Logger,
     public readonly config: PlatformConfig,
     public readonly api: API,
   ) {
-    this.api.on('didFinishLaunching', () => {
-      // Register your Matter devices
-      const accessories = registerLight(this.api, '001', '192.168.1.100')
-      this.api.matter.registerAccessories(accessories)
+    this.api.on('didFinishLaunching', async () => {
+      // Discover/create your Matter accessories
+      const accessories = this.discoverAccessories()
+
+      // IMPORTANT: Register ALL accessories on every startup
+      // Unlike HAP, cached accessories must be re-registered
+      await this.api.matter.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, accessories)
     })
   }
 
   configureAccessory(accessory: PlatformAccessory) {
     // Required by DynamicPlatformPlugin interface
+    // For Matter: Store reference to rebuild and re-register in didFinishLaunching
+    this.accessories.push(accessory)
+  }
+
+  private discoverAccessories(): MatterAccessory[] {
+    // Discover devices from your API/network
+    // Rebuild Matter accessories from cached accessories
+    // Return ALL accessories (new + cached)
+    return []
   }
 }
 ```
+
+**Important Difference from HAP:**
+- **HAP**: Cached accessories are automatically restored via `configureAccessory()` callback
+- **Matter**: You must call `registerPlatformAccessories()` for **all accessories** (cached + new) on every plugin startup
