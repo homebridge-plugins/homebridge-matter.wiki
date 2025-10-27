@@ -2,7 +2,46 @@
 
 Follow these best practices to ensure robust, efficient Matter device implementations.
 
-### 1. Always Compare Before Updating
+### 1. Always Re-register All Accessories on Startup
+
+Unlike HAP, Matter requires you to call `registerPlatformAccessories()` for **all accessories** (including cached ones) on every plugin startup.
+
+```typescript
+export class MyPlatform implements DynamicPlatformPlugin {
+  private cachedAccessories: MatterAccessory[] = []
+
+  constructor(api: API) {
+    this.api.on('didFinishLaunching', async () => {
+      // Rebuild Matter accessories from cache
+      const accessories = this.buildAccessories()
+
+      // MUST register ALL accessories (cached + new) every time
+      await this.api.matter.registerPlatformAccessories(
+        PLUGIN_NAME,
+        PLATFORM_NAME,
+        accessories
+      )
+    })
+  }
+
+  configureAccessory(accessory: PlatformAccessory) {
+    // Store cached accessories to rebuild later
+    this.cachedAccessories.push(accessory)
+  }
+
+  private buildAccessories(): MatterAccessory[] {
+    // Rebuild and return ALL accessories
+    return this.cachedAccessories.map(cached => this.rebuildAccessory(cached))
+  }
+}
+```
+
+**Why this matters:**
+- HAP automatically restores cached accessories via `configureAccessory()`
+- Matter requires explicit re-registration each startup
+- Forgetting to re-register cached accessories will cause them to disappear
+
+### 2. Always Compare Before Updating
 
 Avoid unnecessary updates by checking if the state actually changed:
 
@@ -23,7 +62,7 @@ if (newState !== currentState) {
 - Improves performance
 - Avoids flooding the Matter network with redundant updates
 
-### 2. Use Events Over Polling
+### 3. Use Events Over Polling
 
 Whenever possible, use event-based updates (MQTT, WebSocket, webhooks) instead of polling for better performance and user experience.
 
@@ -47,7 +86,7 @@ setInterval(async () => {
 - Better battery life (for battery-powered devices)
 - Reduced API rate limit concerns
 
-### 3. Don't Update the Same Attribute in Handlers
+### 4. Don't Update the Same Attribute in Handlers
 
 **Attribute-controlling handlers** (like `on()`, `off()`, `moveToLevel()`) automatically update their own attribute. Only manually update OTHER attributes (side effects) or for external changes (Flow B).
 
@@ -118,7 +157,7 @@ handlers: {
 }
 ```
 
-### 4. Handle Errors Gracefully
+### 5. Handle Errors Gracefully
 
 Always throw errors from handlers so the Home app can be notified of failures:
 
@@ -168,7 +207,7 @@ handlers: {
 - ✅ State remains unchanged (accurate)
 - ✅ User knows to try again or investigate the issue
 
-### 5. Log Clearly
+### 6. Log Clearly
 
 Distinguish between the two flows in your logs:
 
@@ -194,7 +233,7 @@ log.info('[Thermostat] Temperature set successfully')
 log.error(`[Lock] Failed to unlock: ${error.message}`)
 ```
 
-### 6. Use Cluster Name Constants
+### 7. Use Cluster Name Constants
 
 Always use `api.matter.clusterNames.*` constants instead of strings:
 
@@ -216,7 +255,7 @@ api.matter.updateAccessoryState(uuid, 'onOff', { onOff: true })
 - Refactoring safety
 - Prevents typos
 
-### 7. Validate State Values
+### 8. Validate State Values
 
 Ensure values are within valid ranges before updating:
 
@@ -231,7 +270,7 @@ const hue = Math.max(0, Math.min(254, hueValue))
 const percentage = Math.max(0, Math.min(100, value))
 ```
 
-### 8. Handle Device Unavailability
+### 9. Handle Device Unavailability
 
 Gracefully handle cases where physical devices are offline:
 
@@ -250,7 +289,7 @@ handlers: {
 }
 ```
 
-### 9. Clean Up Resources
+### 10. Clean Up Resources
 
 Properly clean up connections and timers when your plugin stops:
 
@@ -278,7 +317,7 @@ export class MyPlatform {
 }
 ```
 
-### 10. Use TypeScript for Type Safety
+### 11. Use TypeScript for Type Safety
 
 Leverage TypeScript's type system for safer code:
 
