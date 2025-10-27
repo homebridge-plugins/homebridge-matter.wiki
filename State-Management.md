@@ -100,7 +100,7 @@ handlers: {
       // ✅ onOff automatically set to true by Homebridge
 
       // ❌ WRONG: Don't do this!
-      // api.matter.updateAccessoryState(uuid, api.matter.clusterNames.OnOff, { onOff: true })
+      // await api.matter.updateAccessoryState(uuid, api.matter.clusterNames.OnOff, { onOff: true })
     },
   },
 }
