@@ -43,7 +43,7 @@ const isOpen = !stateValue // Invert to get intuitive open/closed
 function updateContactState(isOpen: boolean) {
   // IMPORTANT: Invert the value!
   // Matter BooleanState: false = open/triggered, true = closed/normal
-  api.matter.updateAccessoryState(
+ await api.matter.updateAccessoryState(
     uuid,
     api.matter.clusterNames.BooleanState,
     { stateValue: !isOpen } // Invert!
@@ -118,7 +118,7 @@ const isOccupied = accessory.clusters.occupancySensing.occupancy.occupied
 mqttClient.on('message', (topic, message) => {
   const detected = message.toString() === 'motion'
 
-  api.matter.updateAccessoryState(
+ await api.matter.updateAccessoryState(
     uuid,
     api.matter.clusterNames.OccupancySensing,
     { occupancy: { occupied: detected } }
@@ -206,7 +206,7 @@ log.info(`Light level: ${lux.toFixed(1)} lux`)
 function updateIlluminance(lux: number) {
   const value = Math.round(10000 * Math.log10(lux))
 
-  api.matter.updateAccessoryState(
+ await api.matter.updateAccessoryState(
     uuid,
     api.matter.clusterNames.IlluminanceMeasurement,
     { measuredValue: value }
@@ -272,7 +272,7 @@ log.info(`Temperature: ${celsius}°C`)
 function updateTemperature(celsius: number) {
   const value = Math.round(celsius * 100)
 
-  api.matter.updateAccessoryState(
+ await api.matter.updateAccessoryState(
     uuid,
     api.matter.clusterNames.TemperatureMeasurement,
     { measuredValue: value }
@@ -338,7 +338,7 @@ log.info(`Humidity: ${percent}%`)
 function updateHumidity(percent: number) {
   const value = Math.round(percent * 100)
 
-  api.matter.updateAccessoryState(
+ await api.matter.updateAccessoryState(
     uuid,
     api.matter.clusterNames.RelativeHumidityMeasurement,
     { measuredValue: value }
@@ -419,7 +419,7 @@ log.info(`Smoke: ${stateNames[smokeState]}, CO: ${stateNames[coState]}`)
 ```typescript
 // Update smoke alarm state
 function updateSmokeState(state: 0 | 1 | 2) {
-  api.matter.updateAccessoryState(
+ await api.matter.updateAccessoryState(
     uuid,
     api.matter.clusterNames.SmokeCoAlarm,
     { smokeState: state }
@@ -431,7 +431,7 @@ function updateSmokeState(state: 0 | 1 | 2) {
 
 // Update CO alarm state
 function updateCOState(state: 0 | 1 | 2) {
-  api.matter.updateAccessoryState(
+ await api.matter.updateAccessoryState(
     uuid,
     api.matter.clusterNames.SmokeCoAlarm,
     { coState: state }
@@ -513,7 +513,7 @@ log.info(`Leak: ${leakDetected ? 'DETECTED' : 'None'}`)
 ```typescript
 // When your physical sensor reports leak state
 function updateLeakState(leakDetected: boolean) {
-  api.matter.updateAccessoryState(
+ await api.matter.updateAccessoryState(
     uuid,
     api.matter.clusterNames.BooleanState,
     { stateValue: leakDetected }
