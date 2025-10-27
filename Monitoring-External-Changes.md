@@ -22,7 +22,7 @@ import mqtt from 'mqtt'
 const mqttClient = mqtt.connect('mqtt://broker-url')
 
 mqttClient.subscribe('home/light-001/status')
-mqttClient.on('message', (topic, message) => {
+mqttClient.on('message', async (topic, message) => {
   if (topic === 'home/light-001/status') {
     const deviceState = JSON.parse(message.toString())
     const deviceIsOn = deviceState.state === 'ON'
@@ -34,7 +34,7 @@ mqttClient.on('message', (topic, message) => {
       log.info(`Device changed: ${deviceIsOn ? 'ON' : 'OFF'}`)
 
       // Update Matter state
-      api.matter.updateAccessoryState(
+      await api.matter.updateAccessoryState(
         accessory.uuid,
         api.matter.clusterNames.OnOff,
         { onOff: deviceIsOn }
@@ -51,7 +51,7 @@ import WebSocket from 'ws'
 
 const ws = new WebSocket('wss://api.example.com/devices/light-001/events')
 
-ws.on('message', (data) => {
+ws.on('message', async (data) => {
   const event = JSON.parse(data.toString())
 
   if (event.type === 'state_changed') {
@@ -59,7 +59,7 @@ ws.on('message', (data) => {
     const currentMatterState = accessory.clusters.onOff.onOff
 
     if (deviceIsOn !== currentMatterState) {
-      api.matter.updateAccessoryState(
+      await api.matter.updateAccessoryState(
         accessory.uuid,
         api.matter.clusterNames.OnOff,
         { onOff: deviceIsOn }
@@ -83,12 +83,12 @@ import express from 'express'
 const app = express()
 app.use(express.json())
 
-app.post('/webhook/light-001/state', (req, res) => {
+app.post('/webhook/light-001/state', async (req, res) => {
   const deviceIsOn = req.body.state === 'ON'
   const currentMatterState = accessory.clusters.onOff.onOff
 
   if (deviceIsOn !== currentMatterState) {
-    api.matter.updateAccessoryState(
+    await api.matter.updateAccessoryState(
       accessory.uuid,
       api.matter.clusterNames.OnOff,
       { onOff: deviceIsOn }
@@ -126,7 +126,7 @@ setInterval(async () => {
     if (deviceIsOn !== currentMatterState) {
       log.info(`Device changed (polling): ${deviceIsOn ? 'ON' : 'OFF'}`)
 
-      api.matter.updateAccessoryState(
+      await api.matter.updateAccessoryState(
         accessory.uuid,
         api.matter.clusterNames.OnOff,
         { onOff: deviceIsOn }
@@ -148,11 +148,11 @@ Check if the state actually changed before calling `updateAccessoryState()`:
 // ✅ GOOD: Only update if changed
 const currentState = accessory.clusters.onOff.onOff
 if (newState !== currentState) {
-  api.matter.updateAccessoryState(uuid, api.matter.clusterNames.OnOff, { onOff: newState })
+  await api.matter.updateAccessoryState(uuid, api.matter.clusterNames.OnOff, { onOff: newState })
 }
 
 // ❌ BAD: Updates even if unchanged
-api.matter.updateAccessoryState(uuid, api.matter.clusterNames.OnOff, { onOff: newState })
+await api.matter.updateAccessoryState(uuid, api.matter.clusterNames.OnOff, { onOff: newState })
 ```
 
 #### Use Events Over Polling
