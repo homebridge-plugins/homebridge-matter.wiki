@@ -144,14 +144,14 @@ Similarly, read state for specific outlets:
 
 ```typescript
 // Read main outlet state
-const mainState = api.matter.getAccessoryState(
+const mainState = await api.matter.getAccessoryState(
   uuid,
   api.matter.clusterNames.OnOff
 )
 log.info(`Main outlet: ${mainState?.onOff ? 'ON' : 'OFF'}`)
 
 // Read outlet 2 state
-const outlet2State = api.matter.getAccessoryState(
+const outlet2State = await api.matter.getAccessoryState(
   uuid,
   api.matter.clusterNames.OnOff,
   'outlet-2'  // Part ID
