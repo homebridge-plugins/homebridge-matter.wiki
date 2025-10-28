@@ -85,6 +85,8 @@ if (api.matter.uuid.isValid(uuid)) {
 - Use unique identifiers (device ID, MAC address, etc.)
 - UUIDs persist across restarts for state restoration
 
+---
+
 ### `api.matter.deviceTypes`
 
 Available Matter device types for creating accessories.
@@ -278,6 +280,8 @@ await api.matter.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, accesso
 - Most common use case
 - **Must be called in `didFinishLaunching` for all accessories (cached + new)**
 
+---
+
 ### `api.matter.unregisterPlatformAccessories()`
 
 Unregister Matter accessories by UUID.
@@ -316,6 +320,8 @@ await api.matter.unregisterPlatformAccessories(
 - Removing accessories from Homebridge
 - Cleanup during plugin shutdown
 - User-initiated accessory removal
+
+---
 
 ### `api.matter.updatePlatformAccessories()`
 
@@ -357,6 +363,8 @@ Certain device types will be registered with their own unique QR codes when usin
 - Video Doorbells (when supported)
 
 These devices appear with separate QR codes for pairing, even though they use the standard registration method.
+
+---
 
 ### `api.matter.updateAccessoryState()`
 
@@ -425,6 +433,8 @@ await api.matter.updateAccessoryState(
 - MQTT/WebSocket messages
 
 **See:** [Core Concepts](Core-Concepts#flow-b-physical-device--home-app-manual) for more details
+
+---
 
 ### `api.matter.getAccessoryState()`
 
