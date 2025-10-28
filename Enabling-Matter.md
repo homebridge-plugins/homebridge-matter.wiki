@@ -22,11 +22,9 @@ Matter accessories behave differently from traditional HomeKit accessories:
 
 ### Enabling Matter Support
 
-Matter can be enabled in two different ways, depending on your setup:
-
 #### 1. Matter on the Main Homebridge Bridge
 
-This enables Matter accessories to be published on the main Homebridge instance.
+If the plugin that exposes Matter accessories is running on your main Homebridge bridge, then you need to enable Matter via the settings. This enables Matter accessories to be published on the main Homebridge instance.
 
 **How to Enable:**
 
@@ -39,6 +37,8 @@ This enables Matter accessories to be published on the main Homebridge instance.
 5. Click the save icon to apply changes
 6. Homebridge will automatically restart to apply the Matter configuration
 
+<img alt="Enable Matter on Main Bridge" src="https://github.com/user-attachments/assets/278084f0-cedb-4a26-8af4-7bca50c8ee13" />
+
 **When to Use This:**
 - When you want plugins running on the main bridge to expose Matter accessories
 - When you're not using child bridges
@@ -47,7 +47,7 @@ This enables Matter accessories to be published on the main Homebridge instance.
 
 #### 2. Matter on Child Bridges
 
-Each child bridge can have its own independent Matter configuration. This allows plugins running as child bridges to expose Matter accessories separately.
+If the plugin that exposes Matter accessories is running inside a child bridge, then you must enable Matter specifically for this child bridge.
 
 **How to Enable:**
 
@@ -59,6 +59,8 @@ Each child bridge can have its own independent Matter configuration. This allows
 6. Configure the Matter port for this child bridge (1025-65534)
 7. Save the configuration
 8. Restart the child bridge for changes to take effect
+
+<img alt="Enable Matter on Child Bridge" src="https://github.com/user-attachments/assets/c794b3ee-4589-460c-9202-685ea8e8b7c7" />
 
 **When to Use This:**
 - When you're running plugins as child bridges
