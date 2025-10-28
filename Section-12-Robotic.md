@@ -70,18 +70,58 @@ Reports the vacuum's operational state and provides control commands.
 | 2        | Paused  | Vacuum is paused               |
 | 3        | Error   | Vacuum encountered an error    |
 
+#### `PowerSource` Cluster
+
+Reports battery status, charge level, and remaining percentage.
+
+#### Attributes
+
+| Attribute             | Type   | Description                                    |
+|-----------------------|--------|------------------------------------------------|
+| `status`              | number | Power source status (0 = Active)               |
+| `order`               | number | Priority order (0 = Primary)                   |
+| `description`         | string | Power source description (e.g., "Battery")     |
+| `batPercentRemaining` | number | Battery percentage (0-200, where 200 = 100%)   |
+| `batChargeLevel`      | number | Charge level indicator                         |
+| `batReplaceability`   | number | Whether battery is replaceable                 |
+
+**Battery Charge Levels**:
+
+| Level | Name     | Description                    |
+|-------|----------|--------------------------------|
+| 0     | Ok       | Battery charge is sufficient   |
+| 1     | Warning  | Battery charge is low          |
+| 2     | Critical | Battery charge is critical     |
+
+**Battery Replaceability**:
+
+| Value | Name                | Description                    |
+|-------|---------------------|--------------------------------|
+| 0     | Unspecified         | Replaceability not specified   |
+| 1     | Not replaceable     | Battery cannot be replaced     |
+| 2     | User replaceable    | User can replace battery       |
+| 3     | Factory replaceable | Requires factory replacement   |
+
+**Note**: `batPercentRemaining` uses 0.5% increments, where 200 = 100%. For example:
+- 200 = 100%
+- 100 = 50%
+- 50 = 25%
+- 0 = 0%
+
 #### Reading State
 
 ```typescript
 const runMode = accessory.clusters.rvcRunMode.currentMode
 const cleanMode = accessory.clusters.rvcCleanMode.currentMode
 const opState = accessory.clusters.rvcOperationalState.operationalState
+const battery = accessory.clusters.powerSource.batPercentRemaining
 
 const runModes = ['Idle', 'Cleaning']
 const cleanModes = ['Vacuum', 'Mop']
 const opStates = ['Stopped', 'Running', 'Paused', 'Error']
+const batteryPercent = (battery / 2).toFixed(1)  // Convert to percentage
 
-log.info(`Run: ${runModes[runMode]}, Clean: ${cleanModes[cleanMode]}, State: ${opStates[opState]}`)
+log.info(`Run: ${runModes[runMode]}, Clean: ${cleanModes[cleanMode]}, State: ${opStates[opState]}, Battery: ${batteryPercent}%`)
 ```
 
 <details>
@@ -219,6 +259,23 @@ async function updateCleanMode(mode: number) {
   const modes = ['Vacuum', 'Mop']
   log.info(`Clean mode: ${modes[mode]}`)
 }
+
+// Update battery status
+async function updateBatteryStatus(percent: number, chargeLevel: number) {
+  const batPercentRemaining = percent * 2  // Convert percentage to 0-200 scale
+
+  await api.matter.updateAccessoryState(
+    uuid,
+    api.matter.clusterNames.PowerSource,
+    {
+      batPercentRemaining,
+      batChargeLevel: chargeLevel  // 0 = Ok, 1 = Warning, 2 = Critical
+    }
+  )
+
+  const levels = ['Ok', 'Warning', 'Critical']
+  log.info(`Battery: ${percent}% (${levels[chargeLevel]})`)
+}
 ```
 
 **Initial State**:
@@ -247,6 +304,14 @@ clusters: {
       { operationalStateId: 3 },  // error
     ],
     operationalState: 0,  // Stopped
+  },
+  powerSource: {
+    status: 0,  // 0 = Active
+    order: 0,  // Primary power source
+    description: 'Battery',
+    batPercentRemaining: 200,  // 200 = 100% (use percent * 2)
+    batChargeLevel: 0,  // 0 = Ok, 1 = Warning, 2 = Critical
+    batReplaceability: 1,  // 0 = Unspecified, 1 = Not replaceable, 2 = User replaceable, 3 = Factory replaceable
   },
 }
 ```
