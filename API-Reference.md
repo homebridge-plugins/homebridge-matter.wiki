@@ -306,7 +306,7 @@ await api.matter.unregisterPlatformAccessories(
 
 #### `api.matter.updatePlatformAccessories()`
 
-Update existing Matter accessories with new configuration.
+Update the stored `context` information of an accessory.
 
 **Signature:**
 ```typescript
@@ -334,9 +334,7 @@ await api.matter.updatePlatformAccessories(accessoriesToUpdate)
 **Important:** Unlike the HAP equivalent, this method is **async** and must be awaited.
 
 **When to use:**
-- Updating accessory configuration
-- Changing accessory display name
-- Modifying accessory metadata
+- Modifying accessory `context`
 
 **QR Codes:**
 
