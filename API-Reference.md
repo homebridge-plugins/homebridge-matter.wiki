@@ -2,11 +2,14 @@
 
 Complete reference for all Matter API methods and properties available in Homebridge.
 
-### Platform API Methods
+## Platform API Methods
 
-#### `api.isMatterAvailable(): boolean`
+### `api.isMatterAvailable(): boolean`
 
 Check if Matter is available in the current version of Homebridge.
+
+> [!NOTE]
+> In practice, you would likely want to use `isMatterEnabled()`, see below.
 
 **Returns:** `true` if Homebridge version is >= 2.0.0-alpha.0
 
@@ -24,7 +27,9 @@ if (api.isMatterAvailable()) {
 - Conditional feature loading
 - Version-specific functionality
 
-#### `api.isMatterEnabled(): boolean`
+---
+
+### `api.isMatterEnabled(): boolean`
 
 Check if Matter is enabled for this bridge instance.
 
@@ -51,11 +56,11 @@ if (api.isMatterEnabled()) {
 
 ---
 
-### Matter API Properties
+## Matter API Properties
 
 All properties are accessed via `api.matter.*`
 
-#### `api.matter.uuid`
+### `api.matter.uuid`
 
 UUID generator for creating unique accessory identifiers (alias of `api.hap.uuid`).
 
@@ -80,7 +85,7 @@ if (api.matter.uuid.isValid(uuid)) {
 - Use unique identifiers (device ID, MAC address, etc.)
 - UUIDs persist across restarts for state restoration
 
-#### `api.matter.deviceTypes`
+### `api.matter.deviceTypes`
 
 Available Matter device types for creating accessories.
 
@@ -106,7 +111,9 @@ const accessory = {
 
 **See:** [Getting Started](Getting-Started#available-device-types) for complete list
 
-#### `api.matter.clusters`
+---
+
+### `api.matter.clusters`
 
 Direct access to Matter.js cluster definitions for advanced use cases.
 
@@ -130,7 +137,9 @@ const levelControlFeatures = api.matter.clusters.LevelControlCluster.features
 
 **Note:** Most plugins should use the higher-level APIs instead.
 
-#### `api.matter.clusterNames`
+---
+
+### `api.matter.clusterNames`
 
 Cluster name constants for type safety and autocomplete with state methods.
 
@@ -165,7 +174,9 @@ const state = await api.matter.getAccessoryState(
 
 **See:** [State Management](State-Management#available-cluster-names) for complete list
 
-#### `api.matter.types`
+---
+
+### `api.matter.types`
 
 Type-safe enum values for cluster attributes (modes, states, etc.).
 
@@ -216,9 +227,11 @@ clusters: {
 
 **See:** [Matter Types](Matter-Types) for detailed examples
 
-### Matter API Methods
+---
 
-#### `api.matter.registerPlatformAccessories()`
+## Matter API Methods
+
+### `api.matter.registerPlatformAccessories()`
 
 Register Matter accessories with the platform (standard registration method).
 
@@ -265,7 +278,7 @@ await api.matter.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, accesso
 - Most common use case
 - **Must be called in `didFinishLaunching` for all accessories (cached + new)**
 
-#### `api.matter.unregisterPlatformAccessories()`
+### `api.matter.unregisterPlatformAccessories()`
 
 Unregister Matter accessories by UUID.
 
@@ -304,7 +317,7 @@ await api.matter.unregisterPlatformAccessories(
 - Cleanup during plugin shutdown
 - User-initiated accessory removal
 
-#### `api.matter.updatePlatformAccessories()`
+### `api.matter.updatePlatformAccessories()`
 
 Update the stored `context` information of an accessory.
 
@@ -345,7 +358,7 @@ Certain device types will be registered with their own unique QR codes when usin
 
 These devices appear with separate QR codes for pairing, even though they use the standard registration method.
 
-#### `api.matter.updateAccessoryState()`
+### `api.matter.updateAccessoryState()`
 
 Update accessory cluster state when device changes externally (Flow B).
 
@@ -413,7 +426,7 @@ await api.matter.updateAccessoryState(
 
 **See:** [Core Concepts](Core-Concepts#flow-b-physical-device--home-app-manual) for more details
 
-#### `api.matter.getAccessoryState()`
+### `api.matter.getAccessoryState()`
 
 Get the current cluster state from a Matter accessory.
 
