@@ -500,6 +500,90 @@ if (outlet2State?.onOff) {
 
 **Note:** The state is persisted across restarts automatically.
 
+---
+
+## Error Handling
+
+### `MatterStatus`
+
+Matter protocol errors for command handlers. Use these errors to signal specific failure conditions to Matter controllers without crashing your accessory.
+
+> [!TIP]
+> See the comprehensive [Error Handling Guide](https://github.com/homebridge-plugins/homebridge-matter/wiki/Error-Handling) for detailed information, examples, and best practices.
+
+**Import:**
+```typescript
+import { MatterStatus } from 'homebridge'
+```
+
+**Available Error Types:**
+
+| Error Class                      | Status Code  | Use Case                                    |
+|----------------------------------|:------------:|---------------------------------------------|
+| `MatterStatus.Busy`              |     156      | Device is busy processing another operation |
+| `MatterStatus.Timeout`           |     148      | Operation timed out                         |
+| `MatterStatus.ConstraintError`   |     135      | Value out of range or invalid               |
+| `MatterStatus.InvalidAction`     |     128      | Malformed command or invalid values         |
+| `MatterStatus.InvalidInState`    |     203      | Current state prevents the operation        |
+| `MatterStatus.Failure`           |      1       | Generic failure                             |
+| `MatterStatus.ResourceExhausted` |     137      | Insufficient resources                      |
+| `MatterStatus.PermissionDenied`  |      15      | Permission denied                           |
+| `MatterStatus.NotFound`          |     139      | Entity not found                            |
+
+**Basic Usage:**
+```typescript
+handlers: {
+  onOff: {
+    on: async () => {
+      try {
+        await myDeviceAPI.turnOn()
+      } catch (error) {
+        if (error.code === 'TIMEOUT') {
+          throw new MatterStatus.Timeout('Device did not respond within 5 seconds')
+        }
+        throw new MatterStatus.Failure('Failed to turn on device')
+      }
+    }
+  }
+}
+```
+
+**Helper Function:**
+```typescript
+// Check if an error is a Matter protocol error
+if (MatterStatus.isMatterProtocolError(error)) {
+  throw error // Re-throw as-is
+}
+```
+
+**Benefits:**
+- ✅ Accessory stays online when errors occur (doesn't disappear from Home app)
+- ✅ Home app shows brief spinner/exclamation, then reverts to previous state
+- ✅ Better debugging with specific error types in Homebridge logs
+- ✅ Proper Matter protocol compliance
+
+> [!NOTE]
+> **Home App Behavior:** The Home app does not display different UI for different error types. Users always see a brief spinner or exclamation icon (⚠️), then the accessory reverts to its previous state. The **primary benefit** of using specific error types is for **logging and debugging**, not end-user error messages.
+
+**Automatic Protection:**
+> [!IMPORTANT]
+> All handlers are automatically protected! If you throw ANY error (not just `MatterStatus` errors), it will be caught and converted to `Status.Failure` (generic error). Your accessory will stay online. Using `MatterStatus` errors is **optional but recommended** for providing specific error information.
+
+**When to use:**
+- Network/API timeouts → Use `MatterStatus.Timeout`
+- Invalid value ranges → Use `MatterStatus.ConstraintError`
+- Device state conflicts → Use `MatterStatus.InvalidInState`
+- Permission/security checks → Use `MatterStatus.PermissionDenied`
+- Resource limitations → Use `MatterStatus.ResourceExhausted`
+- Generic failures → Use `MatterStatus.Failure` or throw any error (auto-converted)
+
+**Read More:**
+- [Complete Error Handling Guide](https://github.com/homebridge-plugins/homebridge-matter/wiki/Error-Handling)
+- [Error Handling Examples](https://github.com/homebridge-plugins/homebridge-matter/wiki/Error-Handling#examples)
+- [Best Practices](https://github.com/homebridge-plugins/homebridge-matter/wiki/Error-Handling#best-practices)
+
+---
+
 ## Additional Resources
 
 - [Matter.js Documentation](https://github.com/project-chip/matter.js)

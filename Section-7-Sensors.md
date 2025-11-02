@@ -40,10 +40,10 @@ const isOpen = !stateValue // Invert to get intuitive open/closed
 
 ```typescript
 // When your physical sensor reports a state change
-function updateContactState(isOpen: boolean) {
+async function updateContactState(isOpen: boolean) {
   // IMPORTANT: Invert the value!
   // Matter BooleanState: false = open/triggered, true = closed/normal
- await api.matter.updateAccessoryState(
+  await api.matter.updateAccessoryState(
     uuid,
     api.matter.clusterNames.BooleanState,
     { stateValue: !isOpen } // Invert!
@@ -115,10 +115,10 @@ const isOccupied = accessory.clusters.occupancySensing.occupancy.occupied
 
 ```typescript
 // When your physical sensor detects motion/occupancy
-mqttClient.on('message', (topic, message) => {
+mqttClient.on('message', async (topic, message) => {
   const detected = message.toString() === 'motion'
 
- await api.matter.updateAccessoryState(
+  await api.matter.updateAccessoryState(
     uuid,
     api.matter.clusterNames.OccupancySensing,
     { occupancy: { occupied: detected } }
@@ -203,10 +203,10 @@ log.info(`Light level: ${lux.toFixed(1)} lux`)
 
 ```typescript
 // When your physical sensor reports a new light level
-function updateIlluminance(lux: number) {
+async function updateIlluminance(lux: number) {
   const value = Math.round(10000 * Math.log10(lux))
 
- await api.matter.updateAccessoryState(
+  await api.matter.updateAccessoryState(
     uuid,
     api.matter.clusterNames.IlluminanceMeasurement,
     { measuredValue: value }
@@ -269,10 +269,10 @@ log.info(`Temperature: ${celsius}°C`)
 
 ```typescript
 // When your physical sensor reports a new temperature
-function updateTemperature(celsius: number) {
+async function updateTemperature(celsius: number) {
   const value = Math.round(celsius * 100)
 
- await api.matter.updateAccessoryState(
+  await api.matter.updateAccessoryState(
     uuid,
     api.matter.clusterNames.TemperatureMeasurement,
     { measuredValue: value }
@@ -335,10 +335,10 @@ log.info(`Humidity: ${percent}%`)
 
 ```typescript
 // When your physical sensor reports new humidity
-function updateHumidity(percent: number) {
+async function updateHumidity(percent: number) {
   const value = Math.round(percent * 100)
 
- await api.matter.updateAccessoryState(
+  await api.matter.updateAccessoryState(
     uuid,
     api.matter.clusterNames.RelativeHumidityMeasurement,
     { measuredValue: value }
@@ -418,8 +418,8 @@ log.info(`Smoke: ${stateNames[smokeState]}, CO: ${stateNames[coState]}`)
 
 ```typescript
 // Update smoke alarm state
-function updateSmokeState(state: 0 | 1 | 2) {
- await api.matter.updateAccessoryState(
+async function updateSmokeState(state: 0 | 1 | 2) {
+  await api.matter.updateAccessoryState(
     uuid,
     api.matter.clusterNames.SmokeCoAlarm,
     { smokeState: state }
@@ -430,8 +430,8 @@ function updateSmokeState(state: 0 | 1 | 2) {
 }
 
 // Update CO alarm state
-function updateCOState(state: 0 | 1 | 2) {
- await api.matter.updateAccessoryState(
+async function updateCOState(state: 0 | 1 | 2) {
+  await api.matter.updateAccessoryState(
     uuid,
     api.matter.clusterNames.SmokeCoAlarm,
     { coState: state }
@@ -512,8 +512,8 @@ log.info(`Leak: ${leakDetected ? 'DETECTED' : 'None'}`)
 
 ```typescript
 // When your physical sensor reports leak state
-function updateLeakState(leakDetected: boolean) {
- await api.matter.updateAccessoryState(
+async function updateLeakState(leakDetected: boolean) {
+  await api.matter.updateAccessoryState(
     uuid,
     api.matter.clusterNames.BooleanState,
     { stateValue: leakDetected }

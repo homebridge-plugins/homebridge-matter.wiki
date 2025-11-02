@@ -128,14 +128,14 @@ const floatY = matterY / 65535
 // Convert XY (0.3, 0.4) to Matter
 const x = 0.3
 const y = 0.4
-const matterX = Math.round(x * 65535)  // Result: 19660
-const matterY = Math.round(y * 65535)  // Result: 26214
+const matterX = Math.round(x * 65535) // Result: 19660
+const matterY = Math.round(y * 65535) // Result: 26214
 
 // Convert Matter to XY
 const matterX = 19660
 const matterY = 26214
-const floatX = matterX / 65535  // Result: 0.3
-const floatY = matterY / 65535  // Result: 0.4
+const floatX = matterX / 65535 // Result: 0.3
+const floatY = matterY / 65535 // Result: 0.4
 ```
 
 ### Temperature (Matter ↔ Celsius)
@@ -171,7 +171,7 @@ Some clusters use 0-100 (sensors), others use 0-254 (controls). Always check the
 
 ```typescript
 // Already in standard format
-const percent = sensorValue  // 0-100
+const percent = sensorValue // 0-100
 ```
 
 #### Controls (0-254)
@@ -223,7 +223,7 @@ function fromMatterBrightness(level: number): number {
   return Math.round((level / 254) * 100)
 }
 
-//Colour temperature conversions
+// Colour temperature conversions
 function kelvinToMireds(kelvin: number): number {
   return Math.round(1000000 / kelvin)
 }
@@ -259,9 +259,3 @@ const percentage = Math.max(0, Math.min(100, percent))
 // Colour temperature: 147-454 mireds (varies by device)
 const mireds = Math.max(147, Math.min(454, colorTemp))
 ```
-
-## Next Steps
-
-- See [Matter Types](Matter-Types) for type-safe enum values
-- Review device-specific examples in the [Device Reference](Devices-Lighting)
-- Check the [API Reference](API-Reference) for complete specifications

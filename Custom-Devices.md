@@ -6,11 +6,11 @@ Custom device examples demonstrating advanced patterns and use cases.
 
 ## Power Strip (4 Outlets)
 
-| Property                 | Value                                                                                                |
-|--------------------------|------------------------------------------------------------------------------------------------------|
-| **Device Type**          | Custom multi-component device                                                                        |
-| **Description**          | A power strip with 4 independently controllable outlets using Matter's composed device architecture. |
-| **Implementation**       | Uses the `parts` array to create separate Matter endpoints for each outlet                          |
+| Property           | Value                                                                                                |
+|--------------------|------------------------------------------------------------------------------------------------------|
+| **Device Type**    | Custom multi-component device                                                                        |
+| **Description**    | A power strip with 4 independently controllable outlets using Matter's composed device architecture. |
+| **Implementation** | Uses the `parts` array to create separate Matter endpoints for each outlet                           |
 
 ### Overview
 
@@ -126,7 +126,7 @@ api.matter.updateAccessoryState(
   uuid,
   api.matter.clusterNames.OnOff,
   { onOff: true },
-  'outlet-2'  // Part ID
+  'outlet-2' // Part ID
 )
 
 // Update outlet 3
@@ -134,7 +134,7 @@ api.matter.updateAccessoryState(
   uuid,
   api.matter.clusterNames.OnOff,
   { onOff: true },
-  'outlet-3'  // Part ID
+  'outlet-3' // Part ID
 )
 ```
 
@@ -154,7 +154,7 @@ log.info(`Main outlet: ${mainState?.onOff ? 'ON' : 'OFF'}`)
 const outlet2State = await api.matter.getAccessoryState(
   uuid,
   api.matter.clusterNames.OnOff,
-  'outlet-2'  // Part ID
+  'outlet-2' // Part ID
 )
 log.info(`Outlet 2: ${outlet2State?.onOff ? 'ON' : 'OFF'}`)
 ```

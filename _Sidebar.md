@@ -10,6 +10,7 @@
 - [Getting Started](https://github.com/homebridge-plugins/homebridge-matter/wiki/Getting-Started)
 - [State Management](https://github.com/homebridge-plugins/homebridge-matter/wiki/State-Management)
 - [Monitoring External Changes](https://github.com/homebridge-plugins/homebridge-matter/wiki/Monitoring-External-Changes)
+- [Error Handling](https://github.com/homebridge-plugins/homebridge-matter/wiki/Error-Handling)
 - [Best Practices](https://github.com/homebridge-plugins/homebridge-matter/wiki/Best-Practices)
 - [Advanced Patterns](https://github.com/homebridge-plugins/homebridge-matter/wiki/Advanced-Patterns)
 

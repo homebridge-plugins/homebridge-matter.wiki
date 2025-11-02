@@ -158,11 +158,11 @@ handlers: {
 
 ## Colour Temperature Light
 
-| Property                 | Value                                                                     |
-|--------------------------|---------------------------------------------------------------------------|
-| **Device Type**          | `api.matter.deviceTypes.ColorTemperatureLight`                            |
+| Property                 | Value                                                                      |
+|--------------------------|----------------------------------------------------------------------------|
+| **Device Type**          | `api.matter.deviceTypes.ColorTemperatureLight`                             |
 | **Description**          | A lighting device with on/off, brightness, and colour temperature control. |
-| **Matter Specification** | § 4.3                                                                     |
+| **Matter Specification** | § 4.3                                                                      |
 
 ### `OnOff` Cluster
 
@@ -270,11 +270,11 @@ handlers: {
 
 ## Colour Light
 
-| Property                 | Value                                                                          |
-|--------------------------|--------------------------------------------------------------------------------|
-| **Device Type**          | `api.matter.deviceTypes.ExtendedColorLight`                                    |
+| Property                 | Value                                                                           |
+|--------------------------|---------------------------------------------------------------------------------|
+| **Device Type**          | `api.matter.deviceTypes.ExtendedColorLight`                                     |
 | **Description**          | A lighting device with on/off, brightness, and colour (Hue/Saturation) control. |
-| **Matter Specification** | § 4.4                                                                          |
+| **Matter Specification** | § 4.4                                                                           |
 
 ### `OnOff` Cluster
 

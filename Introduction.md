@@ -48,16 +48,14 @@ Every Matter device has **two separate flows**:
 1. **Home App → Physical Device** (automatic) - When users control via the Home app, your handlers run, and Homebridge automatically updates Matter state
 2. **Physical Device → Home App** (manual) - When your physical device changes externally, you must detect the change and call `updateAccessoryState()`
 
-See [Getting Started](Getting-Started#the-two-way-flow-architecture) for details.
-
 ### Coming from HAP?
 
 If you're familiar with HomeKit Accessory Protocol (HAP):
 
-| HAP Concept | Matter Equivalent | Description |
-|-------------|-------------------|-------------|
-| **Accessory** | **Endpoint** | The device (one tile in Home app) |
-| **Service** | **Cluster** | A capability (Lightbulb, Switch, etc.) |
-| **Characteristic** | **Attribute** | A property (On, Brightness, Temperature, etc.) |
+|     HAP Concept      |  Matter Equivalent  | Description                                    |
+|:--------------------:|:-------------------:|------------------------------------------------|
+|    **Accessory**     |    **Endpoint**     | The device (one tile in Home app)              |
+|     **Service**      |     **Cluster**     | A capability (Lightbulb, Switch, etc.)         |
+|  **Characteristic**  |    **Attribute**    | A property (On, Brightness, Temperature, etc.) |
 
 The main difference: Matter uses a **declarative configuration** approach (define everything upfront) instead of HAP's object-oriented approach (add services, set characteristics).

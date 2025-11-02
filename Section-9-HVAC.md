@@ -150,10 +150,10 @@ handlers: {
 
 ```typescript
 // Update current temperature
-function updateTemperature(celsius: number) {
+async function updateTemperature(celsius: number) {
   const value = Math.round(celsius * 100)
 
- await api.matter.updateAccessoryState(
+  await api.matter.updateAccessoryState(
     uuid,
     api.matter.clusterNames.Thermostat,
     { localTemperature: value }
@@ -163,10 +163,10 @@ function updateTemperature(celsius: number) {
 }
 
 // Update heating setpoint
-function updateHeatingSetpoint(celsius: number) {
+async function updateHeatingSetpoint(celsius: number) {
   const value = Math.round(celsius * 100)
 
- await api.matter.updateAccessoryState(
+  await api.matter.updateAccessoryState(
     uuid,
     api.matter.clusterNames.Thermostat,
     { occupiedHeatingSetpoint: value }
@@ -176,10 +176,10 @@ function updateHeatingSetpoint(celsius: number) {
 }
 
 // Update cooling setpoint
-function updateCoolingSetpoint(celsius: number) {
+async function updateCoolingSetpoint(celsius: number) {
   const value = Math.round(celsius * 100)
 
- await api.matter.updateAccessoryState(
+  await api.matter.updateAccessoryState(
     uuid,
     api.matter.clusterNames.Thermostat,
     { occupiedCoolingSetpoint: value }
@@ -189,8 +189,8 @@ function updateCoolingSetpoint(celsius: number) {
 }
 
 // Update system mode
-function updateSystemMode(mode: number) {
- await api.matter.updateAccessoryState(
+async function updateSystemMode(mode: number) {
+  await api.matter.updateAccessoryState(
     uuid,
     api.matter.clusterNames.Thermostat,
     { systemMode: mode }
@@ -347,8 +347,8 @@ handlers: {
 
 ```typescript
 // Update fan mode
-function updateFanMode(mode: number) {
- await api.matter.updateAccessoryState(
+async function updateFanMode(mode: number) {
+  await api.matter.updateAccessoryState(
     uuid,
     api.matter.clusterNames.FanControl,
     { fanMode: mode }
@@ -359,8 +359,8 @@ function updateFanMode(mode: number) {
 }
 
 // Update fan speed
-function updateFanSpeed(percent: number) {
- await api.matter.updateAccessoryState(
+async function updateFanSpeed(percent: number) {
+  await api.matter.updateAccessoryState(
     uuid,
     api.matter.clusterNames.FanControl,
     {

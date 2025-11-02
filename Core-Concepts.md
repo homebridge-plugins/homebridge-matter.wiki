@@ -10,11 +10,11 @@ Matter devices in Homebridge are **virtual devices** that bridge your physical I
 
 **If you're familiar with HAP (HomeKit Accessory Protocol), here's the essential translation:**
 
-| HAP Concept        | Matter Equivalent | Quick Description                              |
-|--------------------|-------------------|------------------------------------------------|
-| **Accessory**      | **Endpoint**      | The device (one tile in Home app)              |
-| **Service**        | **Cluster**       | A capability (Lightbulb, Switch, etc.)         |
-| **Characteristic** | **Attribute**     | A property (On, Brightness, Temperature, etc.) |
+|     HAP Concept     |  Matter Equivalent  | Quick Description                              |
+|:-------------------:|:-------------------:|------------------------------------------------|
+|    **Accessory**    |    **Endpoint**     | The device (one tile in Home app)              |
+|     **Service**     |     **Cluster**     | A capability (Lightbulb, Switch, etc.)         |
+| **Characteristic**  |    **Attribute**    | A property (On, Brightness, Temperature, etc.) |
 
 **Key differences**:
 - Matter uses a **declarative configuration** approach (define everything upfront) instead of HAP's object-oriented approach (add services, set characteristics)

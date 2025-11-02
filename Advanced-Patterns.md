@@ -43,6 +43,7 @@ Located in `src/devices/custom/PowerStripAccessory.ts`, this example shows:
 
 ```typescript
 import type { API, Logger } from 'homebridge'
+
 import { BaseMatterAccessory } from '../BaseMatterAccessory.js'
 
 export class PowerStripAccessory extends BaseMatterAccessory {
@@ -105,7 +106,7 @@ private async handleOutletOn(partId: string): Promise<void> {
   this.logInfo(`Outlet ${outletNumber} turned ON`)
 
   // Send command to actual hardware
-  // await myPowerStripAPI.turnOnOutlet(outletNumber)
+  await myPowerStripAPI.turnOnOutlet(outletNumber)
 }
 ```
 
@@ -181,7 +182,7 @@ When outlet states change externally (via physical buttons, API, or another cont
 
 ```typescript
 // Update a single outlet state
-powerStrip.updateOutletStateFromExternal(3, true)  // Outlet 3 turned on externally
+powerStrip.updateOutletStateFromExternal(3, true) // Outlet 3 turned on externally
 
 // Update all outlet states at once
 powerStrip.updateAllOutletStatesFromExternal({

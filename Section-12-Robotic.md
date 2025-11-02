@@ -119,7 +119,7 @@ const battery = accessory.clusters.powerSource.batPercentRemaining
 const runModes = ['Idle', 'Cleaning']
 const cleanModes = ['Vacuum', 'Mop']
 const opStates = ['Stopped', 'Running', 'Paused', 'Error']
-const batteryPercent = (battery / 2).toFixed(1)  // Convert to percentage
+const batteryPercent = (battery / 2).toFixed(1) // Convert to percentage
 
 log.info(`Run: ${runModes[runMode]}, Clean: ${cleanModes[cleanMode]}, State: ${opStates[opState]}, Battery: ${batteryPercent}%`)
 ```
@@ -262,14 +262,14 @@ async function updateCleanMode(mode: number) {
 
 // Update battery status
 async function updateBatteryStatus(percent: number, chargeLevel: number) {
-  const batPercentRemaining = percent * 2  // Convert percentage to 0-200 scale
+  const batPercentRemaining = percent * 2 // Convert percentage to 0-200 scale
 
   await api.matter.updateAccessoryState(
     uuid,
     api.matter.clusterNames.PowerSource,
     {
       batPercentRemaining,
-      batChargeLevel: chargeLevel  // 0 = Ok, 1 = Warning, 2 = Critical
+      batChargeLevel: chargeLevel // 0 = Ok, 1 = Warning, 2 = Critical
     }
   )
 

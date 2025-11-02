@@ -107,8 +107,8 @@ handlers: {
 
 ```typescript
 // Update lock state
-function updateLockState(state: 0 | 1 | 2) {
- await api.matter.updateAccessoryState(
+async function updateLockState(state: 0 | 1 | 2) {
+  await api.matter.updateAccessoryState(
     uuid,
     api.matter.clusterNames.DoorLock,
     { lockState: state }
@@ -300,12 +300,12 @@ handlers: {
 
 ```typescript
 // When your physical blind moves to a new position
-function updateBlindPosition(openPercent: number) {
+async function updateBlindPosition(openPercent: number) {
   // Convert open percentage to Matter's closed percentage (0=open, 10000=closed)
   const closedPercent = 100 - openPercent // Invert!
   const value = Math.round(closedPercent * 100)
 
- await api.matter.updateAccessoryState(
+  await api.matter.updateAccessoryState(
     uuid,
     api.matter.clusterNames.WindowCovering,
     {
@@ -321,11 +321,11 @@ function updateBlindPosition(openPercent: number) {
 updateBlindPosition(40) // Sends value: 6000 to Matter (60% closed)
 
 // Update tilt position (Flow B) for Venetian blinds
-function updateTiltPosition(degrees: number) {
+async function updateTiltPosition(degrees: number) {
   // Convert degrees (0-90) to Matter's tilt percentage (0=horizontal, 10000=vertical)
   const value = Math.round((degrees / 90) * 10000)
 
- await api.matter.updateAccessoryState(
+  await api.matter.updateAccessoryState(
     uuid,
     api.matter.clusterNames.WindowCovering,
     {

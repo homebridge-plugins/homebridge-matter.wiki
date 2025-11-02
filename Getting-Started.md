@@ -187,6 +187,7 @@ Here's a complete working example that connects to a hypothetical HTTP-based sma
 
 ```typescript
 import type { API } from 'homebridge'
+
 import axios from 'axios'
 
 export function registerLight(api: API, deviceId: string, ipAddress: string) {
@@ -242,7 +243,7 @@ export function registerLight(api: API, deviceId: string, ipAddress: string) {
 In your platform plugin, you must register **ALL** accessories (including cached ones) on every startup:
 
 ```typescript
-import type { API, DynamicPlatformPlugin, PlatformAccessory, Logger, PlatformConfig } from 'homebridge'
+import type { API, DynamicPlatformPlugin, Logger, PlatformAccessory, PlatformConfig } from 'homebridge'
 
 export class MyPlatform implements DynamicPlatformPlugin {
   private accessories: MatterAccessory[] = []

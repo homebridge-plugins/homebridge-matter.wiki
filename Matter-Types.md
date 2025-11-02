@@ -102,7 +102,7 @@ api.matter.types.Thermostat.ThermostatRunningMode.Cool
 #### ColorControl
 
 ```typescript
-//Colour modes
+// Colour modes
 api.matter.types.ColorControl.ColorMode.CurrentHueAndCurrentSaturation
 api.matter.types.ColorControl.ColorMode.CurrentXAndCurrentY
 api.matter.types.ColorControl.ColorMode.ColorTemperatureMireds
@@ -192,9 +192,3 @@ clusters: {
   }
 }
 ```
-
-## Next Steps
-
-- See [Value Conversions](Value-Conversions) for converting between Matter values and standard units
-- Check [API Reference](API-Reference) for complete type information
-- Review device-specific examples in the [Device Reference](Devices-Lighting)

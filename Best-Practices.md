@@ -328,15 +328,9 @@ import type { API, MatterRequests } from 'homebridge'
 handlers: {
   levelControl: {
     moveToLevelWithOnOff: async (request: MatterRequests.MoveToLevel) => {
-      const { level, transitionTime } = request  // Fully typed!
+      const { level, transitionTime } = request // Fully typed!
       await device.setBrightness(level)
     }
   }
 }
 ```
-
-## Next Steps
-
-- See the [API Reference](API-Reference) for complete method signatures
-- Check [Advanced Patterns](Advanced-Patterns) for complex use cases
-- Review device-specific examples in the [Device Reference](Devices-Lighting)
