@@ -94,6 +94,7 @@ api.matter.deviceTypes.OnOffOutlet
 
 ### Sensors
 ```typescript
+api.matter.deviceTypes.AirQualitySensor
 api.matter.deviceTypes.TemperatureSensor
 api.matter.deviceTypes.HumiditySensor
 api.matter.deviceTypes.LightSensor

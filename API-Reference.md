@@ -151,6 +151,7 @@ Cluster name constants for type safety and autocomplete with state methods.
 - `OnOff`, `LevelControl`, `ColorControl`
 - `DoorLock`, `WindowCovering`
 - `Thermostat`, `FanControl`
+- `AirQuality`, `Pm25ConcentrationMeasurement`, `Pm10ConcentrationMeasurement`
 - `TemperatureMeasurement`, `RelativeHumidityMeasurement`
 - And many more...
 

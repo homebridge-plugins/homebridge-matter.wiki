@@ -1,6 +1,181 @@
 ## Sensors
 
-This guide covers Matter device types for various sensors, including contact, occupancy, light, temperature, humidity, smoke/CO alarm, and water leak detectors.
+This guide covers Matter device types for various sensors, including air quality, contact, occupancy, light, temperature, humidity, smoke/CO alarm, and water leak detectors.
+
+---
+
+## Air Quality Sensor
+
+| Property                 | Value                                                                                                                                         |
+|--------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
+| **Device Type**          | `api.matter.deviceTypes.AirQualitySensor`                                                                                                     |
+| **Description**          | A multi-sensor that monitors air quality, particulate matter (PM2.5 and PM10), temperature, and humidity.                                     |
+| **Matter Specification** | § 7.6                                                                                                                                         |
+
+**Apple Home Compatibility Note**: Currently, **only the Air Quality cluster** appears in the Apple Home app. The PM2.5, PM10, temperature, and humidity measurements are available in the Matter accessory but are not displayed by Apple Home. However, these measurements can be accessed by other Matter-compatible apps.
+
+#### Clusters
+
+This device combines multiple measurement clusters:
+
+1. **Air Quality** - Overall air quality rating
+2. **PM2.5 Concentration Measurement** - Fine particulate matter (≤2.5 micrometers)
+3. **PM10 Concentration Measurement** - Coarse particulate matter (≤10 micrometers)
+4. **Temperature Measurement** - Ambient temperature
+5. **Relative Humidity Measurement** - Relative humidity
+
+#### `AirQuality` Cluster
+
+Provides an overall air quality assessment.
+
+##### Attributes
+
+| Attribute    | Type   | Range/Values | Description                     |
+|--------------|--------|--------------|--------------------------------|
+| `airQuality` | number | 0-6          | Overall air quality rating ¹   |
+
+¹ **Air Quality Values**:
+
+| Value | Quality         | Description                |
+|-------|-----------------|----------------------------|
+| 0     | Unknown         | Air quality cannot be determined |
+| 1     | Good            | Air quality is good        |
+| 2     | Fair            | Air quality is fair        |
+| 3     | Moderate        | Air quality is moderate    |
+| 4     | Poor            | Air quality is poor        |
+| 5     | Very Poor       | Air quality is very poor   |
+| 6     | Extremely Poor  | Air quality is extremely poor |
+
+##### Reading State
+
+```typescript
+const airQuality = accessory.clusters.airQuality.airQuality
+const qualityNames = ['Unknown', 'Good', 'Fair', 'Moderate', 'Poor', 'Very Poor', 'Extremely Poor']
+log.info(`Air Quality: ${qualityNames[airQuality]}`)
+```
+
+##### Updating State
+
+```typescript
+// Update overall air quality rating
+async function updateAirQuality(quality: 0 | 1 | 2 | 3 | 4 | 5 | 6) {
+  await api.matter.updateAccessoryState(
+    uuid,
+    api.matter.clusterNames.AirQuality,
+    { airQuality: quality }
+  )
+
+  const qualityStr = ['Unknown', 'Good', 'Fair', 'Moderate', 'Poor', 'Very Poor', 'Extremely Poor'][quality]
+  log.info(`Air quality: ${qualityStr}`)
+}
+
+// Example: Set to Good
+updateAirQuality(1)
+```
+
+#### `Pm25ConcentrationMeasurement` Cluster
+
+Measures fine particulate matter concentration.
+
+##### Attributes
+
+| Attribute           | Type   | Range/Values | Description                          |
+|--------------------|--------|--------------|--------------------------------------|
+| `measuredValue`    | number | 0-1000       | PM2.5 concentration in µg/m³         |
+| `minMeasuredValue` | number | 0-999        | Minimum measurable value             |
+| `maxMeasuredValue` | number | 1-1000       | Maximum measurable value             |
+| `measurementUnit`  | number | 0            | Unit type (0 = µg/m³)                |
+| `measurementMedium`| number | 0            | Measurement medium (0 = Air)         |
+
+##### Updating State
+
+```typescript
+// Update PM2.5 concentration
+async function updatePM25(value: number) {
+  await api.matter.updateAccessoryState(
+    uuid,
+    api.matter.clusterNames.Pm25ConcentrationMeasurement,
+    { measuredValue: value }
+  )
+
+  log.info(`PM2.5: ${value} µg/m³`)
+}
+
+// Example: 12 µg/m³ (good air quality)
+updatePM25(12)
+```
+
+#### `Pm10ConcentrationMeasurement` Cluster
+
+Measures coarse particulate matter concentration.
+
+##### Attributes
+
+| Attribute           | Type   | Range/Values | Description                          |
+|--------------------|--------|--------------|--------------------------------------|
+| `measuredValue`    | number | 0-1000       | PM10 concentration in µg/m³          |
+| `minMeasuredValue` | number | 0-999        | Minimum measurable value             |
+| `maxMeasuredValue` | number | 1-1000       | Maximum measurable value             |
+| `measurementUnit`  | number | 0            | Unit type (0 = µg/m³)                |
+| `measurementMedium`| number | 0            | Measurement medium (0 = Air)         |
+
+##### Updating State
+
+```typescript
+// Update PM10 concentration
+async function updatePM10(value: number) {
+  await api.matter.updateAccessoryState(
+    uuid,
+    api.matter.clusterNames.Pm10ConcentrationMeasurement,
+    { measuredValue: value }
+  )
+
+  log.info(`PM10: ${value} µg/m³`)
+}
+
+// Example: 25 µg/m³ (good air quality)
+updatePM10(25)
+```
+
+#### Temperature & Humidity Clusters
+
+The Air Quality Sensor also includes `TemperatureMeasurement` and `RelativeHumidityMeasurement` clusters. See the [Temperature Sensor](#temperature-sensor) and [Humidity Sensor](#humidity-sensor) sections for details on these clusters.
+
+#### Initial State
+
+```typescript
+clusters: {
+  airQuality: {
+    airQuality: 1, // Good
+  },
+  pm25ConcentrationMeasurement: {
+    measuredValue: 12,        // 12 µg/m³
+    minMeasuredValue: 0,
+    maxMeasuredValue: 1000,
+    measurementUnit: 0,       // µg/m³
+    measurementMedium: 0,     // Air
+  },
+  pm10ConcentrationMeasurement: {
+    measuredValue: 25,        // 25 µg/m³
+    minMeasuredValue: 0,
+    maxMeasuredValue: 1000,
+    measurementUnit: 0,       // µg/m³
+    measurementMedium: 0,     // Air
+  },
+  temperatureMeasurement: {
+    measuredValue: 2100,      // 21.00°C
+    minMeasuredValue: -5000,  // -50°C
+    maxMeasuredValue: 10000,  // 100°C
+  },
+  relativeHumidityMeasurement: {
+    measuredValue: 5500,      // 55%
+    minMeasuredValue: 0,
+    maxMeasuredValue: 10000,  // 100%
+  },
+}
+```
+
+**Handler**: Air quality sensors are read-only (no handlers needed).
 
 ---
 

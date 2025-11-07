@@ -184,6 +184,12 @@ api.matter.clusterNames.FanControl
 
 ### Sensor Clusters
 ```typescript
+api.matter.clusterNames.AirQuality
+api.matter.clusterNames.CarbonMonoxideConcentrationMeasurement
+api.matter.clusterNames.NitrogenDioxideConcentrationMeasurement
+api.matter.clusterNames.OzoneConcentrationMeasurement
+api.matter.clusterNames.Pm10ConcentrationMeasurement
+api.matter.clusterNames.Pm25ConcentrationMeasurement
 api.matter.clusterNames.TemperatureMeasurement
 api.matter.clusterNames.RelativeHumidityMeasurement
 api.matter.clusterNames.IlluminanceMeasurement
