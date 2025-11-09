@@ -18,19 +18,47 @@ Controls HVAC system mode and setpoints, and reports the current temperature.
 
 #### Attributes
 
-| Attribute                    | Type   | Range/Values | Description                                               |
-|------------------------------|--------|--------------|-----------------------------------------------------------|
-| `localTemperature`           | number | -27315-32767 | Current temperature (hundredths of °C) ¹                  |
-| `occupiedHeatingSetpoint`    | number | 700-3000     | Target heating temperature (hundredths of °C)             |
-| `occupiedCoolingSetpoint`    | number | 1600-3200    | Target cooling temperature (hundredths of °C)             |
-| `systemMode`                 | number | 0-7          | Current system mode (0=Off, 1=Auto, 3=Cool, 4=Heat, etc.) |
-| `controlSequenceOfOperation` | number | 0-5          | Supported modes (2=Heating only, 4=Cooling and Heating)   |
-| `minHeatSetpointLimit`       | number | 700-3000     | Minimum heating setpoint                                  |
-| `maxHeatSetpointLimit`       | number | 700-3000     | Maximum heating setpoint                                  |
-| `minCoolSetpointLimit`       | number | 1600-3200    | Minimum cooling setpoint                                  |
-| `maxCoolSetpointLimit`       | number | 1600-3200    | Maximum cooling setpoint                                  |
+| Attribute                          | Type    | Range/Values | Description                                                        |
+|------------------------------------|---------|--------------|--------------------------------------------------------------------|
+| `localTemperature` ¹               | number  | -27315-32767 | Current temperature (hundredths of °C) - READ ONLY ²               |
+| `externalMeasuredIndoorTemperature`| number  | -27315-32767 | Writable temperature for external sensors (hundredths of °C) ²     |
+| `occupiedHeatingSetpoint`          | number  | 700-3000     | Target heating temperature when occupied (hundredths of °C)        |
+| `occupiedCoolingSetpoint`          | number  | 1600-3200    | Target cooling temperature when occupied (hundredths of °C)        |
+| `unoccupiedHeatingSetpoint` ³      | number  | 700-3000     | Target heating temperature when unoccupied (hundredths of °C)      |
+| `unoccupiedCoolingSetpoint` ³      | number  | 1600-3200    | Target cooling temperature when unoccupied (hundredths of °C)      |
+| `occupancy` ³                      | object  | -            | Occupancy state: `{ occupied: boolean }`                           |
+| `systemMode`                       | number  | 0-7          | Current system mode (0=Off, 1=Auto, 3=Cool, 4=Heat, etc.)          |
+| `controlSequenceOfOperation`       | number  | 0-5          | Supported modes (2=Heating only, 4=Cooling and Heating)            |
+| `minSetpointDeadBand` ⁴            | number  | 0-127        | Min temp difference between heat/cool setpoints (tenths of °C)     |
+| `minHeatSetpointLimit`             | number  | 700-3000     | Minimum heating setpoint                                           |
+| `maxHeatSetpointLimit`             | number  | 700-3000     | Maximum heating setpoint                                           |
+| `minCoolSetpointLimit`             | number  | 1600-3200    | Minimum cooling setpoint                                           |
+| `maxCoolSetpointLimit`             | number  | 1600-3200    | Maximum cooling setpoint                                           |
 
-¹ Temperature values are in **hundredths of degrees Celsius**: `2500` = `25.00°C`
+¹ `localTemperature` is **read-only** and automatically populated from `externalMeasuredIndoorTemperature` or a TemperatureMeasurement cluster
+² Temperature values are in **hundredths of degrees Celsius**: `2500` = `25.00°C`
+³ Requires **Occupancy feature** enabled (see Features section below)
+⁴ Required for **Auto mode** - value is in **tenths of degrees**: `25` = `2.5°C`
+
+#### Features
+
+The Thermostat device type supports multiple optional features. By default, the `api.matter.deviceTypes.Thermostat` includes:
+- **Heating** - Heating control with `occupiedHeatingSetpoint`
+- **Cooling** - Cooling control with `occupiedCoolingSetpoint`
+- **AutoMode** - Automatic heating/cooling mode (requires `minSetpointDeadBand`)
+- **Occupancy** - Occupied/unoccupied state tracking (enables `unoccupiedHeatingSetpoint`, `unoccupiedCoolingSetpoint`, and `occupancy`)
+
+These features are automatically enabled in the base device type - no additional configuration needed.
+
+**Auto Mode Requirements**:
+- Must set `minSetpointDeadBand` (minimum 2.5°C recommended: `25` in tenths)
+- Ensures cooling setpoint is always higher than heating setpoint
+- Example: Heat at 20°C, Cool at 24°C (4°C difference > 2.5°C minimum)
+
+**Occupancy Feature**:
+- Enables energy-saving modes when home is unoccupied
+- Requires `occupancy: { occupied: boolean }` to be set
+- Automatically uses unoccupied setpoints when `occupancy.occupied = false`
 
 **System Mode Values**:
 
@@ -78,20 +106,39 @@ const modeNames = ['Off', 'Auto', 'Reserved', 'Cool', 'Heat', 'Emergency Heating
 log.info(`System mode: ${modeNames[mode]}`)
 ```
 
-**Initial State** (Heating and Cooling):
+**Initial State** (with Auto Mode and Occupancy):
 
 ```typescript
 clusters: {
   thermostat: {
-    localTemperature: 2100,              // 21.00°C
-    occupiedHeatingSetpoint: 2000,       // 20.00°C
-    occupiedCoolingSetpoint: 2400,       // 24.00°C
-    minHeatSetpointLimit: 700,           // 7.00°C
-    maxHeatSetpointLimit: 3000,          // 30.00°C
-    minCoolSetpointLimit: 1600,          // 16.00°C
-    maxCoolSetpointLimit: 3200,          // 32.00°C
-    controlSequenceOfOperation: 4,       // Cooling and Heating
-    systemMode: 0,                       // Off
+    externalMeasuredIndoorTemperature: 2100,  // 21.00°C - use this instead of localTemperature
+    occupiedHeatingSetpoint: 2000,            // 20.00°C - heating target when occupied
+    occupiedCoolingSetpoint: 2400,            // 24.00°C - cooling target when occupied
+    unoccupiedHeatingSetpoint: 1800,          // 18.00°C - heating target when away
+    unoccupiedCoolingSetpoint: 2600,          // 26.00°C - cooling target when away
+    minHeatSetpointLimit: 700,                // 7.00°C
+    maxHeatSetpointLimit: 3000,               // 30.00°C
+    minCoolSetpointLimit: 1600,               // 16.00°C
+    maxCoolSetpointLimit: 3200,               // 32.00°C
+    minSetpointDeadBand: 25,                  // 2.5°C minimum difference (required for Auto mode)
+    controlSequenceOfOperation: 4,            // Cooling and Heating
+    systemMode: 1,                            // Auto mode
+    occupancy: { occupied: true },            // Currently occupied
+  },
+}
+```
+
+**Minimal State** (Heating Only):
+
+```typescript
+clusters: {
+  thermostat: {
+    externalMeasuredIndoorTemperature: 2100,
+    occupiedHeatingSetpoint: 2000,
+    minHeatSetpointLimit: 700,
+    maxHeatSetpointLimit: 3000,
+    controlSequenceOfOperation: 2,  // Heating only
+    systemMode: 4,                  // Heat
   },
 }
 ```
@@ -120,10 +167,10 @@ handlers: {
     },
 
     /**
-     * Called when user adjusts heating setpoint in Home app
+     * Called when user adjusts heating setpoint in Home app (when occupied)
      */
-    heatingSetpointChange: async (request: { heatingSetpoint: number, oldHeatingSetpoint: number }) => {
-      const celsius = request.heatingSetpoint / 100
+    occupiedHeatingSetpointChange: async (request: { occupiedHeatingSetpoint: number, oldOccupiedHeatingSetpoint: number }) => {
+      const celsius = request.occupiedHeatingSetpoint / 100
 
       log.info(`Heating setpoint changed to: ${celsius}°C`)
       await myThermostatAPI.setHeatingSetpoint(celsius)
@@ -131,13 +178,26 @@ handlers: {
     },
 
     /**
-     * Called when user adjusts cooling setpoint in Home app
+     * Called when user adjusts cooling setpoint in Home app (when occupied)
      */
-    coolingSetpointChange: async (request: { coolingSetpoint: number, oldCoolingSetpoint: number }) => {
-      const celsius = request.coolingSetpoint / 100
+    occupiedCoolingSetpointChange: async (request: { occupiedCoolingSetpoint: number, oldOccupiedCoolingSetpoint: number }) => {
+      const celsius = request.occupiedCoolingSetpoint / 100
 
       log.info(`Cooling setpoint changed to: ${celsius}°C`)
       await myThermostatAPI.setCoolingSetpoint(celsius)
+      // State automatically updated by Homebridge
+    },
+
+    /**
+     * Called when user raises or lowers setpoint using +/- buttons
+     */
+    setpointRaiseLower: async (request: MatterRequests.SetpointRaiseLower) => {
+      const { mode, amount } = request
+      const tempChange = amount / 10  // convert from tenths to degrees
+
+      log.info(`Adjusting setpoint by ${tempChange}°C (mode: ${mode})`)
+      // mode: 0=Both, 1=Heat, 2=Cool
+      await myThermostatAPI.adjustSetpoint(mode, tempChange)
       // State automatically updated by Homebridge
     },
   },
@@ -149,14 +209,14 @@ handlers: {
 #### Updating State
 
 ```typescript
-// Update current temperature
+// Update current temperature (use externalMeasuredIndoorTemperature, not localTemperature)
 async function updateTemperature(celsius: number) {
   const value = Math.round(celsius * 100)
 
   await api.matter.updateAccessoryState(
     uuid,
     api.matter.clusterNames.Thermostat,
-    { localTemperature: value }
+    { externalMeasuredIndoorTemperature: value }  // This auto-populates localTemperature
   )
 
   log.info(`Temperature: ${celsius}°C`)
@@ -199,7 +259,34 @@ async function updateSystemMode(mode: number) {
   const modeNames = ['Off', 'Auto', 'Reserved', 'Cool', 'Heat', 'Emergency Heating', 'Precooling', 'Fan Only']
   log.info(`System mode: ${modeNames[mode]}`)
 }
+
+// Update occupancy state
+async function updateOccupancy(occupied: boolean) {
+  await api.matter.updateAccessoryState(
+    uuid,
+    api.matter.clusterNames.Thermostat,
+    { occupancy: { occupied } }
+  )
+
+  log.info(`Occupancy: ${occupied ? 'occupied' : 'unoccupied'}`)
+}
+
+// Update unoccupied setpoints (for energy saving when away)
+async function updateUnoccupiedSetpoints(heating: number, cooling: number) {
+  await api.matter.updateAccessoryState(
+    uuid,
+    api.matter.clusterNames.Thermostat,
+    {
+      unoccupiedHeatingSetpoint: Math.round(heating * 100),
+      unoccupiedCoolingSetpoint: Math.round(cooling * 100),
+    }
+  )
+
+  log.info(`Unoccupied setpoints - Heat: ${heating}°C, Cool: ${cooling}°C`)
+}
 ```
+
+> **Note**: `localTemperature` is read-only. Always use `externalMeasuredIndoorTemperature` to update the current temperature reading.
 
 ---
 

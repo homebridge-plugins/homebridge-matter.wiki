@@ -732,7 +732,7 @@ export class ThermostatAccessory extends BaseMatterAccessory {
 
       clusters: {
         thermostat: {
-          localTemperature: 2000, // 20.00°C
+          externalMeasuredIndoorTemperature: 2000, // 20.00°C
           occupiedHeatingSetpoint: 2100, // 21.00°C
           occupiedCoolingSetpoint: 2400, // 24.00°C
           systemMode: api.matter.types.Thermostat.SystemMode.Auto,
@@ -745,9 +745,9 @@ export class ThermostatAccessory extends BaseMatterAccessory {
 
       handlers: {
         thermostat: {
-          setOccupiedHeatingSetpoint: async request =>
+          occupiedHeatingSetpointChange: async request =>
             this.handleSetHeating(request),
-          setOccupiedCoolingSetpoint: async request =>
+          occupiedCoolingSetpointChange: async request =>
             this.handleSetCooling(request)
         }
       }
