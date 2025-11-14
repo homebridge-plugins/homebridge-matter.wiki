@@ -63,12 +63,21 @@ Reports the vacuum's operational state and provides control commands.
 
 **Common Operational State IDs**:
 
-| State ID | State   | Description                    |
-|----------|---------|--------------------------------|
-| 0        | Stopped | Vacuum is stopped              |
-| 1        | Running | Vacuum is actively cleaning    |
-| 2        | Paused  | Vacuum is paused               |
-| 3        | Error   | Vacuum encountered an error    |
+| State ID | State            | Description                           |
+|----------|------------------|---------------------------------------|
+| 0        | Stopped          | Vacuum is stopped                     |
+| 1        | Running          | Vacuum is actively cleaning           |
+| 2        | Paused           | Vacuum is paused                      |
+| 3        | Error            | Vacuum encountered an error           |
+| 64       | SeekingCharger   | Vacuum is seeking its charging dock   |
+| 65       | Charging         | Vacuum is charging on the dock        |
+| 66       | Docked           | Vacuum is docked and fully charged    |
+| 67       | EmptyingDustBin  | Vacuum is emptying dust bin (on dock) |
+| 68       | CleaningMop      | Vacuum is cleaning mop (on dock)      |
+| 69       | FillingWaterTank | Vacuum is filling water tank          |
+| 70       | UpdatingMaps     | Vacuum is processing map updates      |
+
+**Note**: States 67-70 are maintenance states added in Matter 1.4.2. These represent automatic maintenance operations typically performed when the vacuum returns to its dock.
 
 #### `PowerSource` Cluster
 
