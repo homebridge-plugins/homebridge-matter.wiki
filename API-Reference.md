@@ -11,7 +11,7 @@ Check if Matter is available in the current version of Homebridge.
 > [!NOTE]
 > In practice, you would likely want to use `isMatterEnabled()`, see below.
 
-**Returns:** `true` if Homebridge version is >= 2.0.0-alpha.0
+**Returns:** `true` if Homebridge version is >= 2.0.0-beta.0
 
 **Usage:**
 ```typescript

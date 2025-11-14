@@ -9,7 +9,7 @@ With Matter support in Homebridge, you can now expose your Homebridge accessorie
 ### Important Notes
 
 #### Experimental Feature
-Matter support in Homebridge is currently **experimental** and only available in **Homebridge 2.0.0-alpha** versions. The feature may not work perfectly with all accessories or setups, and breaking changes may occur in future updates.
+Matter support in Homebridge is currently **experimental** and only available in **Homebridge 2.0.0-beta** versions. The feature may not work perfectly with all accessories or setups, and breaking changes may occur in future updates.
 
 #### Plugin Developer Support Required
 For a plugin to expose Matter accessories, the plugin developer must specifically add Matter support to their plugin. Simply enabling Matter in Homebridge Config UI X will not automatically make existing accessories available via Matter. You should only enable Matter for plugins that explicitly advertise Matter support.
@@ -284,9 +284,7 @@ When Matter is disabled, this storage is automatically cleaned up to free space 
 
 #### Feature Flag
 
-Matter support is controlled by a feature flag (`matterSupport`) that is only enabled for:
-- Homebridge versions **2.0.0-alpha.0** and later
-- Before version **2.0.0-beta.0**
+Matter support is controlled by a feature flag (`matterSupport`) that is only enabled for Homebridge versions **2.0.0-alpha.0** and later.
 
 This ensures that Matter features only appear in the UI when using a compatible Homebridge version.
 
