@@ -26,7 +26,7 @@ Controls HVAC system mode and setpoints, and reports the current temperature.
 | `occupiedCoolingSetpoint`          | number  | 1600-3200    | Target cooling temperature when occupied (hundredths of °C)        |
 | `unoccupiedHeatingSetpoint` ³      | number  | 700-3000     | Target heating temperature when unoccupied (hundredths of °C)      |
 | `unoccupiedCoolingSetpoint` ³      | number  | 1600-3200    | Target cooling temperature when unoccupied (hundredths of °C)      |
-| `occupancy` ³                      | object  | -            | Occupancy state: `{ occupied: boolean }`                           |
+| `externallyMeasuredOccupancy` ³    | boolean | -            | Occupancy state from external sensor                               |
 | `systemMode`                       | number  | 0-7          | Current system mode (0=Off, 1=Auto, 3=Cool, 4=Heat, etc.)          |
 | `controlSequenceOfOperation`       | number  | 0-5          | Supported modes (2=Heating only, 4=Cooling and Heating)            |
 | `minSetpointDeadBand` ⁴            | number  | 0-127        | Min temp difference between heat/cool setpoints (tenths of °C)     |
@@ -57,8 +57,8 @@ These features are automatically enabled in the base device type - no additional
 
 **Occupancy Feature**:
 - Enables energy-saving modes when home is unoccupied
-- Requires `occupancy: { occupied: boolean }` to be set
-- Automatically uses unoccupied setpoints when `occupancy.occupied = false`
+- Requires `externallyMeasuredOccupancy: boolean` to be set (use this for external sensors)
+- Automatically uses unoccupied setpoints when `externallyMeasuredOccupancy = false`
 
 **System Mode Values**:
 
@@ -123,7 +123,7 @@ clusters: {
     minSetpointDeadBand: 25,                  // 2.5°C minimum difference (required for Auto mode)
     controlSequenceOfOperation: 4,            // Cooling and Heating
     systemMode: 1,                            // Auto mode
-    occupancy: { occupied: true },            // Currently occupied
+    externallyMeasuredOccupancy: true,        // Currently occupied (via external sensor)
   },
 }
 ```
@@ -265,7 +265,7 @@ async function updateOccupancy(occupied: boolean) {
   await api.matter.updateAccessoryState(
     uuid,
     api.matter.clusterNames.Thermostat,
-    { occupancy: { occupied } }
+    { externallyMeasuredOccupancy: occupied }
   )
 
   log.info(`Occupancy: ${occupied ? 'occupied' : 'unoccupied'}`)

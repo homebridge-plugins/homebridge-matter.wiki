@@ -35,7 +35,7 @@ mqttClient.on('message', async (topic, message) => {
 
       // Update Matter state
       await api.matter.updateAccessoryState(
-        accessory.uuid,
+        accessory.UUID,
         api.matter.clusterNames.OnOff,
         { onOff: deviceIsOn }
       )
@@ -60,7 +60,7 @@ ws.on('message', async (data) => {
 
     if (deviceIsOn !== currentMatterState) {
       await api.matter.updateAccessoryState(
-        accessory.uuid,
+        accessory.UUID,
         api.matter.clusterNames.OnOff,
         { onOff: deviceIsOn }
       )
@@ -89,7 +89,7 @@ app.post('/webhook/light-001/state', async (req, res) => {
 
   if (deviceIsOn !== currentMatterState) {
     await api.matter.updateAccessoryState(
-      accessory.uuid,
+      accessory.UUID,
       api.matter.clusterNames.OnOff,
       { onOff: deviceIsOn }
     )
@@ -127,7 +127,7 @@ setInterval(async () => {
       log.info(`Device changed (polling): ${deviceIsOn ? 'ON' : 'OFF'}`)
 
       await api.matter.updateAccessoryState(
-        accessory.uuid,
+        accessory.UUID,
         api.matter.clusterNames.OnOff,
         { onOff: deviceIsOn }
       )

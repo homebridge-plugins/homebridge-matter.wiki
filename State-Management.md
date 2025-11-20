@@ -61,7 +61,7 @@ Use `updateAccessoryState()` to manually update cluster attributes:
 
 ```typescript
 await api.matter.updateAccessoryState(
-  accessory.uuid, // UUID of the accessory
+  accessory.UUID, // UUID of the accessory
   api.matter.clusterNames.OnOff, // Cluster name (use constants!)
   { onOff: true } // New attribute values
 )
@@ -139,14 +139,14 @@ handlers: {
       // ✅ VALID: Update brightness as a side effect
       // The light physically resets to 100%, so update Matter to match
       await api.matter.updateAccessoryState(
-        accessory.uuid,
+        accessory.UUID,
         api.matter.clusterNames.LevelControl,
         { currentLevel: 254 }  // 100% brightness
       )
 
       // ❌ WRONG: Don't update onOff - it's automatically updated
       // await api.matter.updateAccessoryState(
-      //   accessory.uuid,
+      //   accessory.UUID,
       //   api.matter.clusterNames.OnOff,
       //   { onOff: true }  // Redundant and unnecessary
       // )
@@ -231,21 +231,21 @@ Update each cluster separately:
 ```typescript
 // Update power state
 await api.matter.updateAccessoryState(
-  accessory.uuid,
+  accessory.UUID,
   api.matter.clusterNames.OnOff,
   { onOff: true }
 )
 
 // Update brightness
 await api.matter.updateAccessoryState(
-  accessory.uuid,
+  accessory.UUID,
   api.matter.clusterNames.LevelControl,
   { currentLevel: 200 }
 )
 
 // Update multiple attributes in the same cluster
 await api.matter.updateAccessoryState(
-  accessory.uuid,
+  accessory.UUID,
   api.matter.clusterNames.ColorControl,
   {
     currentHue: 180,

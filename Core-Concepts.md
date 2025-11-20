@@ -324,7 +324,7 @@ mqttClient.on('message', async (topic, message) => {
   if (deviceIsOn !== currentMatterState) {
     // ✅ Update Matter state - this is required!
     await api.matter.updateAccessoryState(
-      accessory.uuid,
+      accessory.UUID,
       api.matter.clusterNames.OnOff,
       { onOff: deviceIsOn }
     )
