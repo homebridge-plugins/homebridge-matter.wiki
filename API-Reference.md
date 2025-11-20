@@ -104,7 +104,7 @@ Available Matter device types for creating accessories.
 **Usage:**
 ```typescript
 const accessory = {
-  uuid: api.matter.uuid.generate('my-light'),
+  UUID: api.matter.uuid.generate('my-light'),
   displayName: 'Living Room Light',
   deviceType: api.matter.deviceTypes.DimmableLight,
   // ...
@@ -259,7 +259,7 @@ const PLATFORM_NAME = 'ExamplePlatform'
 
 const accessories = [
   {
-    uuid: api.matter.uuid.generate('my-light'),
+    UUID: api.matter.uuid.generate('my-light'),
     displayName: 'Living Room Light',
     deviceType: api.matter.deviceTypes.OnOffLight,
     // ...
@@ -271,15 +271,15 @@ await api.matter.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, accesso
 
 **Important Differences from HAP:**
 - This method is **async** and must be awaited (HAP's version is synchronous)
-- You must call this for **ALL accessories** (including cached ones) on **every plugin startup**
+- Cached accessories are **automatically re-registered** after `configureMatterAccessory()` is called
   - HAP automatically restores cached accessories via `configureAccessory()`
-  - Matter requires explicit re-registration of all accessories each time
+  - Matter follows the same pattern - you only need to call this for **new** accessories
 
 **When to use:**
 - Standard accessory registration
 - Multiple accessories on shared bridge
 - Most common use case
-- **Must be called in `didFinishLaunching` for all accessories (cached + new)**
+- **Only needs to be called for new accessories - cached accessories are automatically re-registered**
 
 ---
 
@@ -299,13 +299,13 @@ async unregisterPlatformAccessories(
 **Parameters:**
 - `pluginIdentifier` - Plugin identifier
 - `platformName` - Platform name
-- `accessories` - Array of accessories to unregister (only `uuid` is required)
+- `accessories` - Array of accessories to unregister (only `UUID` is required)
 
 **Usage:**
 ```typescript
 // Unregister accessories
 const accessoriesToRemove = [
-  { uuid: 'XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX' }
+  { UUID: 'XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX' }
 ]
 
 await api.matter.unregisterPlatformAccessories(
@@ -336,13 +336,13 @@ async updatePlatformAccessories(
 ```
 
 **Parameters:**
-- `accessories` - Array of accessories to update (must include `uuid`)
+- `accessories` - Array of accessories to update (must include `UUID`)
 
 **Usage:**
 ```typescript
 const accessoriesToUpdate = [
   {
-    uuid: 'XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX',
+    UUID: 'XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX',
     displayName: 'Updated Light Name',
     // ... other updated properties
   }

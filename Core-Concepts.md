@@ -21,7 +21,7 @@ Matter devices in Homebridge are **virtual devices** that bridge your physical I
 - Both protocols automatically update the state after handlers complete successfully
 - Matter's `registerPlatformAccessories()`, `unregisterPlatformAccessories()`, and `updatePlatformAccessories()` are **async** (unlike HAP's synchronous equivalents)
 - Matter provides `updateAccessoryState()` and `getAccessoryState()` methods (async) for state management - these don't exist in HAP
-- **Matter requires re-registering ALL accessories on every startup** (including cached ones) - HAP restores cached accessories automatically via `configureAccessory()`
+- **Matter automatically re-registers cached accessories** after `configureMatterAccessory()` is called - similar to HAP's `configureAccessory()` behavior
 
 ## Clusters (HAP: Services)
 
@@ -249,7 +249,7 @@ When you create a Matter accessory in Homebridge:
 ```typescript
 const accessory = {
   // This creates an ENDPOINT
-  uuid: api.matter.uuid.generate('my-light'),
+  UUID: api.matter.uuid.generate('my-light'),
   displayName: 'Living Room Light',
   deviceType: api.matter.deviceTypes.DimmableLight,
 

@@ -8,7 +8,7 @@ import type { API } from 'homebridge'
 export function registerMyDevice(api: API) {
   const accessory = {
     // Identity
-    uuid: api.matter.uuid.generate('unique-device-id'),
+    UUID: api.matter.uuid.generate('unique-device-id'),
     displayName: 'My Device',
     deviceType: api.matter.deviceTypes.OnOffLight,
     serialNumber: 'DEVICE-001',
@@ -52,7 +52,7 @@ Every accessory needs a unique identification:
 
 ```typescript
 {
-  uuid: api.matter.uuid.generate('unique-id'),  // Must be unique per device
+  UUID: api.matter.uuid.generate('unique-id'),  // Must be unique per device
   displayName: 'Living Room Light',             // Name shown in Home app
   deviceType: api.matter.deviceTypes.OnOffLight, // Matter device type
   serialNumber: 'LIGHT-001',                     // Unique serial number
@@ -194,7 +194,7 @@ import axios from 'axios'
 export function registerLight(api: API, deviceId: string, ipAddress: string) {
   const accessory = {
     // Identity
-    uuid: api.matter.uuid.generate(`http-light-${deviceId}`),
+    UUID: api.matter.uuid.generate(`http-light-${deviceId}`),
     displayName: `Light ${deviceId}`,
     deviceType: api.matter.deviceTypes.OnOffLight,
     serialNumber: `HTTP-${deviceId}`,
@@ -241,13 +241,13 @@ export function registerLight(api: API, deviceId: string, ipAddress: string) {
 
 ## Registering Your Device
 
-In your platform plugin, you must register **ALL** accessories (including cached ones) on every startup:
+In your platform plugin, register only **new** accessories. Cached accessories are automatically re-registered:
 
 ```typescript
-import type { API, DynamicPlatformPlugin, Logger, PlatformAccessory, PlatformConfig } from 'homebridge'
+import type { API, DynamicPlatformPlugin, Logger, MatterAccessory, PlatformAccessory, PlatformConfig } from 'homebridge'
 
 export class MyPlatform implements DynamicPlatformPlugin {
-  private accessories: MatterAccessory[] = []
+  private matterAccessories: Map<string, MatterAccessory> = new Map()
 
   constructor(
     public readonly log: Logger,
@@ -255,30 +255,43 @@ export class MyPlatform implements DynamicPlatformPlugin {
     public readonly api: API,
   ) {
     this.api.on('didFinishLaunching', async () => {
-      // Discover/create your Matter accessories
-      const accessories = this.discoverAccessories()
+      // Discover devices from your API/network
+      const newAccessories = this.discoverNewAccessories()
 
-      // IMPORTANT: Register ALL accessories on every startup
-      // Unlike HAP, cached accessories must be re-registered
-      await this.api.matter.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, accessories)
+      // Register ONLY new accessories (cached ones are automatically restored)
+      if (newAccessories.length > 0) {
+        await this.api.matter.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, newAccessories)
+      }
     })
   }
 
   configureAccessory(accessory: PlatformAccessory) {
-    // Required by DynamicPlatformPlugin interface
-    // For Matter: Store reference to rebuild and re-register in didFinishLaunching
-    this.accessories.push(accessory)
+    // Required by DynamicPlatformPlugin interface (for HAP accessories)
+    // Not used for Matter accessories
   }
 
-  private discoverAccessories(): MatterAccessory[] {
+  configureMatterAccessory(accessory: MatterAccessory) {
+    // Called for each cached Matter accessory on startup
+    // Re-attach handlers here, accessory is automatically re-registered
+    this.matterAccessories.set(accessory.UUID, accessory)
+
+    // Re-attach handlers based on accessory.context data
+    // (See examples below)
+  }
+
+  private discoverNewAccessories(): MatterAccessory[] {
     // Discover devices from your API/network
-    // Rebuild Matter accessories from cached accessories
-    // Return ALL accessories (new + cached)
-    return []
+    const allDevices = this.discoverDevices()
+
+    // Only return devices that aren't already cached
+    return allDevices
+      .filter(device => !this.matterAccessories.has(this.generateUUID(device)))
+      .map(device => this.createAccessory(device))
   }
 }
 ```
 
-**Important Difference from HAP:**
-- **HAP**: Cached accessories are automatically restored via `configureAccessory()` callback
-- **Matter**: You must call `registerPlatformAccessories()` for **all accessories** (cached + new) on every plugin startup
+**How It Works:**
+- **Cached accessories**: `configureMatterAccessory()` is called → re-attach handlers → automatically re-registered
+- **New accessories**: Call `registerPlatformAccessories()` to add them
+- **Same as HAP**: Both HAP and Matter now work identically for cached accessory restoration

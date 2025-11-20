@@ -330,7 +330,7 @@ clusters: {
 ```typescript
 const accessories = [
   {
-    uuid: api.matter.uuid.generate('robot-vacuum'),
+    UUID: api.matter.uuid.generate('robot-vacuum'),
     displayName: 'Robot Vacuum',
     deviceType: api.matter.deviceTypes.RoboticVacuumCleaner,
     // ... configuration

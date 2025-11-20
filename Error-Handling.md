@@ -361,7 +361,7 @@ throw new MatterStatus.NotFound('Scene not found')
 import { MatterStatus } from 'homebridge'
 
 const accessory: MatterAccessory = {
-  uuid: api.matter.uuid.generate('my-light'),
+  UUID: api.matter.uuid.generate('my-light'),
   displayName: 'My Light',
   deviceType: api.matter.deviceTypes.OnOffLight,
   serialNumber: 'LIGHT-001',
@@ -530,7 +530,7 @@ import { MatterStatus } from 'homebridge'
 export class MyLightAccessory extends BaseMatterAccessory {
   constructor(api: API, log: Logger) {
     super(api, log, {
-      uuid: api.matter.uuid.generate('my-smart-light'),
+      UUID: api.matter.uuid.generate('my-smart-light'),
       displayName: 'Smart Light',
       deviceType: api.matter.deviceTypes.DimmableLight,
       serialNumber: 'LIGHT-001',
@@ -641,7 +641,7 @@ export class SmartLockAccessory extends BaseMatterAccessory {
 
   constructor(api: API, log: Logger) {
     super(api, log, {
-      uuid: api.matter.uuid.generate('my-smart-lock'),
+      UUID: api.matter.uuid.generate('my-smart-lock'),
       displayName: 'Front Door Lock',
       deviceType: api.matter.deviceTypes.DoorLock,
       serialNumber: 'LOCK-001',
@@ -723,7 +723,7 @@ export class ThermostatAccessory extends BaseMatterAccessory {
 
   constructor(api: API, log: Logger) {
     super(api, log, {
-      uuid: api.matter.uuid.generate('my-thermostat'),
+      UUID: api.matter.uuid.generate('my-thermostat'),
       displayName: 'Climate Control',
       deviceType: api.matter.deviceTypes.Thermostat,
       serialNumber: 'THERMO-001',

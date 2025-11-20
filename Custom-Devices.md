@@ -31,7 +31,7 @@ This example demonstrates how to create a multi-component device where each comp
 **Basic Structure**:
 ```typescript
 const powerStripAccessory = {
-  uuid: api.matter.uuid.generate('power-strip'),
+  UUID: api.matter.uuid.generate('power-strip'),
   displayName: 'Power Strip',
   deviceType: api.matter.deviceTypes.OnOffOutlet,
 

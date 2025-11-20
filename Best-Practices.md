@@ -2,44 +2,38 @@
 
 Follow these best practices to ensure robust, efficient Matter device implementations.
 
-### 1. Always Re-register All Accessories on Startup
+### 1. Cached Accessories Are Automatically Re-registered
 
-Unlike HAP, Matter requires you to call `registerPlatformAccessories()` for **all accessories** (including cached ones) on every plugin startup.
+Matter automatically re-registers cached accessories after `configureMatterAccessory()` is called, similar to how HAP works with `configureAccessory()`.
 
 ```typescript
 export class MyPlatform implements DynamicPlatformPlugin {
-  private cachedAccessories: MatterAccessory[] = []
-
   constructor(api: API) {
     this.api.on('didFinishLaunching', async () => {
-      // Rebuild Matter accessories from cache
-      const accessories = this.buildAccessories()
+      // Discover and register NEW accessories
+      const newAccessories = this.discoverNewAccessories()
 
-      // MUST register ALL accessories (cached + new) every time
+      // Only register NEW accessories - cached ones are automatically re-registered
       await this.api.matter.registerPlatformAccessories(
         PLUGIN_NAME,
         PLATFORM_NAME,
-        accessories
+        newAccessories
       )
     })
   }
 
-  configureAccessory(accessory: PlatformAccessory) {
-    // Store cached accessories to rebuild later
-    this.cachedAccessories.push(accessory)
-  }
-
-  private buildAccessories(): MatterAccessory[] {
-    // Rebuild and return ALL accessories
-    return this.cachedAccessories.map(cached => this.rebuildAccessory(cached))
+  configureMatterAccessory(accessory: MatterAccessory) {
+    // Called for each cached accessory
+    // Accessory is automatically re-registered after this callback completes
+    // Store reference if you need to interact with it later
   }
 }
 ```
 
 **Why this matters:**
-- HAP automatically restores cached accessories via `configureAccessory()`
-- Matter requires explicit re-registration each startup
-- Forgetting to re-register cached accessories will cause them to disappear
+- Similar behavior to HAP's `configureAccessory()` callback
+- Cached accessories are automatically restored and re-registered
+- You only need to call `registerPlatformAccessories()` for new accessories
 
 ### 2. Always Compare Before Updating
 
@@ -49,7 +43,7 @@ Avoid unnecessary updates by checking if the state actually changed:
 const currentState = accessory.clusters.onOff.onOff
 if (newState !== currentState) {
   await api.matter.updateAccessoryState(
-    accessory.uuid,
+    accessory.UUID,
     api.matter.clusterNames.OnOff,
     { onOff: newState }
   )

@@ -49,7 +49,7 @@ import { BaseMatterAccessory } from '../BaseMatterAccessory.js'
 export class PowerStripAccessory extends BaseMatterAccessory {
   constructor(api: API, log: Logger) {
     super(api, log, {
-      uuid: api.matter.uuid.generate('POWER-STRIP-001'),
+      UUID: api.matter.uuid.generate('POWER-STRIP-001'),
       displayName: 'Power Strip',
       deviceType: api.matter.deviceTypes.OnOffOutlet,
       serialNumber: 'POWER-STRIP-001',
