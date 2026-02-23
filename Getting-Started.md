@@ -30,6 +30,7 @@ export function registerMyDevice(api: API) {
     },
 
     // Handlers: Respond to commands from Home app
+    // Handler method names and argument types are automatically inferred via ClusterHandlerMap
     handlers: {
       onOff: {
         on: async () => {
@@ -153,12 +154,12 @@ const deviceId = accessory.context.deviceId
 
 ## Cluster Configuration
 
-Define initial state for all clusters your device supports:
+Define initial state for all clusters your device supports. Known cluster names (like `onOff`, `levelControl`, `colorControl`) provide **typed autocomplete** for both attribute names and values via `ClusterStateMap`:
 
 ```typescript
 clusters: {
   onOff: {
-    onOff: false,  // Boolean: true = on, false = off
+    onOff: false,  // Boolean: true = on, false = off — autocomplete available!
   },
   levelControl: {
     currentLevel: 127,  // Number: 1-254 (127 = 50%)

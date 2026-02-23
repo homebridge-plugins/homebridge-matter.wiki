@@ -130,6 +130,73 @@ api.matter.types.RvcOperationalState.OperationalState.Charging
 api.matter.types.RvcOperationalState.OperationalState.Docked
 ```
 
+## Typed Handler Interfaces (ClusterHandlerMap)
+
+`ClusterHandlerMap` provides typed handler interfaces for all known clusters. When you define handlers on a `MatterAccessory`, TypeScript automatically infers the correct method names and argument types:
+
+```typescript
+handlers: {
+  onOff: {
+    on: async () => { /* no args */ },
+    off: async () => { /* no args */ },
+  },
+  levelControl: {
+    // request is automatically typed as LevelControl.MoveToLevelRequest
+    moveToLevelWithOnOff: async (request) => {
+      const { level, transitionTime } = request
+    },
+  },
+  colorControl: {
+    // Behavior-transformed types — NOT raw MatterRequests
+    moveToColorLogic: async (request) => {
+      // request is { targetX, targetY, transitionTime }
+      const { targetX, targetY } = request
+    },
+  },
+}
+```
+
+**Key clusters with typed handlers:**
+
+| Cluster | Handler Methods |
+|---------|----------------|
+| `onOff` | `on`, `off`, `toggle` |
+| `levelControl` | `moveToLevel`, `moveToLevelWithOnOff`, `move`, `step`, `stop` |
+| `colorControl` | `moveToColorLogic`, `moveToHueAndSaturationLogic`, `moveToColorTemperatureLogic`, `moveToHueLogic`, `moveToSaturationLogic`, `stopAllColorMovement` |
+| `doorLock` | `lockDoor`, `unlockDoor` |
+| `windowCovering` | `upOrOpen`, `downOrClose`, `stopMotion`, `goToLiftPercentage`, `goToTiltPercentage` |
+| `thermostat` | `systemModeChange`, `occupiedHeatingSetpointChange`, `occupiedCoolingSetpointChange`, `setpointRaiseLower` |
+| `fanControl` | `fanModeChange`, `percentSettingChange` |
+| `rvcRunMode` | `changeToMode` |
+| `rvcCleanMode` | `changeToMode` |
+| `rvcOperationalState` | `pause`, `resume`, `goHome` |
+| `serviceArea` | `selectAreas`, `skipArea` |
+
+## Typed State Interfaces (ClusterStateMap)
+
+`ClusterStateMap` provides typed state interfaces for all known clusters. When you use `updateAccessoryState()` or `getAccessoryState()` with a known cluster name, TypeScript provides autocomplete for valid attribute names:
+
+```typescript
+// TypeScript knows { onOff: boolean } is valid
+await api.matter.updateAccessoryState(uuid, 'onOff', { onOff: true })
+
+// Return type is Partial<LevelControlState> | undefined
+const state = await api.matter.getAccessoryState(uuid, 'levelControl')
+state?.currentLevel // number
+```
+
+**Key clusters with typed state:**
+
+| Cluster | Typed Attributes |
+|---------|-----------------|
+| `onOff` | `onOff` |
+| `levelControl` | `currentLevel`, `minLevel`, `maxLevel`, `onLevel`, ... |
+| `colorControl` | `colorMode`, `currentHue`, `currentSaturation`, `currentX`, `currentY`, `colorTemperatureMireds`, ... |
+| `doorLock` | `lockState`, `lockType`, `actuatorEnabled`, ... |
+| `thermostat` | `localTemperature`, `systemMode`, `occupiedHeatingSetpoint`, `occupiedCoolingSetpoint`, ... |
+| `fanControl` | `fanMode`, `fanModeSequence`, `percentSetting`, `percentCurrent` |
+| `rvcOperationalState` | `operationalState`, `operationalStateList` |
+
 ## Common Attribute Value Types
 
 | Type        | Range/Format              | Common Uses                          | Notes                                    |

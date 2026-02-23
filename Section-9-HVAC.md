@@ -348,9 +348,9 @@ log.info(`Fan mode: ${modeNames[mode]}, Speed: ${speed}%`)
 The `percentSetting` attribute is used for both on/off control and speed adjustment. To distinguish between the two:
 
 ```typescript
-// In percentSettingChange handler
+// In percentSettingChange handler — types are automatically inferred
 fanControl: {
-  percentSettingChange: async (request: { percentSetting: number | null, oldPercentSetting: number | null }) => {
+  percentSettingChange: async (request) => {
     const percent = request.percentSetting ?? 0
     const isOff = percent === 0
     const wasOff = (request.oldPercentSetting ?? 0) === 0
@@ -374,26 +374,13 @@ fanControl: {
 <summary><h4>Handlers</h4></summary>
 
 ```typescript
-import type { MatterRequests } from 'homebridge'
-
 handlers: {
   fanControl: {
     /**
-     * Called when user uses step control (increase/decrease button)
-     */
-    step: async (request: MatterRequests.FanStep) => {
-      const { direction, wrap, lowestOff } = request
-      const dirStr = direction === 0 ? 'increase' : 'decrease'
-
-      log.info(`Fan step ${dirStr} (wrap: ${wrap}, lowestOff: ${lowestOff})`)
-      await myFanAPI.step(direction, wrap, lowestOff)
-      // State automatically updated by Homebridge
-    },
-
-    /**
      * Called when user changes fan mode via Home app
+     * Handler types are automatically inferred from ClusterHandlerMap
      */
-    fanModeChange: async (request: { fanMode: number, oldFanMode: number }) => {
+    fanModeChange: async (request) => {
       const modeNames = ['Off', 'Low', 'Medium', 'High', 'On', 'Auto', 'Smart']
       const modeName = modeNames[request.fanMode] || `Unknown (${request.fanMode})`
 
@@ -406,7 +393,7 @@ handlers: {
      * Called when user adjusts fan speed via Home app
      * Also handles on/off transitions
      */
-    percentSettingChange: async (request: { percentSetting: number | null, oldPercentSetting: number | null }) => {
+    percentSettingChange: async (request) => {
       const percent = request.percentSetting ?? 0
       const isOff = percent === 0
       const wasOff = (request.oldPercentSetting ?? 0) === 0

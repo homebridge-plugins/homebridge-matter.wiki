@@ -79,6 +79,39 @@ Reports the vacuum's operational state and provides control commands.
 
 **Note**: States 67-70 are maintenance states added in Matter 1.4.2. These represent automatic maintenance operations typically performed when the vacuum returns to its dock.
 
+#### `ServiceArea` Cluster
+
+Controls room/zone selection for targeted cleaning.
+
+#### Attributes
+
+| Attribute        | Type   | Description                                      |
+|------------------|--------|--------------------------------------------------|
+| `supportedMaps`  | array  | List of supported maps (can be empty)            |
+| `supportedAreas` | array  | List of supported areas/rooms                    |
+| `selectedAreas`  | array  | Currently selected area IDs for cleaning         |
+| `currentArea`    | number | Area ID currently being cleaned (null if none)   |
+| `progress`       | array  | Cleaning progress per area                       |
+
+**Area Definition**:
+
+Each area in `supportedAreas` has this structure:
+
+```typescript
+{
+  areaId: 0,
+  mapId: null,  // must be null when supportedMaps is empty
+  areaInfo: {
+    locationInfo: {
+      locationName: 'Living Room',
+      floorNumber: 0,
+      areaType: 7,  // AreaNamespaceTag (e.g., 7 = LivingRoom)
+    },
+    landmarkInfo: null,
+  },
+}
+```
+
 #### `PowerSource` Cluster
 
 Reports battery status, charge level, and remaining percentage.
@@ -137,20 +170,37 @@ log.info(`Run: ${runModes[runMode]}, Clean: ${cleanModes[cleanMode]}, State: ${o
 <summary><h4>Handlers</h4></summary>
 
 ```typescript
-import type { MatterRequests } from 'homebridge'
-
+// Handler types are automatically inferred from ClusterHandlerMap
 handlers: {
   rvcRunMode: {
     /**
-     * Called when user changes run mode via Home app
+     * Called when user changes run mode via Home app.
+     * Start/stop is controlled through run mode changes (Idle ↔ Cleaning).
      */
-    changeToMode: async (request: MatterRequests.ChangeToMode) => {
+    changeToMode: async (request) => {
       const { newMode } = request
       const modeStr = ['Idle', 'Cleaning'][newMode] || 'Unknown'
 
       log.info(`Changing run mode to: ${modeStr}`)
       await myVacuumAPI.setRunMode(newMode)
-      // State automatically updated by Homebridge
+
+      // Update operational state based on run mode
+      if (newMode === 1) {
+        // Starting to clean — set operational state to Running
+        await api.matter.updateAccessoryState(
+          uuid,
+          api.matter.clusterNames.RvcOperationalState,
+          { operationalState: 1 } // Running
+        )
+      } else if (newMode === 0) {
+        // Switching to Idle — return to dock
+        await api.matter.updateAccessoryState(
+          uuid,
+          api.matter.clusterNames.RvcOperationalState,
+          { operationalState: 0 } // Stopped
+        )
+      }
+      // State automatically updated by Homebridge for the run mode cluster
     },
   },
 
@@ -158,7 +208,7 @@ handlers: {
     /**
      * Called when user changes clean mode via Home app
      */
-    changeToMode: async (request: MatterRequests.ChangeToMode) => {
+    changeToMode: async (request) => {
       const { newMode } = request
       const modeStr = ['Vacuum', 'Mop'][newMode] || 'Unknown'
 
@@ -168,21 +218,9 @@ handlers: {
     },
   },
 
+  // Note: rvcOperationalState only supports pause, resume, and goHome handlers.
+  // Start/stop is controlled through rvcRunMode.changeToMode instead.
   rvcOperationalState: {
-    /**
-     * Called when user starts the vacuum
-     */
-    start: async () => {
-      log.info('Starting vacuum')
-      await myVacuumAPI.start()
-      // Update state to Running (1)
-      await api.matter.updateAccessoryState(
-        uuid,
-        api.matter.clusterNames.RvcOperationalState,
-        { operationalState: 1 }
-      )
-    },
-
     /**
      * Called when user pauses the vacuum
      */
@@ -198,20 +236,6 @@ handlers: {
     },
 
     /**
-     * Called when user stops the vacuum
-     */
-    stop: async () => {
-      log.info('Stopping vacuum')
-      await myVacuumAPI.stop()
-      // Update state to Stopped (0)
-      await api.matter.updateAccessoryState(
-        uuid,
-        api.matter.clusterNames.RvcOperationalState,
-        { operationalState: 0 }
-      )
-    },
-
-    /**
      * Called when user resumes the vacuum
      */
     resume: async () => {
@@ -223,6 +247,43 @@ handlers: {
         api.matter.clusterNames.RvcOperationalState,
         { operationalState: 1 }
       )
+    },
+
+    /**
+     * Called when user sends the vacuum home
+     */
+    goHome: async () => {
+      log.info('Sending vacuum home')
+      await myVacuumAPI.goHome()
+      // Update to seeking charger, then charging, then docked
+      await api.matter.updateAccessoryState(
+        uuid,
+        api.matter.clusterNames.RvcOperationalState,
+        { operationalState: 64 } // SeekingCharger
+      )
+    },
+  },
+
+  serviceArea: {
+    /**
+     * Called when user selects areas/rooms to clean
+     */
+    selectAreas: async (request) => {
+      const { newAreas } = request
+      const areaNames = newAreas.map((id: number) =>
+        ['Living Room', 'Kitchen', 'Bedroom', 'Bathroom'][id] || `Area ${id}`
+      )
+      log.info(`Selecting areas: ${areaNames.join(', ')}`)
+      await myVacuumAPI.selectAreas(newAreas)
+    },
+
+    /**
+     * Called when user skips a specific area during cleaning
+     */
+    skipArea: async (request) => {
+      const { skippedArea } = request
+      log.info(`Skipping area: ${skippedArea}`)
+      await myVacuumAPI.skipArea(skippedArea)
     },
   },
 }
@@ -285,6 +346,24 @@ async function updateBatteryStatus(percent: number, chargeLevel: number) {
   const levels = ['Ok', 'Warning', 'Critical']
   log.info(`Battery: ${percent}% (${levels[chargeLevel]})`)
 }
+
+// Update selected areas
+async function updateSelectedAreas(areaIds: number[]) {
+  await api.matter.updateAccessoryState(
+    uuid,
+    'serviceArea',
+    { selectedAreas: areaIds }
+  )
+}
+
+// Update current area being cleaned
+async function updateCurrentArea(areaId: number | null) {
+  await api.matter.updateAccessoryState(
+    uuid,
+    'serviceArea',
+    { currentArea: areaId }
+  )
+}
 ```
 
 **Initial State**:
@@ -321,6 +400,28 @@ clusters: {
     batPercentRemaining: 200,  // 200 = 100% (use percent * 2)
     batChargeLevel: 0,  // 0 = Ok, 1 = Warning, 2 = Critical
     batReplaceability: 1,  // 0 = Unspecified, 1 = Not replaceable, 2 = User replaceable, 3 = Factory replaceable
+  },
+  serviceArea: {
+    supportedMaps: [],  // empty - no map features
+    supportedAreas: [
+      {
+        areaId: 0,
+        mapId: null,  // must be null when supportedMaps is empty
+        areaInfo: {
+          locationInfo: { locationName: 'Living Room', floorNumber: 0, areaType: 7 },
+          landmarkInfo: null,
+        },
+      },
+      {
+        areaId: 1,
+        mapId: null,
+        areaInfo: {
+          locationInfo: { locationName: 'Kitchen', floorNumber: 0, areaType: 10 },
+          landmarkInfo: null,
+        },
+      },
+    ],
+    selectedAreas: [0, 1],  // all areas selected by default
   },
 }
 ```

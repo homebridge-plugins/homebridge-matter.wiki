@@ -141,6 +141,53 @@ const levelControlFeatures = api.matter.clusters.LevelControlCluster.features
 
 ---
 
+### `ClusterHandlerMap` (TypeScript type)
+
+Typed handler interfaces for all known clusters. Provides IDE autocomplete for handler method names and argument types within the `handlers` object.
+
+**Import:**
+```typescript
+import type { ClusterHandlerMap } from 'homebridge'
+```
+
+**Usage:** You don't normally need to import this — it's applied automatically when you define `handlers` on a `MatterAccessory`. Handler arguments are inferred:
+
+```typescript
+handlers: {
+  onOff: {
+    on: async () => { /* no args */ },
+  },
+  levelControl: {
+    moveToLevelWithOnOff: async (request) => {
+      // request is typed as { level, transitionTime?, ... }
+    },
+  },
+}
+```
+
+---
+
+### `ClusterStateMap` (TypeScript type)
+
+Typed state interfaces for all known clusters. Provides IDE autocomplete for attribute names when using `updateAccessoryState()` and `getAccessoryState()` with known cluster names.
+
+**Import:**
+```typescript
+import type { ClusterStateMap } from 'homebridge'
+```
+
+**Usage:** Applied automatically through typed overloads on `updateAccessoryState` and `getAccessoryState`:
+
+```typescript
+// TypeScript knows { onOff: boolean } is valid for the 'onOff' cluster
+await api.matter.updateAccessoryState(uuid, 'onOff', { onOff: true })
+
+// Return type is Partial<LevelControlState> | undefined
+const state = await api.matter.getAccessoryState(uuid, 'levelControl')
+```
+
+---
+
 ### `api.matter.clusterNames`
 
 Cluster name constants for type safety and autocomplete with state methods.
@@ -373,13 +420,24 @@ Update accessory cluster state when device changes externally (Flow B).
 
 **Signature:**
 ```typescript
+// Typed overload — autocomplete for known cluster names and attributes
+async updateAccessoryState<K extends keyof ClusterStateMap>(
+  uuid: string,
+  cluster: K,
+  attributes: Partial<ClusterStateMap[K]>,
+  partId?: string
+): Promise<void>
+
+// Generic fallback — any cluster name with Record<string, unknown>
 async updateAccessoryState(
   uuid: string,
   cluster: string,
-  attributes: Record<string, any>,
+  attributes: Record<string, unknown>,
   partId?: string
 ): Promise<void>
 ```
+
+When you pass a known cluster name (e.g., `'onOff'`, `'levelControl'`), TypeScript provides autocomplete for valid attribute names and types.
 
 **Parameters:**
 - `uuid` - Accessory UUID
@@ -443,12 +501,22 @@ Get the current cluster state from a Matter accessory.
 
 **Signature:**
 ```typescript
+// Typed overload — return type is inferred from the cluster name
+async getAccessoryState<K extends keyof ClusterStateMap>(
+  uuid: string,
+  cluster: K,
+  partId?: string
+): Promise<Partial<ClusterStateMap[K]> | undefined>
+
+// Generic fallback — any cluster name
 async getAccessoryState(
   uuid: string,
   cluster: string,
   partId?: string
-): Promise<Record<string, any> | undefined>
+): Promise<Record<string, unknown> | undefined>
 ```
+
+When you pass a known cluster name, the return type is automatically narrowed (e.g., `Partial<OnOffState> | undefined` for `'onOff'`).
 
 **Parameters:**
 - `uuid` - Accessory UUID

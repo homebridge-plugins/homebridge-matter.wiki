@@ -31,19 +31,19 @@ const saturation = accessory.clusters.colorControl.currentSaturation // 0-254
 
 ### Method 2: API Method (Special Cases)
 
-Use the API method when you don't have a reference to the accessory object:
+Use the API method when you don't have a reference to the accessory object. Known cluster names provide typed return values via `ClusterStateMap`:
 
 ```typescript
-// Read state by UUID
+// Read state by UUID — return type is Partial<OnOffState> | undefined
 const state = await api.matter.getAccessoryState(uuid, api.matter.clusterNames.OnOff)
 if (state) {
-  const isOn = state.onOff // boolean
+  const isOn = state.onOff // TypeScript knows this is boolean
 }
 
-// Read brightness
+// Read brightness — return type is Partial<LevelControlState> | undefined
 const levelState = await api.matter.getAccessoryState(uuid, api.matter.clusterNames.LevelControl)
 if (levelState) {
-  const level = levelState.currentLevel // 1-254
+  const level = levelState.currentLevel // TypeScript knows this is number
 }
 ```
 
@@ -57,13 +57,14 @@ if (levelState) {
 
 ## Updating State
 
-Use `updateAccessoryState()` to manually update cluster attributes:
+Use `updateAccessoryState()` to manually update cluster attributes. Known cluster names provide **typed autocomplete** for attribute names and values via `ClusterStateMap`:
 
 ```typescript
+// Typed — autocomplete shows valid attributes for the OnOff cluster
 await api.matter.updateAccessoryState(
-  accessory.UUID, // UUID of the accessory
-  api.matter.clusterNames.OnOff, // Cluster name (use constants!)
-  { onOff: true } // New attribute values
+  accessory.UUID,
+  api.matter.clusterNames.OnOff, // or just 'onOff' — both work with autocomplete
+  { onOff: true } // TypeScript validates this attribute exists on OnOffState
 )
 ```
 
@@ -223,6 +224,30 @@ api.matter.clusterNames.BridgedDeviceBasicInformation
 ```
 
 </details>
+
+## Typed Helpers in BaseMatterAccessory
+
+If you extend `BaseMatterAccessory` (from the example plugin), typed helper methods are available for both reading and writing state:
+
+```typescript
+// updateState — typed overloads provide autocomplete for attribute names
+await this.updateState('onOff', { onOff: true })
+await this.updateState('levelControl', { currentLevel: 200 })
+
+// readState — returns typed state for known clusters
+const state = await this.readState('onOff') // Partial<OnOffState> | undefined
+if (state?.onOff) {
+  this.logInfo('light is on')
+}
+
+// Both support partId for composed devices
+await this.updateState('onOff', { onOff: true }, 'outlet-1')
+const outletState = await this.readState('onOff', 'outlet-1')
+```
+
+These are thin wrappers around `api.matter.updateAccessoryState()` and `api.matter.getAccessoryState()` that automatically pass the accessory UUID.
+
+---
 
 ## Updating Multiple Properties
 

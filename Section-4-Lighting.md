@@ -141,7 +141,7 @@ handlers: {
      * Called when user adjusts brightness via Home app
      * Also called when turning on with specific brightness
      */
-    moveToLevelWithOnOff: async (request: MatterRequests.MoveToLevel) => {
+    moveToLevelWithOnOff: async (request) => {
       const { level, transitionTime } = request
       const brightnessPercent = Math.round((level / 254) * 100)
 
@@ -240,7 +240,7 @@ handlers: {
   },
 
   levelControl: {
-    moveToLevelWithOnOff: async (request: MatterRequests.MoveToLevel) => {
+    moveToLevelWithOnOff: async (request) => {
       const { level } = request
       const brightnessPercent = Math.round((level / 254) * 100)
 
@@ -253,11 +253,11 @@ handlers: {
     /**
      * Called when user adjusts colour temperature via Home app
      */
-    moveToColorTemperatureLogic: async (request: { targetMireds: number, transitionTime: number }) => {
-      const { targetMireds, transitionTime } = request
-      const kelvin = Math.round(1000000 / targetMireds)
+    moveToColorTemperatureLogic: async (request) => {
+      const { colorTemperatureMireds, transitionTime } = request
+      const kelvin = Math.round(1000000 / colorTemperatureMireds)
 
-      log.info(`[CCT Light] Setting color temp to ${kelvin}K (${targetMireds} mireds)`)
+      log.info(`[CCT Light] Setting color temp to ${kelvin}K (${colorTemperatureMireds} mireds)`)
       await myLightAPI.setColorTemperature(kelvin, transitionTime)
     },
   },
@@ -357,7 +357,7 @@ handlers: {
   },
 
   levelControl: {
-    moveToLevelWithOnOff: async (request: MatterRequests.MoveToLevel) => {
+    moveToLevelWithOnOff: async (request) => {
       const { level } = request
       const brightnessPercent = Math.round((level / 254) * 100)
 
@@ -370,7 +370,8 @@ handlers: {
     /**
      * Called when user adjusts colour via XY coordinates in Home app
      */
-    moveToColorLogic: async (request: { targetX: number, targetY: number, transitionTime: number }) => {
+    // Handler types are automatically inferred from ClusterHandlerMap
+    moveToColorLogic: async (request) => {
       const { targetX, targetY, transitionTime } = request
       const xFloat = (targetX / 65535).toFixed(4)
       const yFloat = (targetY / 65535).toFixed(4)
@@ -382,10 +383,10 @@ handlers: {
     /**
      * Called when user adjusts colour via Hue/Saturation in Home app
      */
-    moveToHueAndSaturationLogic: async (request: { targetHue: number, targetSaturation: number, transitionTime: number }) => {
-      const { targetHue, targetSaturation, transitionTime } = request
-      const hueDegrees = Math.round((targetHue / 254) * 360)
-      const saturationPercent = Math.round((targetSaturation / 254) * 100)
+    moveToHueAndSaturationLogic: async (request) => {
+      const { hue, saturation, transitionTime } = request
+      const hueDegrees = Math.round((hue / 254) * 360)
+      const saturationPercent = Math.round((saturation / 254) * 100)
 
       log.info(`[Color Light] Setting color to ${hueDegrees}°, ${saturationPercent}%`)
       await myLightAPI.setColorHS(hueDegrees, saturationPercent, transitionTime)
@@ -483,7 +484,7 @@ handlers: {
   },
 
   levelControl: {
-    moveToLevelWithOnOff: async (request: MatterRequests.MoveToLevel) => {
+    moveToLevelWithOnOff: async (request) => {
       const { level } = request
       const brightnessPercent = Math.round((level / 254) * 100)
 
@@ -496,7 +497,8 @@ handlers: {
     /**
      * Called when user adjusts colour via XY coordinates in Home app
      */
-    moveToColorLogic: async (request: { targetX: number, targetY: number, transitionTime: number }) => {
+    // Handler types are automatically inferred from ClusterHandlerMap
+    moveToColorLogic: async (request) => {
       const { targetX, targetY, transitionTime } = request
       const xFloat = (targetX / 65535).toFixed(4)
       const yFloat = (targetY / 65535).toFixed(4)
@@ -508,10 +510,10 @@ handlers: {
     /**
      * Called when user adjusts colour via Hue/Saturation in Home app
      */
-    moveToHueAndSaturationLogic: async (request: { targetHue: number, targetSaturation: number, transitionTime: number }) => {
-      const { targetHue, targetSaturation, transitionTime } = request
-      const hueDegrees = Math.round((targetHue / 254) * 360)
-      const saturationPercent = Math.round((targetSaturation / 254) * 100)
+    moveToHueAndSaturationLogic: async (request) => {
+      const { hue, saturation, transitionTime } = request
+      const hueDegrees = Math.round((hue / 254) * 360)
+      const saturationPercent = Math.round((saturation / 254) * 100)
 
       log.info(`[Extended Color Light] Setting color to ${hueDegrees}°, ${saturationPercent}%`)
       await myLightAPI.setColorHS(hueDegrees, saturationPercent, transitionTime)
@@ -520,11 +522,11 @@ handlers: {
     /**
      * Called when user adjusts colour temperature via Home app
      */
-    moveToColorTemperatureLogic: async (request: { targetMireds: number, transitionTime: number }) => {
-      const { targetMireds, transitionTime } = request
-      const kelvin = Math.round(1000000 / targetMireds)
+    moveToColorTemperatureLogic: async (request) => {
+      const { colorTemperatureMireds, transitionTime } = request
+      const kelvin = Math.round(1000000 / colorTemperatureMireds)
 
-      log.info(`[Extended Color Light] Setting color temp to ${kelvin}K (${targetMireds} mireds)`)
+      log.info(`[Extended Color Light] Setting color temp to ${kelvin}K (${colorTemperatureMireds} mireds)`)
       await myLightAPI.setColorTemperature(kelvin, transitionTime)
     },
   },

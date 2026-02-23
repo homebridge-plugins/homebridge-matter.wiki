@@ -121,30 +121,53 @@ handlers: {
 
 The command-based approach is more explicit about the user's intent and can provide additional context (like transition time for smooth dimming).
 
-### Type-Safe Handler Arguments with MatterRequests
+### Type-Safe Handler Arguments
 
-For commands with parameters, import `MatterRequests` for TypeScript autocomplete and type checking:
+Handler arguments are automatically typed via `ClusterHandlerMap`. When you define handlers in the `handlers` object, TypeScript infers the correct argument types — explicit annotations are optional.
 
 ```typescript
-import type { MatterRequests } from 'homebridge'
-
 handlers: {
   levelControl: {
-    moveToLevelWithOnOff: async (request: MatterRequests.MoveToLevel) => {
-      const { level, transitionTime } = request  // Fully typed!
+    // TypeScript automatically knows `request` is { level, transitionTime?, ... }
+    moveToLevelWithOnOff: async (request) => {
+      const { level, transitionTime } = request  // Fully typed with autocomplete!
       await device.setBrightness(level)
+    },
+  },
+  colorControl: {
+    // The behavior transforms the raw matter.js request before calling your handler.
+    // TypeScript infers: { targetX, targetY, transitionTime }
+    moveToColorLogic: async (request) => {
+      const { targetX, targetY } = request  // Autocomplete works!
+      await device.setColorXY(targetX / 65535, targetY / 65535)
     },
   },
 }
 ```
 
-**Quick Examples:**
-- `MatterRequests.MoveToLevel` - Brightness control
-- `MatterRequests.MoveToHueAndSaturation` - Colour control
-- `MatterRequests.LockDoor` - Door lock with optional PIN
-- `MatterRequests.SetpointRaiseLower` - Thermostat temperature
+**Two approaches for type annotations:**
 
-**Note:** TypeScript types only - not available on `api.matter` at runtime.
+1. **Automatic inference (recommended)** — Let `ClusterHandlerMap` provide the types. Just write `async (request) =>` and TypeScript fills in the rest:
+   ```typescript
+   moveToLevelWithOnOff: async (request) => { /* request is typed! */ }
+   ```
+
+2. **Explicit `MatterRequests` types** — Import and annotate when you want to be explicit about the raw matter.js types. These match the handler types for most clusters (LevelControl, DoorLock, WindowCovering, Thermostat):
+   ```typescript
+   import type { MatterRequests } from 'homebridge'
+   moveToLevelWithOnOff: async (request: MatterRequests.MoveToLevel) => { /* ... */ }
+   ```
+
+> [!IMPORTANT]
+> For **ColorControl** handlers (`moveToColorLogic`, `moveToHueAndSaturationLogic`, `moveToColorTemperatureLogic`), the behavior layer transforms the raw matter.js request before passing it to your handler. The handler argument types differ from the `MatterRequests.*` types. Use automatic inference or inline types for these handlers.
+
+**Quick Examples:**
+- `MatterRequests.MoveToLevel` — Brightness control `{ level, transitionTime?, ... }`
+- `MatterRequests.LockDoor` — Door lock `{ pinCode? }`
+- `MatterRequests.SetpointRaiseLower` — Thermostat `{ mode, amount }`
+- `MatterRequests.GoToLiftPercentage` — Window covering `{ liftPercent100thsValue }`
+
+**Note:** `MatterRequests` types are TypeScript-only — not available on `api.matter` at runtime.
 
 <details>
 <summary><strong>Click to see all MatterRequests types</strong></summary>
@@ -158,18 +181,14 @@ MatterRequests.Stop // { optionsMask?, optionsOverride? }
 ```
 
 #### Color Control
-```typescript
-MatterRequests.MoveToHue // { hue, direction, transitionTime?, ... }
-MatterRequests.MoveToSaturation // { saturation, transitionTime?, ... }
-MatterRequests.MoveToHueAndSaturation // { hue, saturation, transitionTime?, ... }
-MatterRequests.MoveToColorTemperature // { colorTemperatureMireds, transitionTime?, ... }
-MatterRequests.MoveHue // { moveMode, rate?, ... }
-MatterRequests.MoveSaturation // { moveMode, rate?, ... }
-MatterRequests.MoveColorTemperature // { moveMode, rate?, ... }
-MatterRequests.StepHue // { stepMode, stepSize, transitionTime?, ... }
-MatterRequests.StepSaturation // { stepMode, stepSize, transitionTime?, ... }
-MatterRequests.StepColorTemperature // { stepMode, stepSize, transitionTime?, ... }
-```
+
+> **Note:** ColorControl handlers receive **behavior-transformed** arguments, not the raw `MatterRequests` types. Use automatic type inference instead.
+
+| Handler | Receives | Note |
+|---------|----------|------|
+| `moveToColorLogic` | `{ targetX, targetY, transitionTime }` | NOT `colorX`/`colorY` |
+| `moveToHueAndSaturationLogic` | `{ hue, saturation, transitionTime }` | Same property names |
+| `moveToColorTemperatureLogic` | `{ colorTemperatureMireds, transitionTime }` | Same property names |
 
 #### Door Lock
 ```typescript
@@ -186,11 +205,6 @@ MatterRequests.GoToTiltPercentage // { tiltPercent100thsValue }
 #### Thermostat
 ```typescript
 MatterRequests.SetpointRaiseLower // { mode, amount }
-```
-
-#### Fan Control
-```typescript
-MatterRequests.FanStep // { direction, wrap?, lowestOff? }
 ```
 
 </details>
