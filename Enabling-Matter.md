@@ -84,7 +84,7 @@ After enabling Matter, you need to pair your Matter bridge with your smart home 
    - Select "Matter Pairing Code" from the available widgets
 3. The widget displays:
    - A QR code for easy pairing
-   - An 8-digit pairing PIN code
+   - An 11-digit pairing PIN code
    - The pairing status (Paired/Not Paired indicated by a green or gray icon)
 
 **For Child Bridges:**
@@ -103,7 +103,7 @@ The exact pairing process varies by platform, but generally:
    - Open the Home app on your iPhone or iPad
    - Tap the "+" button to add an accessory
    - Scan the QR code from the Matter Pairing Code widget, or
-   - Enter the 8-digit PIN code manually
+   - Enter the 11-digit PIN code manually
    - Follow the on-screen instructions
 
 2. **Google Home:**
