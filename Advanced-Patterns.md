@@ -18,13 +18,11 @@ This section covers advanced patterns and custom accessory implementations that 
 
 The Power Strip example demonstrates how to create a device with multiple independently controllable components (4 outlets) using Matter's composed device architecture.
 
-**Important Note on Matter vs HAP Behaviour**:
+**Matter Composed Devices (Similar to HAP Multi-Service Accessories)**:
 - **HAP/HomeKit**: Multiple services (e.g., four outlets) can appear as a **single tile** in the Home app with the "Show as Separate Tiles" toggle
-- **Matter**: Each component (endpoint/part) **always appears as a separate tile** in the Home app - there is no option to combine them
+- **Matter**: Uses composed devices to achieve the same result. Parts are added as sub-endpoints of a `BridgedNode` parent, and Apple Home presents them as a **single accessory** that can be expanded into separate tiles
 
-This is a fundamental difference in how Matter and HomeKit architectures work. Matter uses independent endpoints for each component, while HomeKit uses services within a single accessory. Real physical Matter power strips (like Tapo P304M, j5create JSPAC4430) also show each outlet as a separate tile in the Home app.
-
-The Homebridge Matter API supports composed devices through the `parts` array, which creates separate Matter endpoints for each component.
+The Homebridge Matter API supports composed devices through the `parts` array. The parent accessory uses `api.matter.deviceTypes.BridgedNode` as a non-controllable container, and each part becomes a child endpoint.
 
 #### Implementation Pattern
 
@@ -51,26 +49,17 @@ export class PowerStripAccessory extends BaseMatterAccessory {
     super(api, log, {
       UUID: api.matter.uuid.generate('POWER-STRIP-001'),
       displayName: 'Power Strip',
-      deviceType: api.matter.deviceTypes.OnOffOutlet,
+      deviceType: api.matter.deviceTypes.BridgedNode,
       serialNumber: 'POWER-STRIP-001',
       manufacturer: 'Homebridge Matter',
       model: 'HB-MATTER-POWER-STRIP-4X',
       firmwareRevision: '2.0.0',
       hardwareRevision: '1.0.0',
 
-      // Main accessory provides master control
-      clusters: {
-        onOff: { onOff: false },
-      },
-      handlers: {
-        onOff: {
-          on: async () => this.handleMasterOn(),
-          off: async () => this.handleMasterOff(),
-        },
-      },
-
-      // Define four independent outlet parts
-      // Each appears as a separate device in the Home app
+      // BridgedNode is a non-controllable container for composed devices.
+      // No clusters or handlers on the parent — only the child parts below.
+      // In Apple Home, the parts appear as a single accessory that can be
+      // expanded into separate tiles.
       parts: [
         {
           id: 'outlet-1',
@@ -337,28 +326,26 @@ private async handleMasterOn(): Promise<void> {
 
 </details>
 
-#### Limitations and Considerations
+#### Composed Device Behaviour
 
-**Separate Tiles in Home App (Matter vs HAP):**
+**How Parts Appear in Apple Home:**
 
-This is a fundamental architectural difference between Matter and HomeKit (HAP):
+Parts are added as sub-endpoints of a `BridgedNode` parent, creating a true composed device. In Apple Home, this appears as a **single accessory** that can optionally be expanded into separate tiles using the "Show as Separate Tiles" option — the same behaviour as HAP/HomeKit multi-service accessories.
 
-- **HAP/HomeKit Accessories**: Multiple services can appear as a **single tile** with the "Show as Separate Tiles" toggle option
-- **Matter Accessories with Parts**: Each part **ALWAYS appears as a separate tile** - there is no option to combine them into a single tile
-
-This is how Matter is designed at the protocol level. Real physical Matter power strips (Tapo P304M, j5create JSPAC4430) also display each outlet as a separate tile in the Home app.
-
-**Current Implementation Features:**
-- Uses the `parts` array to create true multi-endpoint composed devices
-- Each part is an independent Matter endpoint with its own handlers
+**Implementation Details:**
+- The parent uses `api.matter.deviceTypes.BridgedNode` as a non-controllable container
+- Uses the `parts` array to create child endpoints under the parent
+- Each part is a sub-endpoint with its own device type, clusters, and handlers
 - Handler context provides `partId` to identify which part triggered the handler
 - State updates support the optional `partId` parameter for part-specific updates
 - All parts inherit manufacturer and model information from the parent accessory
 - Parts information is cached and persists across Homebridge restarts
 
+> **Note:** In Apple Home, the child accessories inherit their name from the parent accessory's `displayName`, not from the individual part `displayName`. This is a HomeKit limitation. The part `displayName` is used in the Homebridge UI.
+
 **When to Use Parts:**
 - Device has multiple independently controllable components (outlets, lights, zones, etc.)
-- Each component needs to appear as a separate device in the Home app
+- Each component should appear as a single combineable/splittable accessory in Apple Home
 - Components share common metadata (manufacturer, model) but have independent state
 - Examples: power strips, multi-zone speakers, combined devices (shade + light)
 

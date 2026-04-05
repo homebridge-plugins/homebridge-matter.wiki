@@ -14,9 +14,9 @@ Custom device examples demonstrating advanced patterns and use cases.
 
 ### Overview
 
-This example demonstrates how to create a multi-component device where each component (outlet) appears as a separate tile in the Home app and can be controlled independently.
+This example demonstrates how to create a composed device where multiple components (outlets) are grouped under a single parent accessory. In Apple Home, this appears as a **single accessory** that can optionally be expanded into separate tiles — the same behaviour as HAP/HomeKit multi-service accessories.
 
-**Important Note**: In Matter, each component (part) **always appears as a separate tile** in the Home app. This is different from HAP/HomeKit where multiple services can be toggled to appear as a single tile.
+The parent uses `api.matter.deviceTypes.BridgedNode` as a non-controllable container, and each component is a child endpoint added via the `parts` array.
 
 ### Key Features
 
@@ -33,58 +33,51 @@ This example demonstrates how to create a multi-component device where each comp
 const powerStripAccessory = {
   UUID: api.matter.uuid.generate('power-strip'),
   displayName: 'Power Strip',
-  deviceType: api.matter.deviceTypes.OnOffOutlet,
+  deviceType: api.matter.deviceTypes.BridgedNode,
 
-  // Main outlet (built-in to the accessory)
-  clusters: {
-    onOff: { onOff: false }
-  },
-
-  // Additional outlets (separate endpoints/parts)
+  // BridgedNode is a non-controllable container — no clusters or handlers on the parent.
+  // All outlets are defined as child parts below.
   parts: [
     {
-      partId: 'outlet-2',
-      displayName: 'Power Strip Outlet 2',
+      id: 'outlet-1',
+      displayName: 'Outlet 1',
       deviceType: api.matter.deviceTypes.OnOffOutlet,
-      clusters: {
-        onOff: { onOff: false }
-      }
-    },
-    {
-      partId: 'outlet-3',
-      displayName: 'Power Strip Outlet 3',
-      deviceType: api.matter.deviceTypes.OnOffOutlet,
-      clusters: {
-        onOff: { onOff: false }
-      }
-    },
-    {
-      partId: 'outlet-4',
-      displayName: 'Power Strip Outlet 4',
-      deviceType: api.matter.deviceTypes.OnOffOutlet,
-      clusters: {
-        onOff: { onOff: false }
-      }
-    }
-  ],
-
-  // Handlers for all outlets
-  handlers: {
-    onOff: {
-      on: async (context) => {
-        const outletId = context?.partId || '1'
-        log.info(`Turning on outlet ${outletId}`)
-        await myPowerStripAPI.setOutlet(outletId, true)
+      clusters: { onOff: { onOff: false } },
+      handlers: {
+        onOff: {
+          on: async (_args, context) => {
+            log.info(`Turning on ${context?.partId}`)
+            await myPowerStripAPI.setOutlet(context?.partId, true)
+          },
+          off: async (_args, context) => {
+            log.info(`Turning off ${context?.partId}`)
+            await myPowerStripAPI.setOutlet(context?.partId, false)
+          },
+        },
       },
-      off: async (context) => {
-        const outletId = context?.partId || '1'
-        log.info(`Turning off outlet ${outletId}`)
-        await myPowerStripAPI.setOutlet(outletId, false)
-      }
-    }
-  }
+    },
+    {
+      id: 'outlet-2',
+      displayName: 'Outlet 2',
+      deviceType: api.matter.deviceTypes.OnOffOutlet,
+      clusters: { onOff: { onOff: false } },
+      handlers: {
+        onOff: {
+          on: async (_args, context) => {
+            await myPowerStripAPI.setOutlet(context?.partId, true)
+          },
+          off: async (_args, context) => {
+            await myPowerStripAPI.setOutlet(context?.partId, false)
+          },
+        },
+      },
+    },
+    // Outlets 3-4 follow the same pattern...
+  ],
 }
 ```
+
+> **Note:** In Apple Home, the child accessories inherit their name from the parent accessory's `displayName`, not from the individual part `displayName`. This is a HomeKit limitation. The part `displayName` is used in the Homebridge UI.
 
 ### Handler Context
 
