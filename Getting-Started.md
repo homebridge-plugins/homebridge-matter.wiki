@@ -292,7 +292,7 @@ export class MyPlatform implements DynamicPlatformPlugin {
 }
 ```
 
-**How It Works:**
-- **Cached accessories**: `configureMatterAccessory()` is called → re-attach handlers → automatically re-registered
-- **New accessories**: Call `registerPlatformAccessories()` to add them
-- **Same as HAP**: Both HAP and Matter now work identically for cached accessory restoration
+### How It Works
+- **Cached accessories**: On restart, Homebridge restores previously registered accessories from cache and calls `configureMatterAccessory()` on your plugin for each one. Use this callback to re-attach your event handlers — no re-registration is needed since the accessories are already persisted.                                                 
+- **New accessories**: Call `registerPlatformAccessories()` to register accessories for the first time. This is only needed once — after registration, they'll be cached and restored automatically on future restarts.                                                                                                                                 
+- **Same pattern as HAP**: Matter accessory lifecycle mirrors HAP exactly — `configureMatterAccessory()` works just like `configureAccessory()` for cached accessories, and `registerPlatformAccessories()` works the same way for new ones.    
