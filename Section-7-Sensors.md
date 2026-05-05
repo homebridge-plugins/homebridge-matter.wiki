@@ -8,7 +8,7 @@ This guide covers Matter device types for various sensors, including air quality
 
 | Property                 | Value                                                                                                                                         |
 |--------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
-| **Device Type**          | `api.matter.deviceTypes.AirQualitySensor`                                                                                                     |
+| **Device Type**          | `api.matter?.deviceTypes.AirQualitySensor`                                                                                                     |
 | **Description**          | A multi-sensor that monitors air quality, particulate matter (PM2.5 and PM10), temperature, and humidity.                                     |
 | **Matter Specification** | § 7.6                                                                                                                                         |
 
@@ -59,9 +59,9 @@ log.info(`Air Quality: ${qualityNames[airQuality]}`)
 ```typescript
 // Update overall air quality rating
 async function updateAirQuality(quality: 0 | 1 | 2 | 3 | 4 | 5 | 6) {
-  await api.matter.updateAccessoryState(
+  await api.matter?.updateAccessoryState(
     uuid,
-    api.matter.clusterNames.AirQuality,
+    api.matter?.clusterNames.AirQuality,
     { airQuality: quality }
   )
 
@@ -92,9 +92,9 @@ Measures fine particulate matter concentration.
 ```typescript
 // Update PM2.5 concentration
 async function updatePM25(value: number) {
-  await api.matter.updateAccessoryState(
+  await api.matter?.updateAccessoryState(
     uuid,
-    api.matter.clusterNames.Pm25ConcentrationMeasurement,
+    api.matter?.clusterNames.Pm25ConcentrationMeasurement,
     { measuredValue: value }
   )
 
@@ -124,9 +124,9 @@ Measures coarse particulate matter concentration.
 ```typescript
 // Update PM10 concentration
 async function updatePM10(value: number) {
-  await api.matter.updateAccessoryState(
+  await api.matter?.updateAccessoryState(
     uuid,
-    api.matter.clusterNames.Pm10ConcentrationMeasurement,
+    api.matter?.clusterNames.Pm10ConcentrationMeasurement,
     { measuredValue: value }
   )
 
@@ -183,7 +183,7 @@ clusters: {
 
 | Property                 | Value                                                                                                                                         |
 |--------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
-| **Device Type**          | `api.matter.deviceTypes.ContactSensor`                                                                                                        |
+| **Device Type**          | `api.matter?.deviceTypes.ContactSensor`                                                                                                        |
 | **Description**          | A contact sensor that detects open/closed state (e.g., door sensor, window sensor).                                                           |
 | **Matter Specification** | § 7.1                                                                                                                                         |
 
@@ -218,9 +218,9 @@ const isOpen = !stateValue // Invert to get intuitive open/closed
 async function updateContactState(isOpen: boolean) {
   // IMPORTANT: Invert the value!
   // Matter BooleanState: false = open/triggered, true = closed/normal
-  await api.matter.updateAccessoryState(
+  await api.matter?.updateAccessoryState(
     uuid,
-    api.matter.clusterNames.BooleanState,
+    api.matter?.clusterNames.BooleanState,
     { stateValue: !isOpen } // Invert!
   )
 
@@ -252,7 +252,7 @@ clusters: {
 
 | Property                 | Value                                                                                                                                         |
 |--------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
-| **Device Type**          | `api.matter.deviceTypes.MotionSensor` (with OccupancySensing cluster)                                                                         |
+| **Device Type**          | `api.matter?.deviceTypes.MotionSensor` (with OccupancySensing cluster)                                                                         |
 | **Description**          | A sensor that detects occupancy/motion using PIR, ultrasonic, or physical contact methods.                                                    |
 | **Matter Specification** | § 7.3                                                                                                                                         |
 
@@ -293,9 +293,9 @@ const isOccupied = accessory.clusters.occupancySensing.occupancy.occupied
 mqttClient.on('message', async (topic, message) => {
   const detected = message.toString() === 'motion'
 
-  await api.matter.updateAccessoryState(
+  await api.matter?.updateAccessoryState(
     uuid,
-    api.matter.clusterNames.OccupancySensing,
+    api.matter?.clusterNames.OccupancySensing,
     { occupancy: { occupied: detected } }
   )
 
@@ -307,8 +307,8 @@ mqttClient.on('message', async (topic, message) => {
 
 ```typescript
 // Configure OccupancySensor with PIR feature
-const OccupancySensingServer = api.matter.deviceTypes.MotionSensor.requirements.OccupancySensingServer
-const OccupancySensorWithPIR = api.matter.deviceTypes.MotionSensor.with(
+const OccupancySensingServer = api.matter?.deviceTypes.MotionSensor.requirements.OccupancySensingServer
+const OccupancySensorWithPIR = api.matter?.deviceTypes.MotionSensor.with(
   OccupancySensingServer.with('PassiveInfrared'),
 )
 
@@ -338,7 +338,7 @@ const OccupancySensorWithPIR = api.matter.deviceTypes.MotionSensor.with(
 
 | Property                 | Value                                                                                                                                         |
 |--------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
-| **Device Type**          | `api.matter.deviceTypes.LightSensor`                                                                                                          |
+| **Device Type**          | `api.matter?.deviceTypes.LightSensor`                                                                                                          |
 | **Description**          | A sensor that measures ambient light levels.                                                                                                  |
 | **Matter Specification** | § 7.2                                                                                                                                         |
 
@@ -381,9 +381,9 @@ log.info(`Light level: ${lux.toFixed(1)} lux`)
 async function updateIlluminance(lux: number) {
   const value = Math.round(10000 * Math.log10(lux))
 
-  await api.matter.updateAccessoryState(
+  await api.matter?.updateAccessoryState(
     uuid,
-    api.matter.clusterNames.IlluminanceMeasurement,
+    api.matter?.clusterNames.IlluminanceMeasurement,
     { measuredValue: value }
   )
 
@@ -414,7 +414,7 @@ clusters: {
 
 | Property                 | Value                                                                                                                                         |
 |--------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
-| **Device Type**          | `api.matter.deviceTypes.TemperatureSensor`                                                                                                    |
+| **Device Type**          | `api.matter?.deviceTypes.TemperatureSensor`                                                                                                    |
 | **Description**          | A sensor that measures ambient temperature.                                                                                                   |
 | **Matter Specification** | § 7.4                                                                                                                                         |
 
@@ -447,9 +447,9 @@ log.info(`Temperature: ${celsius}°C`)
 async function updateTemperature(celsius: number) {
   const value = Math.round(celsius * 100)
 
-  await api.matter.updateAccessoryState(
+  await api.matter?.updateAccessoryState(
     uuid,
-    api.matter.clusterNames.TemperatureMeasurement,
+    api.matter?.clusterNames.TemperatureMeasurement,
     { measuredValue: value }
   )
 
@@ -480,7 +480,7 @@ clusters: {
 
 | Property                 | Value                                                                                                                                         |
 |--------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
-| **Device Type**          | `api.matter.deviceTypes.HumiditySensor`                                                                                                       |
+| **Device Type**          | `api.matter?.deviceTypes.HumiditySensor`                                                                                                       |
 | **Description**          | A sensor that measures relative humidity.                                                                                                     |
 | **Matter Specification** | § 7.7                                                                                                                                         |
 
@@ -513,9 +513,9 @@ log.info(`Humidity: ${percent}%`)
 async function updateHumidity(percent: number) {
   const value = Math.round(percent * 100)
 
-  await api.matter.updateAccessoryState(
+  await api.matter?.updateAccessoryState(
     uuid,
-    api.matter.clusterNames.RelativeHumidityMeasurement,
+    api.matter?.clusterNames.RelativeHumidityMeasurement,
     { measuredValue: value }
   )
 
@@ -546,7 +546,7 @@ clusters: {
 
 | Property                 | Value                                                                                                                                         |
 |--------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
-| **Device Type**          | `api.matter.deviceTypes.SmokeSensor` (with SmokeAlarm and CoAlarm features)                                                                   |
+| **Device Type**          | `api.matter?.deviceTypes.SmokeSensor` (with SmokeAlarm and CoAlarm features)                                                                   |
 | **Description**          | A combined smoke and carbon monoxide alarm sensor.                                                                                            |
 | **Matter Specification** | § 7.9                                                                                                                                         |
 
@@ -594,9 +594,9 @@ log.info(`Smoke: ${stateNames[smokeState]}, CO: ${stateNames[coState]}`)
 ```typescript
 // Update smoke alarm state
 async function updateSmokeState(state: 0 | 1 | 2) {
-  await api.matter.updateAccessoryState(
+  await api.matter?.updateAccessoryState(
     uuid,
-    api.matter.clusterNames.SmokeCoAlarm,
+    api.matter?.clusterNames.SmokeCoAlarm,
     { smokeState: state }
   )
 
@@ -606,9 +606,9 @@ async function updateSmokeState(state: 0 | 1 | 2) {
 
 // Update CO alarm state
 async function updateCOState(state: 0 | 1 | 2) {
-  await api.matter.updateAccessoryState(
+  await api.matter?.updateAccessoryState(
     uuid,
-    api.matter.clusterNames.SmokeCoAlarm,
+    api.matter?.clusterNames.SmokeCoAlarm,
     { coState: state }
   )
 
@@ -624,8 +624,8 @@ updateSmokeState(2) // Critical
 
 ```typescript
 // Configure Smoke/CO Alarm with both features
-const SmokeCoAlarmServer = api.matter.deviceTypes.SmokeSensor.requirements.SmokeCoAlarmServer
-const SmokeSensorWithBoth = api.matter.deviceTypes.SmokeSensor.with(
+const SmokeCoAlarmServer = api.matter?.deviceTypes.SmokeSensor.requirements.SmokeCoAlarmServer
+const SmokeSensorWithBoth = api.matter?.deviceTypes.SmokeSensor.with(
   SmokeCoAlarmServer.with('SmokeAlarm', 'CoAlarm'),
 )
 
@@ -658,7 +658,7 @@ const SmokeSensorWithBoth = api.matter.deviceTypes.SmokeSensor.with(
 
 | Property                 | Value                                                                                                                                         |
 |--------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
-| **Device Type**          | `api.matter.deviceTypes.LeakSensor`                                                                                                           |
+| **Device Type**          | `api.matter?.deviceTypes.LeakSensor`                                                                                                           |
 | **Description**          | A sensor that detects water leaks.                                                                                                            |
 | **Matter Specification** | § 7.12                                                                                                                                        |
 
@@ -688,9 +688,9 @@ log.info(`Leak: ${leakDetected ? 'DETECTED' : 'None'}`)
 ```typescript
 // When your physical sensor reports leak state
 async function updateLeakState(leakDetected: boolean) {
-  await api.matter.updateAccessoryState(
+  await api.matter?.updateAccessoryState(
     uuid,
-    api.matter.clusterNames.BooleanState,
+    api.matter?.clusterNames.BooleanState,
     { stateValue: leakDetected }
   )
 

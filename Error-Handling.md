@@ -360,10 +360,11 @@ throw new MatterStatus.NotFound('Scene not found')
 ```typescript
 import { MatterStatus } from 'homebridge'
 
+const matter = api.matter! // see "Working with api.matter"
 const accessory: MatterAccessory = {
-  UUID: api.matter.uuid.generate('my-light'),
+  UUID: matter.uuid.generate('my-light'),
   displayName: 'My Light',
-  deviceType: api.matter.deviceTypes.OnOffLight,
+  deviceType: matter.deviceTypes.OnOffLight,
   serialNumber: 'LIGHT-001',
   manufacturer: 'My Company',
   model: 'Smart Light',
@@ -527,12 +528,16 @@ import type { API, Logger } from 'homebridge'
 
 import { MatterStatus } from 'homebridge'
 
+import { getMatter } from '../utils.js'
+import { BaseMatterAccessory } from './BaseMatterAccessory.js'
+
 export class MyLightAccessory extends BaseMatterAccessory {
   constructor(api: API, log: Logger) {
+    const matter = getMatter(api)
     super(api, log, {
-      UUID: api.matter.uuid.generate('my-smart-light'),
+      UUID: matter.uuid.generate('my-smart-light'),
       displayName: 'Smart Light',
-      deviceType: api.matter.deviceTypes.DimmableLight,
+      deviceType: matter.deviceTypes.DimmableLight,
       serialNumber: 'LIGHT-001',
       manufacturer: 'My Company',
       model: 'Smart Light Pro',
@@ -635,22 +640,26 @@ import type { API, Logger } from 'homebridge'
 
 import { MatterStatus } from 'homebridge'
 
+import { getMatter } from '../utils.js'
+import { BaseMatterAccessory } from './BaseMatterAccessory.js'
+
 export class SmartLockAccessory extends BaseMatterAccessory {
   private alarmArmed = false
   private maintenanceMode = false
 
   constructor(api: API, log: Logger) {
+    const matter = getMatter(api)
     super(api, log, {
-      UUID: api.matter.uuid.generate('my-smart-lock'),
+      UUID: matter.uuid.generate('my-smart-lock'),
       displayName: 'Front Door Lock',
-      deviceType: api.matter.deviceTypes.DoorLock,
+      deviceType: matter.deviceTypes.DoorLock,
       serialNumber: 'LOCK-001',
       manufacturer: 'My Company',
       model: 'Smart Lock Pro',
 
       clusters: {
         doorLock: {
-          lockState: api.matter.types.DoorLock.LockState.Locked
+          lockState: matter.types.DoorLock.LockState.Locked
         }
       },
 
@@ -717,15 +726,19 @@ import type { API, Logger, MatterRequests } from 'homebridge'
 
 import { MatterStatus } from 'homebridge'
 
+import { getMatter } from '../utils.js'
+import { BaseMatterAccessory } from './BaseMatterAccessory.js'
+
 export class ThermostatAccessory extends BaseMatterAccessory {
   private readonly MIN_TEMP = 10 // 10°C
   private readonly MAX_TEMP = 30 // 30°C
 
   constructor(api: API, log: Logger) {
+    const matter = getMatter(api)
     super(api, log, {
-      UUID: api.matter.uuid.generate('my-thermostat'),
+      UUID: matter.uuid.generate('my-thermostat'),
       displayName: 'Climate Control',
-      deviceType: api.matter.deviceTypes.Thermostat,
+      deviceType: matter.deviceTypes.Thermostat,
       serialNumber: 'THERMO-001',
       manufacturer: 'My Company',
       model: 'Smart Thermostat',
@@ -735,7 +748,7 @@ export class ThermostatAccessory extends BaseMatterAccessory {
           externalMeasuredIndoorTemperature: 2000, // 20.00°C
           occupiedHeatingSetpoint: 2100, // 21.00°C
           occupiedCoolingSetpoint: 2400, // 24.00°C
-          systemMode: api.matter.types.Thermostat.SystemMode.Auto,
+          systemMode: matter.types.Thermostat.SystemMode.Auto,
           minHeatSetpointLimit: this.MIN_TEMP * 100,
           maxHeatSetpointLimit: this.MAX_TEMP * 100,
           minCoolSetpointLimit: this.MIN_TEMP * 100,
@@ -888,16 +901,20 @@ await myDeviceAPI.setValue(value)
 
 ### 6. **Log Errors**
 
-Log errors for debugging while still throwing them:
+Log errors for debugging while still throwing them. The example plugin ships a small `parseError` utility ([`src/utils.ts`](https://github.com/homebridge-plugins/homebridge-matter/blob/latest/src/utils.ts)) that flattens an unknown error into a one-line `message at <stack frame>` string — useful for keeping logs scannable without losing the throw site:
 
 ```typescript
+import { parseError } from '../utils.js'
+
 try {
   await deviceAPI.doSomething()
 } catch (error) {
-  this.log.error('Failed to execute command:', error)
+  this.logError(`failed to execute command: ${parseError(error)}`)
   throw new MatterStatus.Failure('Command failed')
 }
 ```
+
+`this.logError` (and the other `logInfo` / `logDebug` / `logWarn` helpers on `BaseMatterAccessory`) automatically prefix output with the device's `displayName`, so the line above ends up as `[My Light] failed to execute command: Network unreachable at fetch (...)`.
 
 ### 7. **Use TypeScript**
 

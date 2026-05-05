@@ -8,7 +8,7 @@ This guide covers Matter device types for HVAC (Heating, Ventilation, and Air Co
 
 | Property                 | Value                                                                                                                                         |
 |--------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
-| **Device Type**          | `api.matter.deviceTypes.Thermostat`                                                                                                           |
+| **Device Type**          | `api.matter?.deviceTypes.Thermostat`                                                                                                           |
 | **Description**          | A thermostat with heating and/or cooling control, temperature setpoints, and system mode management.                                          |
 | **Matter Specification** | § 9.1                                                                                                                                         |
 
@@ -42,7 +42,7 @@ Controls HVAC system mode and setpoints, and reports the current temperature.
 
 #### Features
 
-The Thermostat device type supports multiple optional features. By default, the `api.matter.deviceTypes.Thermostat` includes:
+The Thermostat device type supports multiple optional features. By default, the `api.matter?.deviceTypes.Thermostat` includes:
 - **Heating** - Heating control with `occupiedHeatingSetpoint`
 - **Cooling** - Cooling control with `occupiedCoolingSetpoint`
 - **AutoMode** - Automatic heating/cooling mode (requires `minSetpointDeadBand`)
@@ -213,9 +213,9 @@ handlers: {
 async function updateTemperature(celsius: number) {
   const value = Math.round(celsius * 100)
 
-  await api.matter.updateAccessoryState(
+  await api.matter?.updateAccessoryState(
     uuid,
-    api.matter.clusterNames.Thermostat,
+    api.matter?.clusterNames.Thermostat,
     { externalMeasuredIndoorTemperature: value }  // This auto-populates localTemperature
   )
 
@@ -226,9 +226,9 @@ async function updateTemperature(celsius: number) {
 async function updateHeatingSetpoint(celsius: number) {
   const value = Math.round(celsius * 100)
 
-  await api.matter.updateAccessoryState(
+  await api.matter?.updateAccessoryState(
     uuid,
-    api.matter.clusterNames.Thermostat,
+    api.matter?.clusterNames.Thermostat,
     { occupiedHeatingSetpoint: value }
   )
 
@@ -239,9 +239,9 @@ async function updateHeatingSetpoint(celsius: number) {
 async function updateCoolingSetpoint(celsius: number) {
   const value = Math.round(celsius * 100)
 
-  await api.matter.updateAccessoryState(
+  await api.matter?.updateAccessoryState(
     uuid,
-    api.matter.clusterNames.Thermostat,
+    api.matter?.clusterNames.Thermostat,
     { occupiedCoolingSetpoint: value }
   )
 
@@ -250,9 +250,9 @@ async function updateCoolingSetpoint(celsius: number) {
 
 // Update system mode
 async function updateSystemMode(mode: number) {
-  await api.matter.updateAccessoryState(
+  await api.matter?.updateAccessoryState(
     uuid,
-    api.matter.clusterNames.Thermostat,
+    api.matter?.clusterNames.Thermostat,
     { systemMode: mode }
   )
 
@@ -262,9 +262,9 @@ async function updateSystemMode(mode: number) {
 
 // Update occupancy state
 async function updateOccupancy(occupied: boolean) {
-  await api.matter.updateAccessoryState(
+  await api.matter?.updateAccessoryState(
     uuid,
-    api.matter.clusterNames.Thermostat,
+    api.matter?.clusterNames.Thermostat,
     { externallyMeasuredOccupancy: occupied }
   )
 
@@ -273,9 +273,9 @@ async function updateOccupancy(occupied: boolean) {
 
 // Update unoccupied setpoints (for energy saving when away)
 async function updateUnoccupiedSetpoints(heating: number, cooling: number) {
-  await api.matter.updateAccessoryState(
+  await api.matter?.updateAccessoryState(
     uuid,
-    api.matter.clusterNames.Thermostat,
+    api.matter?.clusterNames.Thermostat,
     {
       unoccupiedHeatingSetpoint: Math.round(heating * 100),
       unoccupiedCoolingSetpoint: Math.round(cooling * 100),
@@ -294,7 +294,7 @@ async function updateUnoccupiedSetpoints(heating: number, cooling: number) {
 
 | Property                 | Value                                                                                                                                         |
 |--------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
-| **Device Type**          | `api.matter.deviceTypes.Fan`                                                                                                                  |
+| **Device Type**          | `api.matter?.deviceTypes.Fan`                                                                                                                  |
 | **Description**          | A fan with variable speed control and multiple fan modes.                                                                                     |
 | **Matter Specification** | § 9.2                                                                                                                                         |
 
@@ -422,9 +422,9 @@ handlers: {
 ```typescript
 // Update fan mode
 async function updateFanMode(mode: number) {
-  await api.matter.updateAccessoryState(
+  await api.matter?.updateAccessoryState(
     uuid,
-    api.matter.clusterNames.FanControl,
+    api.matter?.clusterNames.FanControl,
     { fanMode: mode }
   )
 
@@ -434,9 +434,9 @@ async function updateFanMode(mode: number) {
 
 // Update fan speed
 async function updateFanSpeed(percent: number) {
-  await api.matter.updateAccessoryState(
+  await api.matter?.updateAccessoryState(
     uuid,
-    api.matter.clusterNames.FanControl,
+    api.matter?.clusterNames.FanControl,
     {
       percentSetting: percent,
       percentCurrent: percent,

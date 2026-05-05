@@ -1,16 +1,20 @@
 ## Getting Started
 
+> [!NOTE]
+> The examples on this page assume `api.matter` is available — i.e. your platform has already gated on `api.isMatterEnabled()` (see [Working with `api.matter`](Core-Concepts#working-with-apimatter)). The non-null assertion `api.matter!` reflects that guard.
+
 Every Matter device registration follows this pattern:
 
 ```typescript
 import type { API } from 'homebridge'
 
 export function registerMyDevice(api: API) {
+  const matter = api.matter! // safe: gated by isMatterEnabled in the platform
   const accessory = {
     // Identity
-    UUID: api.matter.uuid.generate('unique-device-id'),
+    UUID: matter.uuid.generate('unique-device-id'),
     displayName: 'My Device',
-    deviceType: api.matter.deviceTypes.OnOffLight,
+    deviceType: matter.deviceTypes.OnOffLight,
     serialNumber: 'DEVICE-001',
     manufacturer: 'My Company',
     model: 'Model v1',
@@ -52,10 +56,11 @@ export function registerMyDevice(api: API) {
 Every accessory needs a unique identification:
 
 ```typescript
+const matter = api.matter! // see "Working with api.matter"
 {
-  UUID: api.matter.uuid.generate('unique-id'),  // Must be unique per device
-  displayName: 'Living Room Light',             // Name shown in Home app
-  deviceType: api.matter.deviceTypes.OnOffLight, // Matter device type
+  UUID: matter.uuid.generate('unique-id'),       // Must be unique per device
+  displayName: 'Living Room Light',              // Name shown in Home app
+  deviceType: matter.deviceTypes.OnOffLight,     // Matter device type
   serialNumber: 'LIGHT-001',                     // Unique serial number
   manufacturer: 'My Company',                    // Manufacturer name
   model: 'Smart Light v1',                       // Model identifier
@@ -64,15 +69,15 @@ Every accessory needs a unique identification:
 
 ## Available Device Types
 
-Access all Matter device types via `api.matter.deviceTypes`:
+Access all Matter device types via `api.matter?.deviceTypes` (or the captured `matter.deviceTypes`):
 
 ```typescript
 // Common examples
-api.matter.deviceTypes.OnOffLight
-api.matter.deviceTypes.DimmableLight
-api.matter.deviceTypes.TemperatureSensor
-api.matter.deviceTypes.Thermostat
-api.matter.deviceTypes.DoorLock
+matter.deviceTypes.OnOffLight
+matter.deviceTypes.DimmableLight
+matter.deviceTypes.TemperatureSensor
+matter.deviceTypes.Thermostat
+matter.deviceTypes.DoorLock
 // ... see full list below
 ```
 
@@ -81,56 +86,56 @@ api.matter.deviceTypes.DoorLock
 
 ### Lighting
 ```typescript
-api.matter.deviceTypes.OnOffLight
-api.matter.deviceTypes.DimmableLight
-api.matter.deviceTypes.ColorTemperatureLight
-api.matter.deviceTypes.ExtendedColorLight
+matter.deviceTypes.OnOffLight
+matter.deviceTypes.DimmableLight
+matter.deviceTypes.ColorTemperatureLight
+matter.deviceTypes.ExtendedColorLight
 ```
 
 ### Switches & Outlets
 ```typescript
-api.matter.deviceTypes.OnOffSwitch
-api.matter.deviceTypes.OnOffOutlet
+matter.deviceTypes.OnOffSwitch
+matter.deviceTypes.OnOffOutlet
+matter.deviceTypes.GenericSwitch  // Stateless remote / button (Homebridge ≥ 2.0.0)
 ```
 
 ### Sensors
 ```typescript
-api.matter.deviceTypes.AirQualitySensor
-api.matter.deviceTypes.TemperatureSensor
-api.matter.deviceTypes.HumiditySensor
-api.matter.deviceTypes.LightSensor
-api.matter.deviceTypes.MotionSensor
-api.matter.deviceTypes.ContactSensor
-api.matter.deviceTypes.LeakSensor
-api.matter.deviceTypes.SmokeSensor
+matter.deviceTypes.AirQualitySensor
+matter.deviceTypes.TemperatureSensor
+matter.deviceTypes.HumiditySensor
+matter.deviceTypes.LightSensor
+matter.deviceTypes.MotionSensor
+matter.deviceTypes.ContactSensor
+matter.deviceTypes.LeakSensor
+matter.deviceTypes.SmokeSensor
 ```
 
 ### HVAC
 ```typescript
-api.matter.deviceTypes.Thermostat
-api.matter.deviceTypes.Fan
-api.matter.deviceTypes.RoomAirConditioner
+matter.deviceTypes.Thermostat
+matter.deviceTypes.Fan
+matter.deviceTypes.RoomAirConditioner
 ```
 
 ### Security
 ```typescript
-api.matter.deviceTypes.DoorLock
+matter.deviceTypes.DoorLock
 ```
 
 ### Window Coverings
 ```typescript
-api.matter.deviceTypes.WindowCovering
+matter.deviceTypes.WindowCovering
 ```
 
 ### Appliances
 ```typescript
-api.matter.deviceTypes.RoboticVacuumCleaner
+matter.deviceTypes.RoboticVacuumCleaner
 ```
 
 ### Other
 ```typescript
-api.matter.deviceTypes.GenericSwitch
-api.matter.deviceTypes.Pump
+matter.deviceTypes.Pump
 ```
 
 </details>
@@ -193,11 +198,12 @@ import type { API } from 'homebridge'
 import axios from 'axios'
 
 export function registerLight(api: API, deviceId: string, ipAddress: string) {
+  const matter = api.matter! // safe: gated by isMatterEnabled in the platform
   const accessory = {
     // Identity
-    UUID: api.matter.uuid.generate(`http-light-${deviceId}`),
+    UUID: matter.uuid.generate(`http-light-${deviceId}`),
     displayName: `Light ${deviceId}`,
-    deviceType: api.matter.deviceTypes.OnOffLight,
+    deviceType: matter.deviceTypes.OnOffLight,
     serialNumber: `HTTP-${deviceId}`,
     manufacturer: 'Generic HTTP',
     model: 'v1.0',
@@ -245,23 +251,30 @@ export function registerLight(api: API, deviceId: string, ipAddress: string) {
 In your platform plugin, register only **new** accessories. Cached accessories are automatically re-registered:
 
 ```typescript
-import type { API, DynamicPlatformPlugin, Logger, MatterAccessory, PlatformAccessory, PlatformConfig } from 'homebridge'
+import type { API, DynamicPlatformPlugin, Logger, MatterAccessory, MatterAPI, PlatformAccessory, PlatformConfig } from 'homebridge'
 
 export class MyPlatform implements DynamicPlatformPlugin {
   private matterAccessories: Map<string, MatterAccessory> = new Map()
+  private readonly matter!: MatterAPI // assigned after isMatterEnabled gate
 
   constructor(
     public readonly log: Logger,
     public readonly config: PlatformConfig,
     public readonly api: API,
   ) {
+    if (!this.api.isMatterEnabled?.()) {
+      this.log.warn('Matter is not enabled in Homebridge — plugin disabled.')
+      return
+    }
+    this.matter = this.api.matter! // safe past the guard above
+
     this.api.on('didFinishLaunching', async () => {
       // Discover devices from your API/network
       const newAccessories = this.discoverNewAccessories()
 
       // Register ONLY new accessories (cached ones are automatically restored)
       if (newAccessories.length > 0) {
-        await this.api.matter.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, newAccessories)
+        await this.matter.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, newAccessories)
       }
     })
   }

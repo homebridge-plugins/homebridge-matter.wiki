@@ -8,7 +8,7 @@ This guide covers Matter device types for smart home appliances, including robot
 
 | Property                 | Value                                                                                                                                         |
 |--------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
-| **Device Type**          | `api.matter.deviceTypes.RoboticVacuumCleaner`                                                                                                 |
+| **Device Type**          | `api.matter?.deviceTypes.RoboticVacuumCleaner`                                                                                                 |
 | **Description**          | A robotic vacuum cleaner with run modes, operational states, and cleaning modes.                                                              |
 | **Matter Specification** | § 12.1                                                                                                                                        |
 
@@ -187,16 +187,16 @@ handlers: {
       // Update operational state based on run mode
       if (newMode === 1) {
         // Starting to clean — set operational state to Running
-        await api.matter.updateAccessoryState(
+        await api.matter?.updateAccessoryState(
           uuid,
-          api.matter.clusterNames.RvcOperationalState,
+          api.matter?.clusterNames.RvcOperationalState,
           { operationalState: 1 } // Running
         )
       } else if (newMode === 0) {
         // Switching to Idle — return to dock
-        await api.matter.updateAccessoryState(
+        await api.matter?.updateAccessoryState(
           uuid,
-          api.matter.clusterNames.RvcOperationalState,
+          api.matter?.clusterNames.RvcOperationalState,
           { operationalState: 0 } // Stopped
         )
       }
@@ -228,9 +228,9 @@ handlers: {
       log.info('Pausing vacuum')
       await myVacuumAPI.pause()
       // Update state to Paused (2)
-      await api.matter.updateAccessoryState(
+      await api.matter?.updateAccessoryState(
         uuid,
-        api.matter.clusterNames.RvcOperationalState,
+        api.matter?.clusterNames.RvcOperationalState,
         { operationalState: 2 }
       )
     },
@@ -242,9 +242,9 @@ handlers: {
       log.info('Resuming vacuum')
       await myVacuumAPI.resume()
       // Update state to Running (1)
-      await api.matter.updateAccessoryState(
+      await api.matter?.updateAccessoryState(
         uuid,
-        api.matter.clusterNames.RvcOperationalState,
+        api.matter?.clusterNames.RvcOperationalState,
         { operationalState: 1 }
       )
     },
@@ -256,9 +256,9 @@ handlers: {
       log.info('Sending vacuum home')
       await myVacuumAPI.goHome()
       // Update to seeking charger, then charging, then docked
-      await api.matter.updateAccessoryState(
+      await api.matter?.updateAccessoryState(
         uuid,
-        api.matter.clusterNames.RvcOperationalState,
+        api.matter?.clusterNames.RvcOperationalState,
         { operationalState: 64 } // SeekingCharger
       )
     },
@@ -296,9 +296,9 @@ handlers: {
 ```typescript
 // Update operational state
 async function updateOperationalState(state: number) {
-  await api.matter.updateAccessoryState(
+  await api.matter?.updateAccessoryState(
     uuid,
-    api.matter.clusterNames.RvcOperationalState,
+    api.matter?.clusterNames.RvcOperationalState,
     { operationalState: state }
   )
 
@@ -308,9 +308,9 @@ async function updateOperationalState(state: number) {
 
 // Update run mode
 async function updateRunMode(mode: number) {
-  await api.matter.updateAccessoryState(
+  await api.matter?.updateAccessoryState(
     uuid,
-    api.matter.clusterNames.RvcRunMode,
+    api.matter?.clusterNames.RvcRunMode,
     { currentMode: mode }
   )
 
@@ -320,9 +320,9 @@ async function updateRunMode(mode: number) {
 
 // Update clean mode
 async function updateCleanMode(mode: number) {
-  await api.matter.updateAccessoryState(
+  await api.matter?.updateAccessoryState(
     uuid,
-    api.matter.clusterNames.RvcCleanMode,
+    api.matter?.clusterNames.RvcCleanMode,
     { currentMode: mode }
   )
 
@@ -334,9 +334,9 @@ async function updateCleanMode(mode: number) {
 async function updateBatteryStatus(percent: number, chargeLevel: number) {
   const batPercentRemaining = percent * 2 // Convert percentage to 0-200 scale
 
-  await api.matter.updateAccessoryState(
+  await api.matter?.updateAccessoryState(
     uuid,
-    api.matter.clusterNames.PowerSource,
+    api.matter?.clusterNames.PowerSource,
     {
       batPercentRemaining,
       batChargeLevel: chargeLevel // 0 = Ok, 1 = Warning, 2 = Critical
@@ -349,7 +349,7 @@ async function updateBatteryStatus(percent: number, chargeLevel: number) {
 
 // Update selected areas
 async function updateSelectedAreas(areaIds: number[]) {
-  await api.matter.updateAccessoryState(
+  await api.matter?.updateAccessoryState(
     uuid,
     'serviceArea',
     { selectedAreas: areaIds }
@@ -358,7 +358,7 @@ async function updateSelectedAreas(areaIds: number[]) {
 
 // Update current area being cleaned
 async function updateCurrentArea(areaId: number | null) {
-  await api.matter.updateAccessoryState(
+  await api.matter?.updateAccessoryState(
     uuid,
     'serviceArea',
     { currentArea: areaId }
@@ -431,15 +431,15 @@ clusters: {
 ```typescript
 const accessories = [
   {
-    UUID: api.matter.uuid.generate('robot-vacuum'),
+    UUID: api.matter?.uuid.generate('robot-vacuum'),
     displayName: 'Robot Vacuum',
-    deviceType: api.matter.deviceTypes.RoboticVacuumCleaner,
+    deviceType: api.matter?.deviceTypes.RoboticVacuumCleaner,
     // ... configuration
   }
 ]
 
 // Register using the standard method
-await api.matter.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, accessories)
+await api.matter?.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, accessories)
 ```
 
 **QR Codes:**

@@ -14,7 +14,7 @@ export class MyPlatform implements DynamicPlatformPlugin {
       const newAccessories = this.discoverNewAccessories()
 
       // Only register NEW accessories - cached ones are automatically re-registered
-      await this.api.matter.registerPlatformAccessories(
+      await this.api.matter?.registerPlatformAccessories(
         PLUGIN_NAME,
         PLATFORM_NAME,
         newAccessories
@@ -42,9 +42,9 @@ Avoid unnecessary updates by checking if the state actually changed:
 ```typescript
 const currentState = accessory.clusters.onOff.onOff
 if (newState !== currentState) {
-  await api.matter.updateAccessoryState(
+  await api.matter?.updateAccessoryState(
     accessory.UUID,
-    api.matter.clusterNames.OnOff,
+    api.matter?.clusterNames.OnOff,
     { onOff: newState }
   )
 }
@@ -95,7 +95,7 @@ handlers: {
   onOff: {
     on: async () => {
       await myDevice.turnOn()
-      await api.matter.updateAccessoryState(uuid, api.matter.clusterNames.OnOff, { onOff: true })
+      await api.matter?.updateAccessoryState(uuid, api.matter?.clusterNames.OnOff, { onOff: true })
       // Redundant! onOff is already updated automatically
     }
   }
@@ -123,9 +123,9 @@ handlers: {
     pause: async () => {
       await myVacuum.pause()
       // MUST manually update - no automatic inference possible
-      await api.matter.updateAccessoryState(
+      await api.matter?.updateAccessoryState(
         uuid,
-        api.matter.clusterNames.RvcOperationalState,
+        api.matter?.clusterNames.RvcOperationalState,
         { operationalState: 2 }
       )
     }
@@ -141,9 +141,9 @@ handlers: {
     on: async () => {
       await myDevice.turnOn()
       // Light resets to 100% when turned on, so update brightness too
-      await api.matter.updateAccessoryState(
+      await api.matter?.updateAccessoryState(
         uuid,
-        api.matter.clusterNames.LevelControl,
+        api.matter?.clusterNames.LevelControl,
         { currentLevel: 254 }
       )
     }
@@ -153,39 +153,40 @@ handlers: {
 
 ### 5. Handle Errors Gracefully
 
-Always throw errors from handlers so the Home app can be notified of failures:
+Always throw errors from handlers so the Home app can be notified of failures. Delegate non-trivial handler bodies to private methods on the class — keeps the cluster declaration readable and makes the side effects easy to find:
 
 ```typescript
+// In your BaseMatterAccessory subclass:
 handlers: {
   onOff: {
-    on: async () => {
-      try {
-        // Control your physical device
-        await myDevice.turnOn()
-        log.info('Successfully turned on device')
-      } catch (error) {
-        // Log the error for debugging
-        log.error(`Failed to turn on device: ${error}`)
-
-        // ✅ IMPORTANT: Re-throw the error
-        // This propagates the error to the Matter protocol, which:
-        // 1. Notifies the Home app that the command failed
-        // 2. Prevents state from updating incorrectly
-        // 3. Shows an error message to the user
-        throw error
-      }
-    },
-
-    off: async () => {
-      try {
-        await myDevice.turnOff()
-        log.info('Successfully turned off device')
-      } catch (error) {
-        log.error(`Failed to turn off device: ${error}`)
-        throw error  // Always re-throw!
-      }
-    },
+    on: async () => this.handleOn(),
+    off: async () => this.handleOff(),
   },
+}
+
+private async handleOn(): Promise<void> {
+  try {
+    await myDevice.turnOn()
+    this.logInfo('successfully turned on device')
+  } catch (error) {
+    this.logError('failed to turn on device:', error)
+
+    // ✅ IMPORTANT: Re-throw — see Error Handling guide for MatterStatus types.
+    // 1. Notifies the Home app that the command failed
+    // 2. Prevents state from updating incorrectly
+    // 3. Shows an error message to the user
+    throw error
+  }
+}
+
+private async handleOff(): Promise<void> {
+  try {
+    await myDevice.turnOff()
+    this.logInfo('successfully turned off device')
+  } catch (error) {
+    this.logError('failed to turn off device:', error)
+    throw error // Always re-throw!
+  }
 }
 ```
 
@@ -227,20 +228,22 @@ log.info('[Thermostat] Temperature set successfully')
 log.error(`[Lock] Failed to unlock: ${error.message}`)
 ```
 
+> **Tip:** Inside a `BaseMatterAccessory` subclass, use `this.logInfo` / `this.logDebug` / `this.logWarn` / `this.logError` — they prefix every line with `[displayName]` automatically. See [State Management → Typed Helpers](State-Management#typed-helpers-in-basematteraccessory).
+
 ### 7. Use Cluster Name Constants
 
-Always use `api.matter.clusterNames.*` constants instead of strings:
+Always use `api.matter?.clusterNames.*` constants instead of strings:
 
 ```typescript
 // ✅ CORRECT
-api.matter.updateAccessoryState(
+api.matter?.updateAccessoryState(
   uuid,
-  api.matter.clusterNames.OnOff,
+  api.matter?.clusterNames.OnOff,
   { onOff: true }
 )
 
 // ❌ WRONG
-api.matter.updateAccessoryState(uuid, 'onOff', { onOff: true })
+api.matter?.updateAccessoryState(uuid, 'onOff', { onOff: true })
 ```
 
 **Benefits:**

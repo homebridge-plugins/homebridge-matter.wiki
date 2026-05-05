@@ -1,6 +1,6 @@
 ## Matter Types
 
-Homebridge provides access to all Matter.js cluster types via `api.matter.types`. This gives you type-safe access to enums, types, and constants.
+Homebridge provides access to all Matter.js cluster types via `api.matter?.types`. This gives you type-safe access to enums, types, and constants.
 
 ### Accessing Types
 
@@ -8,31 +8,31 @@ Matter types are available directly on the API - no imports needed:
 
 ```typescript
 // Use types with cluster names for type-safe updates
-api.matter.updateAccessoryState(
+api.matter?.updateAccessoryState(
   uuid,
-  api.matter.clusterNames.FanControl,
-  { fanMode: api.matter.types.FanControl.FanMode.High }
+  api.matter?.clusterNames.FanControl,
+  { fanMode: api.matter?.types.FanControl.FanMode.High }
 )
 
 // Everything is under api.matter
-api.matter.updateAccessoryState(
+api.matter?.updateAccessoryState(
   uuid,
-  api.matter.clusterNames.Thermostat,
-  { systemMode: api.matter.types.Thermostat.SystemMode.Heat }
+  api.matter?.clusterNames.Thermostat,
+  { systemMode: api.matter?.types.Thermostat.SystemMode.Heat }
 )
 ```
 
 **Consistent API Pattern**:
-- `api.matter.deviceTypes.*` - Device type definitions
-- `api.matter.clusterNames.*` - Cluster name constants (strings)
-- `api.matter.types.*` - Matter.js type definitions and enums
+- `api.matter?.deviceTypes.*` - Device type definitions
+- `api.matter?.clusterNames.*` - Cluster name constants (strings)
+- `api.matter?.types.*` - Matter.js type definitions and enums
 - All accessible from `api.matter` - no separate imports required
 
 ### Discovering Available Values
 
 Three ways to discover enum values:
 
-1. **TypeScript Autocomplete**: Type `api.matter.types.FanControl.` and see suggestions
+1. **TypeScript Autocomplete**: Type `api.matter?.types.FanControl.` and see suggestions
 2. **Matter.js Reference**: https://github.com/project-chip/matter.js
 3. **Matter Specification**: https://csa-iot.org/developer-resource/specifications-download-request/
 
@@ -41,14 +41,14 @@ Three ways to discover enum values:
 Matter types provide access to ALL 130+ Matter clusters:
 
 ```typescript
-api.matter.types.FanControl
-api.matter.types.Thermostat
-api.matter.types.DoorLock
-api.matter.types.ColorControl
-api.matter.types.WindowCovering
-api.matter.types.SmokeCoAlarm
-api.matter.types.OccupancySensing
-api.matter.types.TemperatureMeasurement
+api.matter?.types.FanControl
+api.matter?.types.Thermostat
+api.matter?.types.DoorLock
+api.matter?.types.ColorControl
+api.matter?.types.WindowCovering
+api.matter?.types.SmokeCoAlarm
+api.matter?.types.OccupancySensing
+api.matter?.types.TemperatureMeasurement
 // ... and 120+ more!
 ```
 
@@ -58,76 +58,97 @@ api.matter.types.TemperatureMeasurement
 
 ```typescript
 // Lock states
-api.matter.types.DoorLock.LockState.Locked
-api.matter.types.DoorLock.LockState.Unlocked
-api.matter.types.DoorLock.LockState.Unlatched
+api.matter?.types.DoorLock.LockState.Locked
+api.matter?.types.DoorLock.LockState.Unlocked
+api.matter?.types.DoorLock.LockState.Unlatched
 
 // Lock types
-api.matter.types.DoorLock.LockType.DeadBolt
-api.matter.types.DoorLock.LockType.Magnetic
-api.matter.types.DoorLock.LockType.Latch
+api.matter?.types.DoorLock.LockType.DeadBolt
+api.matter?.types.DoorLock.LockType.Magnetic
+api.matter?.types.DoorLock.LockType.Latch
 ```
 
 #### FanControl
 
 ```typescript
 // Fan modes
-api.matter.types.FanControl.FanMode.Off
-api.matter.types.FanControl.FanMode.Low
-api.matter.types.FanControl.FanMode.Medium
-api.matter.types.FanControl.FanMode.High
-api.matter.types.FanControl.FanMode.Auto
+api.matter?.types.FanControl.FanMode.Off
+api.matter?.types.FanControl.FanMode.Low
+api.matter?.types.FanControl.FanMode.Medium
+api.matter?.types.FanControl.FanMode.High
+api.matter?.types.FanControl.FanMode.Auto
 
 // Fan mode sequences
-api.matter.types.FanControl.FanModeSequence.OffLowHigh
-api.matter.types.FanControl.FanModeSequence.OffLowMedHigh
-api.matter.types.FanControl.FanModeSequence.OffHigh
+api.matter?.types.FanControl.FanModeSequence.OffLowHigh
+api.matter?.types.FanControl.FanModeSequence.OffLowMedHigh
+api.matter?.types.FanControl.FanModeSequence.OffHigh
 ```
 
 #### Thermostat
 
 ```typescript
 // System modes
-api.matter.types.Thermostat.SystemMode.Off
-api.matter.types.Thermostat.SystemMode.Heat
-api.matter.types.Thermostat.SystemMode.Cool
-api.matter.types.Thermostat.SystemMode.Auto
+api.matter?.types.Thermostat.SystemMode.Off
+api.matter?.types.Thermostat.SystemMode.Heat
+api.matter?.types.Thermostat.SystemMode.Cool
+api.matter?.types.Thermostat.SystemMode.Auto
 
 // Running modes
-api.matter.types.Thermostat.ThermostatRunningMode.Off
-api.matter.types.Thermostat.ThermostatRunningMode.Heat
-api.matter.types.Thermostat.ThermostatRunningMode.Cool
+api.matter?.types.Thermostat.ThermostatRunningMode.Off
+api.matter?.types.Thermostat.ThermostatRunningMode.Heat
+api.matter?.types.Thermostat.ThermostatRunningMode.Cool
 ```
 
 #### ColorControl
 
 ```typescript
 // Colour modes
-api.matter.types.ColorControl.ColorMode.CurrentHueAndCurrentSaturation
-api.matter.types.ColorControl.ColorMode.CurrentXAndCurrentY
-api.matter.types.ColorControl.ColorMode.ColorTemperatureMireds
+api.matter?.types.ColorControl.ColorMode.CurrentHueAndCurrentSaturation
+api.matter?.types.ColorControl.ColorMode.CurrentXAndCurrentY
+api.matter?.types.ColorControl.ColorMode.ColorTemperatureMireds
 ```
+
+#### Switch (Stateless Input)
+
+Used by `api.matter?.deviceTypes.GenericSwitch` (Matter Spec § 6.6, available since Homebridge 2.0.0). Stateless remotes / buttons report position changes; the Matter.js `SwitchServer` derives the appropriate press / release / multi-press events from those changes, so plugins do **not** register handlers — they trigger events by writing `currentPosition`.
+
+```typescript
+// Cluster shape
+clusters: {
+  switch: {
+    currentPosition: 0,    // 0 = released; ≥1 = button position pressed
+    numberOfPositions: 2,  // includes the released state (2 for a single button)
+  },
+}
+
+// Trigger via the api.matter?.switch namespace (or this.matter.switch in a BaseMatterAccessory subclass)
+await api.matter?.switch.emit(uuid, 'press', { position: 1 })
+await api.matter?.switch.emit(uuid, 'release')
+await api.matter?.switch.emitGesture(uuid, 'singlePress' | 'doublePress' | 'longPress')
+```
+
+See [Section 6: Switches & Controllers](Section-6-Switches#generic-switch) for full coverage and [API Reference](API-Reference) for the `switch` helper API.
 
 #### Robotic Vacuum
 
 ```typescript
 // Run mode tags
-api.matter.types.RvcRunMode.ModeTag.Idle
-api.matter.types.RvcRunMode.ModeTag.Cleaning
-api.matter.types.RvcRunMode.ModeTag.Mapping
+api.matter?.types.RvcRunMode.ModeTag.Idle
+api.matter?.types.RvcRunMode.ModeTag.Cleaning
+api.matter?.types.RvcRunMode.ModeTag.Mapping
 
 // Clean mode tags
-api.matter.types.RvcCleanMode.ModeTag.Vacuum
-api.matter.types.RvcCleanMode.ModeTag.Mop
-api.matter.types.RvcCleanMode.ModeTag.VacuumAndMop
+api.matter?.types.RvcCleanMode.ModeTag.Vacuum
+api.matter?.types.RvcCleanMode.ModeTag.Mop
+api.matter?.types.RvcCleanMode.ModeTag.VacuumAndMop
 
 // Operational states
-api.matter.types.RvcOperationalState.OperationalState.Stopped
-api.matter.types.RvcOperationalState.OperationalState.Running
-api.matter.types.RvcOperationalState.OperationalState.Paused
-api.matter.types.RvcOperationalState.OperationalState.SeekingCharger
-api.matter.types.RvcOperationalState.OperationalState.Charging
-api.matter.types.RvcOperationalState.OperationalState.Docked
+api.matter?.types.RvcOperationalState.OperationalState.Stopped
+api.matter?.types.RvcOperationalState.OperationalState.Running
+api.matter?.types.RvcOperationalState.OperationalState.Paused
+api.matter?.types.RvcOperationalState.OperationalState.SeekingCharger
+api.matter?.types.RvcOperationalState.OperationalState.Charging
+api.matter?.types.RvcOperationalState.OperationalState.Docked
 ```
 
 ## Typed Handler Interfaces (ClusterHandlerMap)
@@ -178,10 +199,10 @@ handlers: {
 
 ```typescript
 // TypeScript knows { onOff: boolean } is valid
-await api.matter.updateAccessoryState(uuid, 'onOff', { onOff: true })
+await api.matter?.updateAccessoryState(uuid, 'onOff', { onOff: true })
 
 // Return type is Partial<LevelControlState> | undefined
-const state = await api.matter.getAccessoryState(uuid, 'levelControl')
+const state = await api.matter?.getAccessoryState(uuid, 'levelControl')
 state?.currentLevel // number
 ```
 
@@ -195,6 +216,7 @@ state?.currentLevel // number
 | `doorLock` | `lockState`, `lockType`, `actuatorEnabled`, ... |
 | `thermostat` | `localTemperature`, `systemMode`, `occupiedHeatingSetpoint`, `occupiedCoolingSetpoint`, ... |
 | `fanControl` | `fanMode`, `fanModeSequence`, `percentSetting`, `percentCurrent` |
+| `switch` | `currentPosition`, `numberOfPositions` |
 | `rvcOperationalState` | `operationalState`, `operationalStateList` |
 
 ## Common Attribute Value Types
@@ -204,7 +226,7 @@ state?.currentLevel // number
 | Boolean     | `true`, `false`           | Power states, binary sensors         | Simple on/off values                     |
 | Uint8       | 0-254                     | Brightness, hue, saturation          | 0 often reserved, 254 = 100%             |
 | Uint16      | 0-65535                   | Color XY values, extended ranges     | Full 16-bit range                        |
-| Enum        | Varies                    | Modes, states                        | Use `api.matter.types` for type safety   |
+| Enum        | Varies                    | Modes, states                        | Use `api.matter?.types` for type safety   |
 | Temperature | Hundredths of degrees C   | Thermostat, temperature sensors      | 2500 = 25.00°C                           |
 | Percentage  | 0-100 or 0-254            | Sensors (0-100), Controls (0-254)    | Check device spec for range              |
 | Mireds      | 147-454                   | Color temperature                    | Reciprocal megakelvin: 1000000 / kelvin  |
@@ -215,23 +237,23 @@ state?.currentLevel // number
 
 ```typescript
 // ✅ GOOD: Type-safe enum value
-api.matter.updateAccessoryState(
+api.matter?.updateAccessoryState(
   uuid,
-  api.matter.clusterNames.Thermostat,
-  { systemMode: api.matter.types.Thermostat.SystemMode.Heat }
+  api.matter?.clusterNames.Thermostat,
+  { systemMode: api.matter?.types.Thermostat.SystemMode.Heat }
 )
 
 // ❌ BAD: Magic number (unclear what it means)
-api.matter.updateAccessoryState(
+api.matter?.updateAccessoryState(
   uuid,
-  api.matter.clusterNames.Thermostat,
+  api.matter?.clusterNames.Thermostat,
   { systemMode: 4 }
 )
 ```
 
 #### Autocomplete Support
 
-When you type `api.matter.types.FanControl.FanMode.`, your IDE will show all available options:
+When you type `api.matter?.types.FanControl.FanMode.`, your IDE will show all available options:
 - `Off`
 - `Low`
 - `Medium`
@@ -246,8 +268,8 @@ When you type `api.matter.types.FanControl.FanMode.`, your IDE will show all ava
 // Clear and understandable
 clusters: {
   fanControl: {
-    fanMode: api.matter.types.FanControl.FanMode.Auto,
-    fanModeSequence: api.matter.types.FanControl.FanModeSequence.OffLowMedHigh
+    fanMode: api.matter?.types.FanControl.FanMode.Auto,
+    fanModeSequence: api.matter?.types.FanControl.FanModeSequence.OffLowMedHigh
   }
 }
 

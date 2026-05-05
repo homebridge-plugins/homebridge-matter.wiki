@@ -16,7 +16,7 @@ Custom device examples demonstrating advanced patterns and use cases.
 
 This example demonstrates how to create a composed device where multiple components (outlets) are grouped under a single parent accessory. In Apple Home, this appears as a **single accessory** that can optionally be expanded into separate tiles — the same behaviour as HAP/HomeKit multi-service accessories.
 
-The parent uses `api.matter.deviceTypes.BridgedNode` as a non-controllable container, and each component is a child endpoint added via the `parts` array.
+The parent uses `api.matter?.deviceTypes.BridgedNode` as a non-controllable container, and each component is a child endpoint added via the `parts` array.
 
 ### Key Features
 
@@ -31,9 +31,9 @@ The parent uses `api.matter.deviceTypes.BridgedNode` as a non-controllable conta
 **Basic Structure**:
 ```typescript
 const powerStripAccessory = {
-  UUID: api.matter.uuid.generate('power-strip'),
+  UUID: api.matter?.uuid.generate('power-strip'),
   displayName: 'Power Strip',
-  deviceType: api.matter.deviceTypes.BridgedNode,
+  deviceType: api.matter?.deviceTypes.BridgedNode,
 
   // BridgedNode is a non-controllable container — no clusters or handlers on the parent.
   // All outlets are defined as child parts below.
@@ -41,7 +41,7 @@ const powerStripAccessory = {
     {
       id: 'outlet-1',
       displayName: 'Outlet 1',
-      deviceType: api.matter.deviceTypes.OnOffOutlet,
+      deviceType: api.matter?.deviceTypes.OnOffOutlet,
       clusters: { onOff: { onOff: false } },
       handlers: {
         onOff: {
@@ -59,7 +59,7 @@ const powerStripAccessory = {
     {
       id: 'outlet-2',
       displayName: 'Outlet 2',
-      deviceType: api.matter.deviceTypes.OnOffOutlet,
+      deviceType: api.matter?.deviceTypes.OnOffOutlet,
       clusters: { onOff: { onOff: false } },
       handlers: {
         onOff: {
@@ -81,15 +81,15 @@ const powerStripAccessory = {
 
 ### Handler Context
 
-Handlers receive a `context` parameter that includes:
+Handlers receive **two** parameters: the command's request `args`, and a `context` object containing:
 - `partId` - The ID of the part that triggered the handler (undefined for main accessory)
 
-This allows you to determine which outlet was controlled:
+For commands that take no arguments (like `on` / `off`), `args` is empty — name it `_args` to acknowledge it. The `context` is the second parameter:
 
 ```typescript
 handlers: {
   onOff: {
-    on: async (context) => {
+    on: async (_args, context) => {
       if (context?.partId) {
         log.info(`Part ${context.partId} turned on`)
         // Control specific outlet
@@ -97,8 +97,22 @@ handlers: {
         log.info('Main outlet turned on')
         // Control main outlet
       }
-    }
-  }
+    },
+  },
+}
+```
+
+For commands that take arguments (e.g. `levelControl.moveToLevelWithOnOff`), the first parameter is the typed request and the second is `context`:
+
+```typescript
+handlers: {
+  levelControl: {
+    moveToLevelWithOnOff: async (request, context) => {
+      const { level, transitionTime } = request
+      const partId = context?.partId
+      // ...
+    },
+  },
 }
 ```
 
@@ -108,24 +122,24 @@ Use the `partId` parameter when updating the state for specific outlets:
 
 ```typescript
 // Update main outlet (outlet 1)
-api.matter.updateAccessoryState(
+api.matter?.updateAccessoryState(
   uuid,
-  api.matter.clusterNames.OnOff,
+  api.matter?.clusterNames.OnOff,
   { onOff: true }
 )
 
 // Update outlet 2
-api.matter.updateAccessoryState(
+api.matter?.updateAccessoryState(
   uuid,
-  api.matter.clusterNames.OnOff,
+  api.matter?.clusterNames.OnOff,
   { onOff: true },
   'outlet-2' // Part ID
 )
 
 // Update outlet 3
-api.matter.updateAccessoryState(
+api.matter?.updateAccessoryState(
   uuid,
-  api.matter.clusterNames.OnOff,
+  api.matter?.clusterNames.OnOff,
   { onOff: true },
   'outlet-3' // Part ID
 )
@@ -137,16 +151,16 @@ Similarly, read state for specific outlets:
 
 ```typescript
 // Read main outlet state
-const mainState = await api.matter.getAccessoryState(
+const mainState = await api.matter?.getAccessoryState(
   uuid,
-  api.matter.clusterNames.OnOff
+  api.matter?.clusterNames.OnOff
 )
 log.info(`Main outlet: ${mainState?.onOff ? 'ON' : 'OFF'}`)
 
 // Read outlet 2 state
-const outlet2State = await api.matter.getAccessoryState(
+const outlet2State = await api.matter?.getAccessoryState(
   uuid,
-  api.matter.clusterNames.OnOff,
+  api.matter?.clusterNames.OnOff,
   'outlet-2' // Part ID
 )
 log.info(`Outlet 2: ${outlet2State?.onOff ? 'ON' : 'OFF'}`)

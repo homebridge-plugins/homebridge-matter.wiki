@@ -8,7 +8,7 @@ Matter Specification § 8 - Locks and window coverings.
 
 | Property                 | Value                                                                                                                                         |
 |--------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
-| **Device Type**          | `api.matter.deviceTypes.DoorLock`                                                                                                             |
+| **Device Type**          | `api.matter?.deviceTypes.DoorLock`                                                                                                             |
 | **Description**          | A smart lock that can be locked and unlocked, optionally with PIN code support.                                                               |
 | **Matter Specification** | § 8.1                                                                                                                                         |
 
@@ -41,12 +41,12 @@ Controls door lock/unlock operations.
 | 1     | Magnetic   | Magnetic lock        |
 | 2     | Other      | Other type           |
 
-Access all lock types via `api.matter.types.DoorLock.LockType`:
+Access all lock types via `api.matter?.types.DoorLock.LockType`:
 
 ```typescript
-api.matter.types.DoorLock.LockType.DeadBolt
-api.matter.types.DoorLock.LockType.Magnetic
-api.matter.types.DoorLock.LockType.Mortise
+api.matter?.types.DoorLock.LockType.DeadBolt
+api.matter?.types.DoorLock.LockType.Magnetic
+api.matter?.types.DoorLock.LockType.Mortise
 // etc.
 ```
 
@@ -108,9 +108,9 @@ handlers: {
 ```typescript
 // Update lock state
 async function updateLockState(state: 0 | 1 | 2) {
-  await api.matter.updateAccessoryState(
+  await api.matter?.updateAccessoryState(
     uuid,
-    api.matter.clusterNames.DoorLock,
+    api.matter?.clusterNames.DoorLock,
     { lockState: state }
   )
 
@@ -130,10 +130,10 @@ updateLockState(2) // Unlocked
 ```typescript
 clusters: {
   doorLock: {
-    lockState: api.matter.types.DoorLock.LockState.Unlocked,  // 2
-    lockType: api.matter.types.DoorLock.LockType.DeadBolt,    // 0
+    lockState: api.matter?.types.DoorLock.LockState.Unlocked,  // 2
+    lockType: api.matter?.types.DoorLock.LockType.DeadBolt,    // 0
     actuatorEnabled: true,
-    operatingMode: api.matter.types.DoorLock.OperatingMode.Normal, // 0
+    operatingMode: api.matter?.types.DoorLock.OperatingMode.Normal, // 0
   },
 }
 ```
@@ -144,7 +144,7 @@ clusters: {
 
 | Property                 | Value                                                                                                                                         |
 |--------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
-| **Device Type**          | `api.matter.deviceTypes.WindowCovering`                                                                                                       |
+| **Device Type**          | `api.matter?.deviceTypes.WindowCovering`                                                                                                       |
 | **Description**          | A motorised window covering with lift position control (e.g., blinds, shades, curtains).                                                      |
 | **Matter Specification** | § 8.3                                                                                                                                         |
 
@@ -241,9 +241,9 @@ handlers: {
       log.info('Opening blind')
       await myBlindAPI.open()
       // Update state after physical device confirms
-     await api.matter.updateAccessoryState(
+     await api.matter?.updateAccessoryState(
         uuid,
-        api.matter.clusterNames.WindowCovering,
+        api.matter?.clusterNames.WindowCovering,
         {
           currentPositionLiftPercent100ths: 0,  // 0 = fully open
           targetPositionLiftPercent100ths: 0,
@@ -258,9 +258,9 @@ handlers: {
       log.info('Closing blind')
       await myBlindAPI.close()
       // Update state after physical device confirms
-     await api.matter.updateAccessoryState(
+     await api.matter?.updateAccessoryState(
         uuid,
-        api.matter.clusterNames.WindowCovering,
+        api.matter?.clusterNames.WindowCovering,
         {
           currentPositionLiftPercent100ths: 10000,  // 10000 = fully closed
           targetPositionLiftPercent100ths: 10000,
@@ -305,9 +305,9 @@ async function updateBlindPosition(openPercent: number) {
   const closedPercent = 100 - openPercent // Invert!
   const value = Math.round(closedPercent * 100)
 
-  await api.matter.updateAccessoryState(
+  await api.matter?.updateAccessoryState(
     uuid,
-    api.matter.clusterNames.WindowCovering,
+    api.matter?.clusterNames.WindowCovering,
     {
       currentPositionLiftPercent100ths: value,
       targetPositionLiftPercent100ths: value,
@@ -325,9 +325,9 @@ async function updateTiltPosition(degrees: number) {
   // Convert degrees (0-90) to Matter's tilt percentage (0=horizontal, 10000=vertical)
   const value = Math.round((degrees / 90) * 10000)
 
-  await api.matter.updateAccessoryState(
+  await api.matter?.updateAccessoryState(
     uuid,
-    api.matter.clusterNames.WindowCovering,
+    api.matter?.clusterNames.WindowCovering,
     {
       currentPositionTiltPercent100ths: value,
       targetPositionTiltPercent100ths: value,

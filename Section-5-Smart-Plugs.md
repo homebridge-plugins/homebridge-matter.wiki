@@ -8,7 +8,7 @@ Matter Specification § 5 - Devices that control power and fluid flow.
 
 | Property                 | Value                                                                     |
 |--------------------------|---------------------------------------------------------------------------|
-| **Device Type**          | `api.matter.deviceTypes.OnOffOutlet`                                      |
+| **Device Type**          | `api.matter?.deviceTypes.OnOffOutlet`                                     |
 | **Description**          | A plug-in unit (smart plug) capable of being switched on or off.          |
 | **Matter Specification** | § 5.1                                                                     |
 

@@ -11,14 +11,14 @@ Check if Matter is available in the current version of Homebridge.
 > [!NOTE]
 > In practice, you would likely want to use `isMatterEnabled()`, see below.
 
-**Returns:** `true` if Homebridge version is >= 2.0.0-beta.0
+**Returns:** `true` if Homebridge version is >= 2.0.0
 
 **Usage:**
 ```typescript
 if (api.isMatterAvailable()) {
   log.info('Matter is available in this Homebridge version')
 } else {
-  log.warn('Matter requires Homebridge >= 2.0.0-alpha.0')
+  log.warn('Matter requires Homebridge >= 2.0.0')
 }
 ```
 
@@ -42,8 +42,8 @@ Check if Matter is enabled for this bridge instance.
 **Usage:**
 ```typescript
 if (api.isMatterEnabled()) {
-  // Register Matter accessories
-  api.matter.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, accessories)
+  // Register Matter accessories — past this guard, api.matter! is safe
+  await api.matter!.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, accessories)
 } else {
   log.info('Matter is not enabled for this bridge')
 }
@@ -58,9 +58,9 @@ if (api.isMatterEnabled()) {
 
 ## Matter API Properties
 
-All properties are accessed via `api.matter.*`
+All properties below are accessed via `api.matter?.*` (defensive) or `api.matter!.*` (after a `isMatterEnabled()` guard) — see [Working with `api.matter`](Core-Concepts#working-with-apimatter) for the type rationale and the three access patterns.
 
-### `api.matter.uuid`
+### `api.matter?.uuid`
 
 UUID generator for creating unique accessory identifiers (alias of `api.hap.uuid`).
 
@@ -72,10 +72,10 @@ UUID generator for creating unique accessory identifiers (alias of `api.hap.uuid
 
 **Usage:**
 ```typescript
-const uuid = api.matter.uuid.generate('my-light-123')
+const uuid = api.matter?.uuid.generate('my-light-123')
 // Output: 'XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX'
 
-if (api.matter.uuid.isValid(uuid)) {
+if (api.matter?.uuid.isValid(uuid)) {
   // UUID is valid
 }
 ```
@@ -87,7 +87,7 @@ if (api.matter.uuid.isValid(uuid)) {
 
 ---
 
-### `api.matter.deviceTypes`
+### `api.matter?.deviceTypes`
 
 Available Matter device types for creating accessories.
 
@@ -95,7 +95,7 @@ Available Matter device types for creating accessories.
 
 **Common Device Types:**
 - Lighting: `OnOffLight`, `DimmableLight`, `ColorTemperatureLight`, `ExtendedColorLight`
-- Switches & Outlets: `OnOffSwitch`, `OnOffOutlet`
+- Switches & Outlets: `OnOffSwitch`, `OnOffOutlet`, `GenericSwitch` *(stateless remote — Homebridge ≥ 2.0.0)*
 - Sensors: `ContactSensor`, `TemperatureSensor`, `HumiditySensor`, `OccupancySensor`, etc.
 - HVAC: `Thermostat`, `Fan`
 - Closure: `DoorLock`, `WindowCovering`
@@ -104,9 +104,9 @@ Available Matter device types for creating accessories.
 **Usage:**
 ```typescript
 const accessory = {
-  UUID: api.matter.uuid.generate('my-light'),
+  UUID: api.matter?.uuid.generate('my-light'),
   displayName: 'Living Room Light',
-  deviceType: api.matter.deviceTypes.DimmableLight,
+  deviceType: api.matter?.deviceTypes.DimmableLight,
   // ...
 }
 ```
@@ -115,7 +115,7 @@ const accessory = {
 
 ---
 
-### `api.matter.clusters`
+### `api.matter?.clusters`
 
 Direct access to Matter.js cluster definitions for advanced use cases.
 
@@ -124,12 +124,12 @@ Direct access to Matter.js cluster definitions for advanced use cases.
 **Usage:**
 ```typescript
 // Access cluster attributes programmatically
-const onOffAttrs = api.matter.clusters.OnOffCluster.attributes
+const onOffAttrs = api.matter?.clusters.OnOffCluster.attributes
 console.log(Object.keys(onOffAttrs))
 // Output: ['onOff', 'clusterRevision', 'featureMap', ...]
 
 // Check if cluster supports specific features
-const levelControlFeatures = api.matter.clusters.LevelControlCluster.features
+const levelControlFeatures = api.matter?.clusters.LevelControlCluster.features
 ```
 
 **When to use:**
@@ -180,15 +180,15 @@ import type { ClusterStateMap } from 'homebridge'
 
 ```typescript
 // TypeScript knows { onOff: boolean } is valid for the 'onOff' cluster
-await api.matter.updateAccessoryState(uuid, 'onOff', { onOff: true })
+await api.matter?.updateAccessoryState(uuid, 'onOff', { onOff: true })
 
 // Return type is Partial<LevelControlState> | undefined
-const state = await api.matter.getAccessoryState(uuid, 'levelControl')
+const state = await api.matter?.getAccessoryState(uuid, 'levelControl')
 ```
 
 ---
 
-### `api.matter.clusterNames`
+### `api.matter?.clusterNames`
 
 Cluster name constants for type safety and autocomplete with state methods.
 
@@ -205,15 +205,15 @@ Cluster name constants for type safety and autocomplete with state methods.
 **Usage:**
 ```typescript
 // Type-safe cluster references
-api.matter.updateAccessoryState(
+api.matter?.updateAccessoryState(
   uuid,
-  api.matter.clusterNames.OnOff, // Autocomplete available!
+  api.matter?.clusterNames.OnOff, // Autocomplete available!
   { onOff: true }
 )
 
-const state = await api.matter.getAccessoryState(
+const state = await api.matter?.getAccessoryState(
   uuid,
-  api.matter.clusterNames.LevelControl
+  api.matter?.clusterNames.LevelControl
 )
 ```
 
@@ -226,7 +226,7 @@ const state = await api.matter.getAccessoryState(
 
 ---
 
-### `api.matter.types`
+### `api.matter?.types`
 
 Type-safe enum values for cluster attributes (modes, states, etc.).
 
@@ -248,23 +248,23 @@ Type-safe enum values for cluster attributes (modes, states, etc.).
 // Door lock states
 clusters: {
   doorLock: {
-    lockState: api.matter.types.DoorLock.LockState.Unlocked,
-    lockType: api.matter.types.DoorLock.LockType.DeadBolt
+    lockState: api.matter?.types.DoorLock.LockState.Unlocked,
+    lockType: api.matter?.types.DoorLock.LockType.DeadBolt
   }
 }
 
 // Fan modes
 clusters: {
   fanControl: {
-    fanMode: api.matter.types.FanControl.FanMode.Auto,
-    fanModeSequence: api.matter.types.FanControl.FanModeSequence.OffLowMedHigh
+    fanMode: api.matter?.types.FanControl.FanMode.Auto,
+    fanModeSequence: api.matter?.types.FanControl.FanModeSequence.OffLowMedHigh
   }
 }
 
 // Color modes
 clusters: {
   colorControl: {
-    colorMode: api.matter.types.ColorControl.ColorMode.ColorTemperatureMireds
+    colorMode: api.matter?.types.ColorControl.ColorMode.ColorTemperatureMireds
   }
 }
 ```
@@ -281,7 +281,7 @@ clusters: {
 
 ## Matter API Methods
 
-### `api.matter.registerPlatformAccessories()`
+### `api.matter?.registerPlatformAccessories()`
 
 Register Matter accessories with the platform (standard registration method).
 
@@ -306,14 +306,14 @@ const PLATFORM_NAME = 'ExamplePlatform'
 
 const accessories = [
   {
-    UUID: api.matter.uuid.generate('my-light'),
+    UUID: api.matter?.uuid.generate('my-light'),
     displayName: 'Living Room Light',
-    deviceType: api.matter.deviceTypes.OnOffLight,
+    deviceType: api.matter?.deviceTypes.OnOffLight,
     // ...
   }
 ]
 
-await api.matter.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, accessories)
+await api.matter?.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, accessories)
 ```
 
 **Important Differences from HAP:**
@@ -330,7 +330,7 @@ await api.matter.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, accesso
 
 ---
 
-### `api.matter.unregisterPlatformAccessories()`
+### `api.matter?.unregisterPlatformAccessories()`
 
 Unregister Matter accessories by UUID.
 
@@ -355,7 +355,7 @@ const accessoriesToRemove = [
   { UUID: 'XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX' }
 ]
 
-await api.matter.unregisterPlatformAccessories(
+await api.matter?.unregisterPlatformAccessories(
   PLUGIN_NAME,
   PLATFORM_NAME,
   accessoriesToRemove
@@ -371,7 +371,7 @@ await api.matter.unregisterPlatformAccessories(
 
 ---
 
-### `api.matter.updatePlatformAccessories()`
+### `api.matter?.updatePlatformAccessories()`
 
 Update the stored `context` information of an accessory.
 
@@ -395,7 +395,7 @@ const accessoriesToUpdate = [
   }
 ]
 
-await api.matter.updatePlatformAccessories(accessoriesToUpdate)
+await api.matter?.updatePlatformAccessories(accessoriesToUpdate)
 ```
 
 **Important:** Unlike the HAP equivalent, this method is **async** and must be awaited.
@@ -414,7 +414,7 @@ These devices appear with separate QR codes for pairing, even though they use th
 
 ---
 
-### `api.matter.updateAccessoryState()`
+### `api.matter?.updateAccessoryState()`
 
 Update accessory cluster state when device changes externally (Flow B).
 
@@ -441,40 +441,40 @@ When you pass a known cluster name (e.g., `'onOff'`, `'levelControl'`), TypeScri
 
 **Parameters:**
 - `uuid` - Accessory UUID
-- `cluster` - Cluster name (use `api.matter.clusterNames.*`)
+- `cluster` - Cluster name (use `api.matter?.clusterNames.*`)
 - `attributes` - Attributes to update (key-value pairs)
 - `partId` - (Optional) Part ID for composed devices with multiple endpoints
 
 **Usage:**
 ```typescript
 // Device turned on via native app
-await api.matter.updateAccessoryState(
+await api.matter?.updateAccessoryState(
   uuid,
-  api.matter.clusterNames.OnOff,
+  api.matter?.clusterNames.OnOff,
   { onOff: true }
 )
 
 // Brightness changed via physical button
-await api.matter.updateAccessoryState(
+await api.matter?.updateAccessoryState(
   uuid,
-  api.matter.clusterNames.LevelControl,
+  api.matter?.clusterNames.LevelControl,
   { currentLevel: 200 }
 )
 
 // Update multiple attributes at once
-await api.matter.updateAccessoryState(
+await api.matter?.updateAccessoryState(
   uuid,
-  api.matter.clusterNames.ColorControl,
+  api.matter?.clusterNames.ColorControl,
   {
-    colorMode: api.matter.types.ColorControl.ColorMode.ColorTemperatureMireds,
+    colorMode: api.matter?.types.ColorControl.ColorMode.ColorTemperatureMireds,
     colorTemperatureMireds: 250
   }
 )
 
 // Update a specific part in a composed device (e.g., outlet 2 in a power strip)
-await api.matter.updateAccessoryState(
+await api.matter?.updateAccessoryState(
   uuid,
-  api.matter.clusterNames.OnOff,
+  api.matter?.clusterNames.OnOff,
   { onOff: true },
   'outlet-2' // Part ID
 )
@@ -495,7 +495,7 @@ await api.matter.updateAccessoryState(
 
 ---
 
-### `api.matter.getAccessoryState()`
+### `api.matter?.getAccessoryState()`
 
 Get the current cluster state from a Matter accessory.
 
@@ -520,7 +520,7 @@ When you pass a known cluster name, the return type is automatically narrowed (e
 
 **Parameters:**
 - `uuid` - Accessory UUID
-- `cluster` - Cluster name (use `api.matter.clusterNames.*`)
+- `cluster` - Cluster name (use `api.matter?.clusterNames.*`)
 - `partId` - (Optional) Part ID for composed devices with multiple endpoints
 
 **Returns:**
@@ -529,31 +529,31 @@ When you pass a known cluster name, the return type is automatically narrowed (e
 **Usage:**
 ```typescript
 // Read OnOff state
-const state = await api.matter.getAccessoryState(uuid, api.matter.clusterNames.OnOff)
+const state = await api.matter?.getAccessoryState(uuid, api.matter?.clusterNames.OnOff)
 if (state?.onOff) {
   log.info('Light is currently on')
 }
 
 // Read level control state
-const levelState = await api.matter.getAccessoryState(
+const levelState = await api.matter?.getAccessoryState(
   uuid,
-  api.matter.clusterNames.LevelControl
+  api.matter?.clusterNames.LevelControl
 )
 log.info(`Current brightness: ${levelState?.currentLevel}`)
 
 // Check color mode
-const colorState = await api.matter.getAccessoryState(
+const colorState = await api.matter?.getAccessoryState(
   uuid,
-  api.matter.clusterNames.ColorControl
+  api.matter?.clusterNames.ColorControl
 )
-if (colorState?.colorMode === api.matter.types.ColorControl.ColorMode.ColorTemperatureMireds) {
+if (colorState?.colorMode === api.matter?.types.ColorControl.ColorMode.ColorTemperatureMireds) {
   log.info(`Color temp: ${colorState.colorTemperatureMireds} mireds`)
 }
 
 // Read state from a specific part in a composed device (e.g., outlet 2 in a power strip)
-const outlet2State = await api.matter.getAccessoryState(
+const outlet2State = await api.matter?.getAccessoryState(
   uuid,
-  api.matter.clusterNames.OnOff,
+  api.matter?.clusterNames.OnOff,
   'outlet-2' // Part ID
 )
 if (outlet2State?.onOff) {
@@ -568,6 +568,116 @@ if (outlet2State?.onOff) {
 - Conditional logic based on state
 
 **Note:** The state is persisted across restarts automatically.
+
+---
+
+## Switch Helper API (`api.matter?.switch`)
+
+Device-type-specific helpers for `GenericSwitch` accessories (stateless remotes / buttons — Matter Spec § 6.6, available since Homebridge 2.0.0). Built on top of `updateAccessoryState` for the `Switch` cluster, but encapsulates the `currentPosition` semantics so plugins don't have to.
+
+### `api.matter?.switch.emit()`
+
+Emit a low-level press or release for a `GenericSwitch` accessory.
+
+**Signature:**
+```typescript
+async emit(
+  uuid: string,
+  action: 'press' | 'release',
+  options?: { position?: number, partId?: string }
+): Promise<void>
+```
+
+**Parameters:**
+- `uuid` - UUID of the `GenericSwitch` accessory
+- `action` - `'press'` or `'release'`
+- `options.position` - Button position (1-based). Defaults to `1`. Use for multi-position remotes.
+- `options.partId` - Part ID for composed devices that include a `GenericSwitch` part.
+
+**What it does:**
+Sets the Switch cluster's `currentPosition` to `options.position ?? 1` for `press`, or `0` for `release`. The Matter.js `SwitchServer` reacts to that change by automatically firing the corresponding cluster events:
+
+| `currentPosition` change | Event fired                                                             |
+|--------------------------|-------------------------------------------------------------------------|
+| `0` → `n` (press)        | `initialPress`                                                          |
+| `n` → `0` (release)      | `shortRelease` *or* `longRelease`, depending on `longPressDelay` timing |
+| Multiple cycles          | `multiPressComplete` (when within `multiPressDelay`)                    |
+
+Matter.js defaults: `longPressDelay = 2000 ms`, `multiPressDelay = 300 ms`.
+
+**Usage:**
+```typescript
+// Single-button press and release
+await api.matter?.switch.emit(uuid, 'press')
+await api.matter?.switch.emit(uuid, 'release')
+
+// Multi-button remote: button 2
+await api.matter?.switch.emit(uuid, 'press', { position: 2 })
+await api.matter?.switch.emit(uuid, 'release', { position: 2 })
+
+// GenericSwitch as a part inside a composed device
+await api.matter?.switch.emit(uuid, 'press', { partId: 'button-top' })
+await api.matter?.switch.emit(uuid, 'release', { partId: 'button-top' })
+```
+
+---
+
+### `api.matter?.switch.emitGesture()`
+
+Emit a high-level gesture (single press, double press, long press) — the helper translates each gesture into the correct `press`/`release` sequence with appropriate timing, so the Matter.js `SwitchServer` still classifies the events correctly.
+
+**Signature:**
+```typescript
+async emitGesture(
+  uuid: string,
+  gesture: 'singlePress' | 'doublePress' | 'longPress',
+  options?: {
+    position?: number
+    partId?: string
+    longPressDelayMs?: number
+    multiPressDelayMs?: number
+  }
+): Promise<void>
+```
+
+**Parameters:**
+- `uuid` - UUID of the `GenericSwitch` accessory
+- `gesture` - `'singlePress'`, `'doublePress'`, or `'longPress'`
+- `options.position` - Button position (1-based). Defaults to `1`.
+- `options.partId` - Part ID for composed devices.
+- `options.longPressDelayMs` - How long to hold for a long press. Defaults to `2500` ms (above Matter.js's `longPressDelay` of 2000 ms). Only relevant for `'longPress'`.
+- `options.multiPressDelayMs` - Delay between cycles of a double press. Defaults to `100` ms (well within Matter.js's `multiPressDelay` of 300 ms). Only relevant for `'doublePress'`.
+
+**Translation:**
+
+| Gesture       | Sequence                                                                |
+|---------------|-------------------------------------------------------------------------|
+| `singlePress` | `press` → `release`                                                     |
+| `doublePress` | `press` → `release` → *(multiPressDelayMs)* → `press` → `release`       |
+| `longPress`   | `press` → *(longPressDelayMs)* → `release`                              |
+
+**Usage:**
+```typescript
+// Simple gestures on a single-button remote
+await api.matter?.switch.emitGesture(uuid, 'singlePress')
+await api.matter?.switch.emitGesture(uuid, 'doublePress')
+await api.matter?.switch.emitGesture(uuid, 'longPress')
+
+// Multi-button remote: long press on button 3
+await api.matter?.switch.emitGesture(uuid, 'longPress', { position: 3 })
+
+// Composed device part
+await api.matter?.switch.emitGesture(uuid, 'singlePress', { partId: 'button-top' })
+
+// Custom timing for slower remotes
+await api.matter?.switch.emitGesture(uuid, 'longPress', { longPressDelayMs: 3000 })
+```
+
+**When to use:**
+- Integrations that already classify gestures upstream (e.g. a remote that POSTs `single` / `double` / `hold`).
+- Anywhere you'd otherwise be calling `emit('press')` and `emit('release')` manually with timers.
+
+**See:** [Section 6: Switches & Controllers](Section-6-Switches#generic-switch) for the full `GenericSwitch` accessory pattern, [Matter Types](Matter-Types#switch-stateless-input) for the cluster shape.
 
 ---
 

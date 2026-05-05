@@ -10,7 +10,7 @@ Lighting devices range from simple on/off lights to advanced colour lights with 
 
 | Property                 | Value                                                  |
 |--------------------------|--------------------------------------------------------|
-| **Device Type**          | `api.matter.deviceTypes.OnOffLight`                    |
+| **Device Type**          | `api.matter?.deviceTypes.OnOffLight`                    |
 | **Description**          | A lighting device capable of being switched on or off. |
 | **Matter Specification** | § 4.1                                                  |
 
@@ -22,7 +22,7 @@ Controls the power state of the light.
 
 ```typescript
 // All OnOff cluster attributes via api.matter
-const onOffAttrs = api.matter.clusters.OnOffCluster.attributes
+const onOffAttrs = api.matter?.clusters.OnOffCluster.attributes
 console.log(Object.keys(onOffAttrs))
 // Output: ['onOff', 'clusterRevision', 'featureMap', ...]
 ```
@@ -72,7 +72,7 @@ handlers: {
 
 | Property                 | Value                                                  |
 |--------------------------|--------------------------------------------------------|
-| **Device Type**          | `api.matter.deviceTypes.DimmableLight`                 |
+| **Device Type**          | `api.matter?.deviceTypes.DimmableLight`                 |
 | **Description**          | A lighting device with on/off and brightness control.  |
 | **Matter Specification** | § 4.2                                                  |
 
@@ -100,7 +100,7 @@ Controls the brightness level of the light.
 
 ```typescript
 // All LevelControl cluster attributes via api.matter
-const levelAttrs = api.matter.clusters.LevelControlCluster.attributes
+const levelAttrs = api.matter?.clusters.LevelControlCluster.attributes
 console.log(Object.keys(levelAttrs))
 // Output: ['currentLevel', 'minLevel', 'maxLevel', 'onLevel', 'options', ...]
 ```
@@ -160,7 +160,7 @@ handlers: {
 
 | Property                 | Value                                                                      |
 |--------------------------|----------------------------------------------------------------------------|
-| **Device Type**          | `api.matter.deviceTypes.ColorTemperatureLight`                             |
+| **Device Type**          | `api.matter?.deviceTypes.ColorTemperatureLight`                             |
 | **Description**          | A lighting device with on/off, brightness, and colour temperature control. |
 | **Matter Specification** | § 4.3                                                                      |
 
@@ -194,7 +194,7 @@ Controls the colour temperature of the light.
 
 ```typescript
 // All ColorControl cluster attributes via api.matter
-const colorAttrs = api.matter.clusters.ColorControlCluster.attributes
+const colorAttrs = api.matter?.clusters.ColorControlCluster.attributes
 console.log(Object.keys(colorAttrs))
 ```
 
@@ -272,7 +272,7 @@ handlers: {
 
 | Property                 | Value                                                                                               |
 |--------------------------|-----------------------------------------------------------------------------------------------------|
-| **Device Type**          | `api.matter.deviceTypes.ExtendedColorLight`                                                         |
+| **Device Type**          | `api.matter?.deviceTypes.ExtendedColorLight`                                                         |
 | **Description**          | A lighting device with on/off, brightness, colour (Hue/Saturation), and colour temperature control. |
 | **Matter Specification** | § 4.4                                                                                               |
 
@@ -322,7 +322,7 @@ When updating the state for Extended Colour Light (Flow B), always update the `c
 ```typescript
 // Check current mode
 const mode = accessory.clusters.colorControl.colorMode
-const ColorMode = api.matter.types.ColorControl.ColorMode
+const ColorMode = api.matter?.types.ColorControl.ColorMode
 
 if (mode === ColorMode.CurrentHueAndCurrentSaturation || mode === ColorMode.CurrentXAndCurrentY) {
   // Light is in color mode

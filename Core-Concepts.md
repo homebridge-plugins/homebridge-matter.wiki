@@ -23,6 +23,63 @@ Matter devices in Homebridge are **virtual devices** that bridge your physical I
 - Matter provides `updateAccessoryState()` and `getAccessoryState()` methods (async) for state management - these don't exist in HAP
 - **Matter automatically re-registers cached accessories** after `configureMatterAccessory()` is called - similar to HAP's `configureAccessory()` behavior
 
+## Working with `api.matter`
+
+Homebridge 2.0 types `api.matter` as **`MatterAPI | undefined`** — Homebridge only loads the Matter API on bridges where Matter is configured (matches `api.isMatterEnabled() === true`), so the type honestly reflects that it may not be there. Plugins must use one of three patterns to access it.
+
+### Pattern 1 — Defensive (works whether or not Matter is enabled)
+
+```typescript
+api.matter?.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, accessories)
+const uuid = api.matter?.uuid.generate('my-light')
+```
+
+Optional chaining no-ops gracefully when Matter is disabled. Use this in standalone snippets and in code paths that should keep working without Matter (e.g. a multi-protocol plugin).
+
+### Pattern 2 — Guarded (preferred for plugins that always require Matter)
+
+```typescript
+if (!api.isMatterEnabled?.()) {
+  log.warn('Matter is not enabled in Homebridge.')
+  return
+}
+const matter = api.matter! // safe: gated by isMatterEnabled
+await matter.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, accessories)
+```
+
+Gate once at the top of your platform constructor, capture `api.matter!` into a local — the rest of the file uses `matter.…` with no per-call assertions.
+
+### Pattern 3 — `BaseMatterAccessory` subclasses (used throughout this guide)
+
+The plugin's [`BaseMatterAccessory`](https://github.com/homebridge-plugins/homebridge-matter/blob/latest/src/devices/BaseMatterAccessory.ts) base class resolves Matter once and exposes it as a non-undefined `protected readonly matter: MatterAPI`. In subclass methods, just use `this.matter.…`. In subclass constructors, capture it via the small [`getMatter`](https://github.com/homebridge-plugins/homebridge-matter/blob/latest/src/utils.ts) helper at the top, then use `matter.…` inside the `super({…})` call:
+
+```typescript
+import { getMatter } from '../utils.js'
+import { BaseMatterAccessory } from './BaseMatterAccessory.js'
+
+export class MyLightAccessory extends BaseMatterAccessory {
+  constructor(api: API, log: Logger) {
+    const serialNumber = 'my-light'
+    const matter = getMatter(api)
+    super(api, log, {
+      UUID: matter.uuid.generate(serialNumber),
+      displayName: 'My Light',
+      deviceType: matter.deviceTypes.OnOffLight,
+      // …
+    })
+  }
+
+  public async sync(isOn: boolean): Promise<void> {
+    // In methods: use this.matter — set by the base class
+    await this.updateState(this.matter.clusterNames.OnOff, { onOff: isOn })
+  }
+}
+```
+
+`getMatter(api)` throws if `api.matter` is undefined, but devices are only constructed *after* the platform's `isMatterEnabled` gate, so the throw is purely defensive.
+
+> **Examples in this wiki use Pattern 3 by default** (matching the plugin's source). Snippets that aren't inside a `BaseMatterAccessory` subclass use Pattern 1 or 2 explicitly.
+
 ## Clusters (HAP: Services)
 
 **Clusters** are the building blocks of Matter devices, equivalent to **Services** in HAP. They define functionality and state:
@@ -261,11 +318,12 @@ Matter Node (Homebridge instance)
 When you create a Matter accessory in Homebridge:
 
 ```typescript
+const matter = api.matter! // see "Working with api.matter" above
 const accessory = {
   // This creates an ENDPOINT
-  UUID: api.matter.uuid.generate('my-light'),
+  UUID: matter.uuid.generate('my-light'),
   displayName: 'Living Room Light',
-  deviceType: api.matter.deviceTypes.DimmableLight,
+  deviceType: matter.deviceTypes.DimmableLight,
 
   // These are CLUSTERS within the endpoint
   clusters: {
@@ -321,14 +379,14 @@ When your physical device changes externally (button press, cloud app, automatio
 1. Physical device changes state
 2. ❌ Homebridge has NO IDEA this happened!
 3. You MUST detect the change (events/polling)
-4. You MUST call api.matter.updateAccessoryState()
+4. You MUST call api.matter?.updateAccessoryState() (or this.updateState() in a BaseMatterAccessory subclass)
 5. Then all controllers are notified
 ```
 
 **⚠️ Key Point**: You **must** monitor your device and explicitly update Matter state when the physical device changes.
 
 ```typescript
-// Example: MQTT listener detecting external changes
+// Example: MQTT listener detecting external changes (inside a BaseMatterAccessory subclass)
 mqttClient.on('message', async (topic, message) => {
   const deviceState = JSON.parse(message.toString())
   const deviceIsOn = deviceState.state === 'ON'
@@ -337,14 +395,12 @@ mqttClient.on('message', async (topic, message) => {
   const currentMatterState = accessory.clusters.onOff.onOff
   if (deviceIsOn !== currentMatterState) {
     // ✅ Update Matter state - this is required!
-    await api.matter.updateAccessoryState(
-      accessory.UUID,
-      api.matter.clusterNames.OnOff,
-      { onOff: deviceIsOn }
-    )
+    await this.updateState(this.matter.clusterNames.OnOff, { onOff: deviceIsOn })
   }
 })
 ```
+
+> Outside a `BaseMatterAccessory` subclass, the equivalent call is `await api.matter?.updateAccessoryState(uuid, api.matter?.clusterNames.OnOff, { onOff: deviceIsOn })`.
 
 ### Why No Automatic Detection?
 

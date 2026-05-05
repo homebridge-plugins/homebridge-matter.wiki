@@ -2,7 +2,10 @@
 
 To implement Flow B (physical device → Home app), you must monitor your physical device and call `updateAccessoryState()` when it changes externally.
 
-There are two approaches:
+There are two approaches.
+
+> [!TIP]
+> Inside a `BaseMatterAccessory` subclass, the snippets below are even cleaner — replace `await api.matter?.updateAccessoryState(uuid, api.matter?.clusterNames.OnOff, { onOff })` with `await this.updateState(this.matter.clusterNames.OnOff, { onOff })`. See [State Management → Typed Helpers](State-Management#typed-helpers-in-basematteraccessory).
 
 ### Recommended: Event-Based Updates
 
@@ -34,9 +37,9 @@ mqttClient.on('message', async (topic, message) => {
       log.info(`Device changed: ${deviceIsOn ? 'ON' : 'OFF'}`)
 
       // Update Matter state
-      await api.matter.updateAccessoryState(
+      await api.matter?.updateAccessoryState(
         accessory.UUID,
-        api.matter.clusterNames.OnOff,
+        api.matter?.clusterNames.OnOff,
         { onOff: deviceIsOn }
       )
     }
@@ -59,9 +62,9 @@ ws.on('message', async (data) => {
     const currentMatterState = accessory.clusters.onOff.onOff
 
     if (deviceIsOn !== currentMatterState) {
-      await api.matter.updateAccessoryState(
+      await api.matter?.updateAccessoryState(
         accessory.UUID,
-        api.matter.clusterNames.OnOff,
+        api.matter?.clusterNames.OnOff,
         { onOff: deviceIsOn }
       )
     }
@@ -88,9 +91,9 @@ app.post('/webhook/light-001/state', async (req, res) => {
   const currentMatterState = accessory.clusters.onOff.onOff
 
   if (deviceIsOn !== currentMatterState) {
-    await api.matter.updateAccessoryState(
+    await api.matter?.updateAccessoryState(
       accessory.UUID,
-      api.matter.clusterNames.OnOff,
+      api.matter?.clusterNames.OnOff,
       { onOff: deviceIsOn }
     )
   }
@@ -126,9 +129,9 @@ setInterval(async () => {
     if (deviceIsOn !== currentMatterState) {
       log.info(`Device changed (polling): ${deviceIsOn ? 'ON' : 'OFF'}`)
 
-      await api.matter.updateAccessoryState(
+      await api.matter?.updateAccessoryState(
         accessory.UUID,
-        api.matter.clusterNames.OnOff,
+        api.matter?.clusterNames.OnOff,
         { onOff: deviceIsOn }
       )
     }
@@ -148,11 +151,11 @@ Check if the state actually changed before calling `updateAccessoryState()`:
 // ✅ GOOD: Only update if changed
 const currentState = accessory.clusters.onOff.onOff
 if (newState !== currentState) {
-  await api.matter.updateAccessoryState(uuid, api.matter.clusterNames.OnOff, { onOff: newState })
+  await api.matter?.updateAccessoryState(uuid, api.matter?.clusterNames.OnOff, { onOff: newState })
 }
 
 // ❌ BAD: Updates even if unchanged
-await api.matter.updateAccessoryState(uuid, api.matter.clusterNames.OnOff, { onOff: newState })
+await api.matter?.updateAccessoryState(uuid, api.matter?.clusterNames.OnOff, { onOff: newState })
 ```
 
 #### Use Events Over Polling

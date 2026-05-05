@@ -22,7 +22,7 @@ The Power Strip example demonstrates how to create a device with multiple indepe
 - **HAP/HomeKit**: Multiple services (e.g., four outlets) can appear as a **single tile** in the Home app with the "Show as Separate Tiles" toggle
 - **Matter**: Uses composed devices to achieve the same result. Parts are added as sub-endpoints of a `BridgedNode` parent, and Apple Home presents them as a **single accessory** that can be expanded into separate tiles
 
-The Homebridge Matter API supports composed devices through the `parts` array. The parent accessory uses `api.matter.deviceTypes.BridgedNode` as a non-controllable container, and each part becomes a child endpoint.
+The Homebridge Matter API supports composed devices through the `parts` array. The parent accessory uses `api.matter?.deviceTypes.BridgedNode` as a non-controllable container, and each part becomes a child endpoint.
 
 #### Implementation Pattern
 
@@ -42,14 +42,16 @@ Located in `src/devices/custom/PowerStripAccessory.ts`, this example shows:
 ```typescript
 import type { API, Logger } from 'homebridge'
 
+import { getMatter } from '../../utils.js'
 import { BaseMatterAccessory } from '../BaseMatterAccessory.js'
 
 export class PowerStripAccessory extends BaseMatterAccessory {
   constructor(api: API, log: Logger) {
+    const matter = getMatter(api)
     super(api, log, {
-      UUID: api.matter.uuid.generate('POWER-STRIP-001'),
+      UUID: matter.uuid.generate('POWER-STRIP-001'),
       displayName: 'Power Strip',
-      deviceType: api.matter.deviceTypes.BridgedNode,
+      deviceType: matter.deviceTypes.BridgedNode,
       serialNumber: 'POWER-STRIP-001',
       manufacturer: 'Homebridge Matter',
       model: 'HB-MATTER-POWER-STRIP-4X',
@@ -64,7 +66,7 @@ export class PowerStripAccessory extends BaseMatterAccessory {
         {
           id: 'outlet-1',
           displayName: 'Outlet 1',
-          deviceType: api.matter.deviceTypes.OnOffOutlet,
+          deviceType: matter.deviceTypes.OnOffOutlet,
           clusters: {
             onOff: { onOff: false },
           },
@@ -153,9 +155,9 @@ public async getOutletState(outletNumber: 1 | 2 | 3 | 4): Promise<boolean> {
   const partId = `outlet-${outletNumber}`
 
   // Get state for specific part using partId parameter
-  const state = await this.api.matter.getAccessoryState(
+  const state = await this.matter.getAccessoryState(
     this.uuid,
-    this.api.matter.clusterNames.OnOff,
+    this.matter.clusterNames.OnOff,
     partId
   )
 
@@ -201,7 +203,7 @@ public updateOutletStateFromExternal(outletNumber: 1 | 2 | 3 | 4, isOn: boolean)
   const partId = `outlet-${outletNumber}`
 
   // Update specific part state using partId parameter
-  this.updateState(this.api.matter.clusterNames.OnOff, { onOff: isOn }, partId)
+  this.updateState(this.matter.clusterNames.OnOff, { onOff: isOn }, partId)
 }
 ```
 
@@ -222,9 +224,9 @@ class MyPowerStripPlugin {
     // Create the power strip accessory
     this.powerStrip = new PowerStripAccessory(this.api, this.log)
 
-    // Register it with Homebridge
-    await this.api.matter.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, [
-      this.powerStrip.toAccessory()
+    // Register it with Homebridge (assumes the platform has gated on isMatterEnabled)
+    await this.api.matter!.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, [
+      this.powerStrip.toAccessory(),
     ])
 
     // Set up polling to monitor external state changes
@@ -316,7 +318,7 @@ private async handleMasterOn(): Promise<void> {
   // Update each outlet's state
   for (let i = 1; i <= 4; i++) {
     const partId = `outlet-${i}`
-    this.updateState(this.api.matter.clusterNames.OnOff, { onOff: true }, partId)
+    this.updateState(this.matter.clusterNames.OnOff, { onOff: true }, partId)
   }
 
   // Control your physical device
@@ -333,7 +335,7 @@ private async handleMasterOn(): Promise<void> {
 Parts are added as sub-endpoints of a `BridgedNode` parent, creating a true composed device. In Apple Home, this appears as a **single accessory** that can optionally be expanded into separate tiles using the "Show as Separate Tiles" option — the same behaviour as HAP/HomeKit multi-service accessories.
 
 **Implementation Details:**
-- The parent uses `api.matter.deviceTypes.BridgedNode` as a non-controllable container
+- The parent uses `api.matter?.deviceTypes.BridgedNode` as a non-controllable container
 - Uses the `parts` array to create child endpoints under the parent
 - Each part is a sub-endpoint with its own device type, clusters, and handlers
 - Handler context provides `partId` to identify which part triggered the handler
