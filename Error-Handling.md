@@ -768,7 +768,7 @@ export class ThermostatAccessory extends BaseMatterAccessory {
   }
 
   private async handleSetHeating(
-    request: MatterRequests.SetOccupiedHeatingSetpoint
+    request: { occupiedHeatingSetpoint: number, oldOccupiedHeatingSetpoint: number }
   ): Promise<void> {
     const tempCelsius = request.occupiedHeatingSetpoint / 100
 
@@ -796,7 +796,7 @@ export class ThermostatAccessory extends BaseMatterAccessory {
   }
 
   private async handleSetCooling(
-    request: MatterRequests.SetOccupiedCoolingSetpoint
+    request: { occupiedCoolingSetpoint: number, oldOccupiedCoolingSetpoint: number }
   ): Promise<void> {
     const tempCelsius = request.occupiedCoolingSetpoint / 100
 
