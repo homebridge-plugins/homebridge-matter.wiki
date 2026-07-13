@@ -33,6 +33,7 @@ This plugin provides example implementations of Matter device types in Homebridg
 
 - [Home](https://github.com/homebridge-plugins/homebridge-matter/wiki/Home)
 - [Enabling Matter](https://github.com/homebridge-plugins/homebridge-matter/wiki/Enabling-Matter)
+- [Beta Version](https://github.com/homebridge-plugins/homebridge-matter/wiki/Beta-Version)
 
 ### Development Guide
 
