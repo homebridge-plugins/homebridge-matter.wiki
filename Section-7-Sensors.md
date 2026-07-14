@@ -305,8 +305,10 @@ mqttClient.on('message', async (topic, message) => {
 
 #### Initial State (with PIR Sensor)
 
+> **Homebridge ≥ 2.1.2**: the plain `api.matter?.deviceTypes.MotionSensor` device type already includes the `OccupancySensing` cluster with the `PassiveInfrared` detector type and the `OccupancyEvent` feature (so the `OccupancyChanged` event is emitted automatically on state changes), and Matter.js fills in `occupancySensorType`/`occupancySensorTypeBitmap` from the features. On 2.1.2 or later you only need to declare the `occupancy` state — the `.with()` composition and sensor-type attributes below are for older Homebridge versions.
+
 ```typescript
-// Configure OccupancySensor with PIR feature
+// Configure OccupancySensor with PIR feature (Homebridge < 2.1.2 only)
 const OccupancySensingServer = api.matter?.deviceTypes.MotionSensor.requirements.OccupancySensingServer
 const OccupancySensorWithPIR = api.matter?.deviceTypes.MotionSensor.with(
   OccupancySensingServer.with('PassiveInfrared'),
@@ -622,8 +624,10 @@ updateSmokeState(2) // Critical
 
 #### Initial State (with Both Features)
 
+> **Homebridge ≥ 2.1.2**: the plain `api.matter?.deviceTypes.SmokeSensor` device type gets the `SmokeCoAlarm` cluster added automatically at registration, with the `SmokeAlarm`/`CoAlarm` features detected from the attributes you declare (`smokeState` → SmokeAlarm, `coState` → CoAlarm). On 2.1.2 or later the `.with()` composition below is not needed — it remains required on older Homebridge versions.
+
 ```typescript
-// Configure Smoke/CO Alarm with both features
+// Configure Smoke/CO Alarm with both features (Homebridge < 2.1.2 only)
 const SmokeCoAlarmServer = api.matter?.deviceTypes.SmokeSensor.requirements.SmokeCoAlarmServer
 const SmokeSensorWithBoth = api.matter?.deviceTypes.SmokeSensor.with(
   SmokeCoAlarmServer.with('SmokeAlarm', 'CoAlarm'),
