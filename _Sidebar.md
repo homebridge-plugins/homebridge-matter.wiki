@@ -2,7 +2,9 @@
 
 - [Home](https://github.com/homebridge-plugins/homebridge-matter/wiki/Home)
 - [Enabling Matter](https://github.com/homebridge-plugins/homebridge-matter/wiki/Enabling-Matter)
+- [Configuration](https://github.com/homebridge-plugins/homebridge-matter/wiki/Configuration)
 - [Beta Version](https://github.com/homebridge-plugins/homebridge-matter/wiki/Beta-Version)
+- [Node Version](https://github.com/homebridge-plugins/homebridge-matter/wiki/Node-Version)
 
 ### Development Guide
 
