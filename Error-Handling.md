@@ -10,6 +10,7 @@ Comprehensive guide to error handling in Matter devices for Homebridge plugins.
 - [Why Use Error Handling](#why-use-error-handling)
 - [Available Error Types](#available-error-types)
 - [When to Use Each Error](#when-to-use-each-error)
+- [Getting the Error Classes](#getting-the-error-classes)
 - [How to Use Errors](#how-to-use-errors)
 - [Where to Use Errors](#where-to-use-errors)
 - [Examples](#examples)
@@ -70,7 +71,7 @@ try {
   await yourHandler() // Your code runs here
 } catch (error) {
   // If you threw a MatterStatus error, use it as-is
-  if (MatterStatus.isMatterProtocolError(error)) {
+  if (await isMatterStatusError(error)) {
     throw error // Status.Timeout, Status.Busy, etc.
   }
 
@@ -125,9 +126,9 @@ handlers: {
         await myDeviceAPI.turnOn()
       } catch (error) {
         if (error.code === 'TIMEOUT') {
-          throw new MatterStatus.Timeout('Device did not respond')
+          throw await matterStatusError('Timeout', 'Device did not respond')
         }
-        throw new MatterStatus.Failure('Unknown error')
+        throw await matterStatusError('Failure', 'Unknown error')
       }
     }
   }
@@ -160,15 +161,13 @@ handlers: {
 
 **With error handling:**
 ```typescript
-import { MatterStatus } from 'homebridge'
-
 handlers: {
   onOff: {
     on: async () => {
       try {
         await myDeviceAPI.turnOn()
       } catch (error) {
-        throw new MatterStatus.Timeout('Device did not respond')
+        throw await matterStatusError('Timeout', 'Device did not respond')
       }
     }
   }
@@ -179,10 +178,10 @@ handlers: {
 
 **This is the primary benefit of using specific error types.** Clear error types make it easier to diagnose issues in your Homebridge logs:
 
-- `MatterStatus.Busy` → Concurrency issue (multiple commands at once)
-- `MatterStatus.Timeout` → Network/connection problem
-- `MatterStatus.ConstraintError` → Invalid value (out of range)
-- `MatterStatus.InvalidInState` → State conflict (e.g., trying to unlock when alarm is armed)
+- `matterStatusError('Busy', ...)` → Concurrency issue (multiple commands at once)
+- `matterStatusError('Timeout', ...)` → Network/connection problem
+- `matterStatusError('ConstraintError', ...)` → Invalid value (out of range)
+- `matterStatusError('InvalidInState', ...)` → State conflict (e.g., trying to unlock when alarm is armed)
 
 **Example log output:**
 ```
@@ -224,115 +223,113 @@ throw new Error('API returned 503 - Service Unavailable')
 
 ## Available Error Types
 
-Import the error types:
-```typescript
-import { MatterStatus } from 'homebridge'
-```
+Raise these with the `matterStatusError` helper described in
+[Getting the Error Classes](#getting-the-error-classes):
 
-### `MatterStatus.Busy`
+### `matterStatusError('Busy', ...)`
 
 **Status Code:** 156 (Busy)
 **When to use:** Device cannot handle the request because it's processing another operation
 
 **Example:**
 ```typescript
-throw new MatterStatus.Busy('Device is processing another command')
+throw await matterStatusError('Busy', 'Device is processing another command')
 ```
 
 ---
 
-### `MatterStatus.Timeout`
+### `matterStatusError('Timeout', ...)`
 
 **Status Code:** 148 (Timeout)
 **When to use:** Operation timed out waiting for device response
 
 **Example:**
 ```typescript
-throw new MatterStatus.Timeout('Device did not respond within 5 seconds')
+throw await matterStatusError('Timeout', 'Device did not respond within 5 seconds')
 ```
 
 ---
 
-### `MatterStatus.ConstraintError`
+### `matterStatusError('ConstraintError', ...)`
 
 **Status Code:** 135 (ConstraintError)
 **When to use:** Value is out of range or doesn't meet constraints
 
 **Example:**
 ```typescript
-throw new MatterStatus.ConstraintError('Brightness must be between 0-100')
+throw await matterStatusError('ConstraintError', 'Brightness must be between 0-100')
 ```
 
 ---
 
-### `MatterStatus.InvalidAction`
+### `matterStatusError('InvalidAction', ...)`
 
 **Status Code:** 128 (InvalidAction)
 **When to use:** Command is malformed or has invalid field values
 
 **Example:**
 ```typescript
-throw new MatterStatus.InvalidAction('Invalid color value provided')
+throw await matterStatusError('InvalidAction', 'Invalid color value provided')
 ```
 
 ---
 
-### `MatterStatus.InvalidInState`
+### `matterStatusError('InvalidInState', ...)`
 
 **Status Code:** 203 (InvalidInState)
 **When to use:** Current operational state prevents the requested operation
 
 **Example:**
 ```typescript
-throw new MatterStatus.InvalidInState('Cannot unlock door while alarm is armed')
+throw await matterStatusError('InvalidInState', 'Cannot unlock door while alarm is armed')
 ```
 
 ---
 
-### `MatterStatus.Failure`
+### `matterStatusError('Failure', ...)`
 
 **Status Code:** 1 (Failure)
 **When to use:** Generic failure when no specific error applies
 
 **Example:**
 ```typescript
-throw new MatterStatus.Failure('Device returned an error')
+throw await matterStatusError('Failure', 'Device returned an error')
 ```
 
 ---
 
-### `MatterStatus.ResourceExhausted`
+### `matterStatusError('ResourceExhausted', ...)`
 
 **Status Code:** 137 (ResourceExhausted)
 **When to use:** Device has insufficient resources to handle the request
 
 **Example:**
 ```typescript
-throw new MatterStatus.ResourceExhausted('Maximum number of scenes reached')
+throw await matterStatusError('ResourceExhausted', 'Maximum number of scenes reached')
 ```
 
 ---
 
-### `MatterStatus.PermissionDenied`
+### `matterStatusError('PermissionDenied', ...)`
 
 **Status Code:** 15 (UnsupportedAccess)
 **When to use:** Access control prevents the operation
 
 **Example:**
 ```typescript
-throw new MatterStatus.PermissionDenied('User does not have permission to unlock')
+throw await matterStatusError('PermissionDenied', 'User does not have permission to unlock')
 ```
 
 ---
 
-### `MatterStatus.NotFound`
+### `matterStatusError('NotFound', ...)`
 
 **Status Code:** 139 (NotFound)
 **When to use:** Requested resource or entity doesn't exist
 
 **Example:**
 ```typescript
-throw new MatterStatus.NotFound('Scene not found')
+throw await matterStatusError('NotFound', 'Scene not found')
 ```
 
 ---
@@ -353,13 +350,81 @@ throw new MatterStatus.NotFound('Scene not found')
 
 ---
 
+## Getting the Error Classes
+
+> [!IMPORTANT]
+> **Do not import `MatterStatus` at the top of a module.**
+>
+> Homebridge's own documentation shows `import { MatterStatus } from 'homebridge'`, and on a
+> standard Homebridge UI install that works. It is still worth avoiding, for one reason:
+> `MatterStatus` is a **value**, not a type, so that import makes Node resolve the `homebridge`
+> package the moment your file is loaded.
+>
+> On setups that keep Homebridge in a different directory tree from the plugins — Jeedom and
+> other custom installs — Node cannot resolve it, the import throws, and because the platform
+> imports every accessory file at startup, **the entire plugin fails to load**. Not just the one
+> accessory that wanted the error class. This is what happened in
+> [homebridge-matter#5](https://github.com/homebridge-plugins/homebridge-matter/issues/5).
+
+Instead, look the classes up only at the moment you actually need one:
+
+```typescript
+// utils.ts
+type MatterStatusKind
+  = | 'Busy'
+    | 'ConstraintError'
+    | 'Failure'
+    | 'InvalidAction'
+    | 'InvalidInState'
+    | 'NotFound'
+    | 'PermissionDenied'
+    | 'ResourceExhausted'
+    | 'Timeout'
+
+let matterStatus: any
+
+/** Build a Matter protocol status error, without importing at load time. */
+export async function matterStatusError(kind: MatterStatusKind, message: string): Promise<Error> {
+  try {
+    matterStatus ??= (await import('homebridge')).MatterStatus
+    return new matterStatus[kind](message)
+  } catch {
+    // homebridge could not be resolved - still fail the command, just generically
+    return new Error(message)
+  }
+}
+
+/** Check whether an error is a Matter protocol error. */
+export async function isMatterStatusError(error: unknown): Promise<boolean> {
+  try {
+    matterStatus ??= (await import('homebridge')).MatterStatus
+    return matterStatus.isMatterProtocolError(error)
+  } catch {
+    return false
+  }
+}
+```
+
+The dynamic `import()` is cached by Node after the first call, so this costs nothing on
+repeat use, and the package is never touched unless an error is actually raised.
+
+Every example in this guide uses these helpers. If you prefer the direct import, it will work
+on ordinary installs — you are simply accepting that your plugin will not load on the unusual
+ones.
+
+> [!NOTE]
+> The cleanest fix would be for Homebridge to expose these classes on `api.matter`, the way it
+> already exposes `uuid`, `deviceTypes` and `clusters` — then no plugin would need to import the
+> `homebridge` package at runtime at all. That has been raised upstream. If it lands, these
+> helpers can be replaced with a straight `api.matter` lookup.
+
+---
+
 ## How to Use Errors
 
 ### Basic Usage
 
 ```typescript
-import { MatterStatus } from 'homebridge'
-
 const matter = api.matter! // see "Working with api.matter"
 const accessory: MatterAccessory = {
   UUID: matter.uuid.generate('my-light'),
@@ -380,11 +445,11 @@ const accessory: MatterAccessory = {
           await myDeviceAPI.turnOn()
         } catch (error) {
           if (error.code === 'TIMEOUT') {
-            throw new MatterStatus.Timeout('Device did not respond')
+            throw await matterStatusError('Timeout', 'Device did not respond')
           } else if (error.code === 'BUSY') {
-            throw new MatterStatus.Busy('Device is processing another command')
+            throw await matterStatusError('Busy', 'Device is processing another command')
           } else {
-            throw new MatterStatus.Failure('Failed to turn on light')
+            throw await matterStatusError('Failure', 'Failed to turn on light')
           }
         }
       }
@@ -398,8 +463,6 @@ const accessory: MatterAccessory = {
 Use the helper function to check if an error is a Matter protocol error:
 
 ```typescript
-import { MatterStatus } from 'homebridge'
-
 handlers: {
   levelControl: {
     moveToLevel: async (request) => {
@@ -407,12 +470,12 @@ handlers: {
         await myDeviceAPI.setBrightness(request.level)
       } catch (error) {
         // If plugin logic already threw a MatterStatus error, re-throw it
-        if (MatterStatus.isMatterProtocolError(error)) {
+        if (await isMatterStatusError(error)) {
           throw error
         }
 
         // Otherwise wrap in generic error
-        throw new MatterStatus.Failure('Failed to set brightness')
+        throw await matterStatusError('Failure', 'Failed to set brightness')
       }
     }
   }
@@ -436,7 +499,7 @@ handlers: {
       })
 
       if (!response.ok) {
-        throw new MatterStatus.Failure('Device API returned error')
+        throw await matterStatusError('Failure', 'Device API returned error')
       }
     },
     off: async () => {
@@ -458,7 +521,7 @@ handlers: {
 
       // Validate level is in valid range
       if (level < 1 || level > 254) {
-        throw new MatterStatus.ConstraintError(
+        throw await matterStatusError('ConstraintError', 
           `Level ${level} is out of range (1-254)`
         )
       }
@@ -478,7 +541,7 @@ handlers: {
   doorLock: {
     unlockDoor: async () => {
       if (this.alarmArmed) {
-        throw new MatterStatus.InvalidInState(
+        throw await matterStatusError('InvalidInState', 
           'Cannot unlock door while alarm is armed'
         )
       }
@@ -508,9 +571,9 @@ handlers: {
         clearTimeout(timeoutId)
       } catch (error) {
         if (error.name === 'AbortError') {
-          throw new MatterStatus.Timeout('Device did not respond within 5 seconds')
+          throw await matterStatusError('Timeout', 'Device did not respond within 5 seconds')
         }
-        throw new MatterStatus.Failure('Network error')
+        throw await matterStatusError('Failure', 'Network error')
       }
     }
   }
@@ -525,8 +588,6 @@ handlers: {
 
 ```typescript
 import type { API, Logger } from 'homebridge'
-
-import { MatterStatus } from 'homebridge'
 
 import { getMatter } from '../utils.js'
 import { BaseMatterAccessory } from './BaseMatterAccessory.js'
@@ -569,23 +630,23 @@ export class MyLightAccessory extends BaseMatterAccessory {
 
       if (!response.success) {
         if (response.code === 'BUSY') {
-          throw new MatterStatus.Busy('Light is processing another command')
+          throw await matterStatusError('Busy', 'Light is processing another command')
         }
-        throw new MatterStatus.Failure('Failed to turn on light')
+        throw await matterStatusError('Failure', 'Failed to turn on light')
       }
     } catch (error) {
       // Re-throw Matter errors as-is
-      if (MatterStatus.isMatterProtocolError(error)) {
+      if (await isMatterStatusError(error)) {
         throw error
       }
 
       // Handle timeout
       if (error.code === 'ETIMEDOUT') {
-        throw new MatterStatus.Timeout('Light did not respond within 5 seconds')
+        throw await matterStatusError('Timeout', 'Light did not respond within 5 seconds')
       }
 
       // Generic error
-      throw new MatterStatus.Failure('Network error while turning on light')
+      throw await matterStatusError('Failure', 'Network error while turning on light')
     }
   }
 
@@ -593,13 +654,13 @@ export class MyLightAccessory extends BaseMatterAccessory {
     try {
       await this.apiCall('/light/off', { timeout: 5000 })
     } catch (error) {
-      if (MatterStatus.isMatterProtocolError(error)) {
+      if (await isMatterStatusError(error)) {
         throw error
       }
       if (error.code === 'ETIMEDOUT') {
-        throw new MatterStatus.Timeout('Light did not respond')
+        throw await matterStatusError('Timeout', 'Light did not respond')
       }
-      throw new MatterStatus.Failure('Failed to turn off light')
+      throw await matterStatusError('Failure', 'Failed to turn off light')
     }
   }
 
@@ -608,7 +669,7 @@ export class MyLightAccessory extends BaseMatterAccessory {
 
     // Validate level
     if (level < 1 || level > 254) {
-      throw new MatterStatus.ConstraintError(
+      throw await matterStatusError('ConstraintError', 
         `Brightness level ${level} is out of range (1-254)`
       )
     }
@@ -620,10 +681,10 @@ export class MyLightAccessory extends BaseMatterAccessory {
         timeout: 5000
       })
     } catch (error) {
-      if (MatterStatus.isMatterProtocolError(error)) {
+      if (await isMatterStatusError(error)) {
         throw error
       }
-      throw new MatterStatus.Failure('Failed to set brightness')
+      throw await matterStatusError('Failure', 'Failed to set brightness')
     }
   }
 
@@ -637,8 +698,6 @@ export class MyLightAccessory extends BaseMatterAccessory {
 
 ```typescript
 import type { API, Logger } from 'homebridge'
-
-import { MatterStatus } from 'homebridge'
 
 import { getMatter } from '../utils.js'
 import { BaseMatterAccessory } from './BaseMatterAccessory.js'
@@ -674,7 +733,7 @@ export class SmartLockAccessory extends BaseMatterAccessory {
 
   private async handleLock(): Promise<void> {
     if (this.maintenanceMode) {
-      throw new MatterStatus.InvalidInState(
+      throw await matterStatusError('InvalidInState', 
         'Lock is in maintenance mode'
       )
     }
@@ -683,23 +742,23 @@ export class SmartLockAccessory extends BaseMatterAccessory {
       await this.deviceAPI.lock()
     } catch (error) {
       if (error.code === 'JAMMED') {
-        throw new MatterStatus.Failure('Lock mechanism is jammed')
+        throw await matterStatusError('Failure', 'Lock mechanism is jammed')
       }
-      throw new MatterStatus.Failure('Failed to lock door')
+      throw await matterStatusError('Failure', 'Failed to lock door')
     }
   }
 
   private async handleUnlock(): Promise<void> {
     // Check if alarm is armed
     if (this.alarmArmed) {
-      throw new MatterStatus.InvalidInState(
+      throw await matterStatusError('InvalidInState', 
         'Cannot unlock door while security alarm is armed'
       )
     }
 
     // Check maintenance mode
     if (this.maintenanceMode) {
-      throw new MatterStatus.InvalidInState(
+      throw await matterStatusError('InvalidInState', 
         'Lock is in maintenance mode'
       )
     }
@@ -708,12 +767,12 @@ export class SmartLockAccessory extends BaseMatterAccessory {
       await this.deviceAPI.unlock()
     } catch (error) {
       if (error.code === 'LOW_BATTERY') {
-        throw new MatterStatus.Failure('Battery too low to unlock')
+        throw await matterStatusError('Failure', 'Battery too low to unlock')
       }
       if (error.code === 'JAMMED') {
-        throw new MatterStatus.Failure('Lock mechanism is jammed')
+        throw await matterStatusError('Failure', 'Lock mechanism is jammed')
       }
-      throw new MatterStatus.Failure('Failed to unlock door')
+      throw await matterStatusError('Failure', 'Failed to unlock door')
     }
   }
 }
@@ -723,8 +782,6 @@ export class SmartLockAccessory extends BaseMatterAccessory {
 
 ```typescript
 import type { API, Logger, MatterRequests } from 'homebridge'
-
-import { MatterStatus } from 'homebridge'
 
 import { getMatter } from '../utils.js'
 import { BaseMatterAccessory } from './BaseMatterAccessory.js'
@@ -774,13 +831,13 @@ export class ThermostatAccessory extends BaseMatterAccessory {
 
     // Validate temperature range
     if (tempCelsius < this.MIN_TEMP) {
-      throw new MatterStatus.ConstraintError(
+      throw await matterStatusError('ConstraintError', 
         `Heating setpoint ${tempCelsius}°C is below minimum ${this.MIN_TEMP}°C`
       )
     }
 
     if (tempCelsius > this.MAX_TEMP) {
-      throw new MatterStatus.ConstraintError(
+      throw await matterStatusError('ConstraintError', 
         `Heating setpoint ${tempCelsius}°C is above maximum ${this.MAX_TEMP}°C`
       )
     }
@@ -789,9 +846,9 @@ export class ThermostatAccessory extends BaseMatterAccessory {
       await this.deviceAPI.setHeatingTarget(tempCelsius)
     } catch (error) {
       if (error.code === 'SENSOR_ERROR') {
-        throw new MatterStatus.Failure('Temperature sensor malfunction')
+        throw await matterStatusError('Failure', 'Temperature sensor malfunction')
       }
-      throw new MatterStatus.Failure('Failed to set heating temperature')
+      throw await matterStatusError('Failure', 'Failed to set heating temperature')
     }
   }
 
@@ -802,7 +859,7 @@ export class ThermostatAccessory extends BaseMatterAccessory {
 
     // Validate temperature range
     if (tempCelsius < this.MIN_TEMP || tempCelsius > this.MAX_TEMP) {
-      throw new MatterStatus.ConstraintError(
+      throw await matterStatusError('ConstraintError', 
         `Cooling setpoint ${tempCelsius}°C is outside valid range (${this.MIN_TEMP}-${this.MAX_TEMP}°C)`
       )
     }
@@ -810,7 +867,7 @@ export class ThermostatAccessory extends BaseMatterAccessory {
     try {
       await this.deviceAPI.setCoolingTarget(tempCelsius)
     } catch (error) {
-      throw new MatterStatus.Failure('Failed to set cooling temperature')
+      throw await matterStatusError('Failure', 'Failed to set cooling temperature')
     }
   }
 }
@@ -826,10 +883,10 @@ Use the most specific error type that matches your condition:
 
 ```typescript
 // ❌ Too generic
-throw new MatterStatus.Failure('Error')
+throw await matterStatusError('Failure', 'Error')
 
 // ✅ Specific and helpful
-throw new MatterStatus.Timeout('Device did not respond within 5 seconds')
+throw await matterStatusError('Timeout', 'Device did not respond within 5 seconds')
 ```
 
 ### 2. **Provide Context**
@@ -838,10 +895,10 @@ Include details about what went wrong:
 
 ```typescript
 // ❌ Not helpful
-throw new MatterStatus.ConstraintError('Invalid value')
+throw await matterStatusError('ConstraintError', 'Invalid value')
 
 // ✅ Helpful
-throw new MatterStatus.ConstraintError(
+throw await matterStatusError('ConstraintError', 
   `Brightness ${level} is out of range (1-254)`
 )
 ```
@@ -855,12 +912,12 @@ try {
   await someOperation()
 } catch (error) {
   // Re-throw Matter errors without wrapping
-  if (MatterStatus.isMatterProtocolError(error)) {
+  if (await isMatterStatusError(error)) {
     throw error
   }
 
   // Wrap other errors
-  throw new MatterStatus.Failure('Operation failed')
+  throw await matterStatusError('Failure', 'Operation failed')
 }
 ```
 
@@ -877,7 +934,7 @@ try {
   clearTimeout(timeoutId)
 } catch (error) {
   if (error.name === 'AbortError') {
-    throw new MatterStatus.Timeout('Request timed out after 5 seconds')
+    throw await matterStatusError('Timeout', 'Request timed out after 5 seconds')
   }
   throw error
 }
@@ -890,7 +947,7 @@ Validate inputs before calling device APIs:
 ```typescript
 // Validate first
 if (value < min || value > max) {
-  throw new MatterStatus.ConstraintError(
+  throw await matterStatusError('ConstraintError', 
     `Value ${value} is out of range (${min}-${max})`
   )
 }
@@ -910,7 +967,7 @@ try {
   await deviceAPI.doSomething()
 } catch (error) {
   this.logError(`failed to execute command: ${parseError(error)}`)
-  throw new MatterStatus.Failure('Command failed')
+  throw await matterStatusError('Failure', 'Command failed')
 }
 ```
 
@@ -921,10 +978,8 @@ try {
 TypeScript ensures you're using the correct error types:
 
 ```typescript
-import { MatterStatus } from 'homebridge'
-
 // TypeScript will autocomplete available error types
-throw new MatterStatus. // Busy | Timeout | Failure | etc.
+throw await matterStatusError('', ...) // Busy | Timeout | Failure | etc.
 ```
 
 ### 8. **Test Error Scenarios**
@@ -934,7 +989,7 @@ Test that your error handling works correctly:
 ```typescript
 // In your device class, add a test method
 public testTimeout(): void {
-  throw new MatterStatus.Timeout('Test timeout error')
+  throw await matterStatusError('Timeout', 'Test timeout error')
 }
 
 // Then trigger it via a command to verify the Home app shows the error
@@ -967,8 +1022,8 @@ public testTimeout(): void {
 
 | Your Handler Throws    | Homebridge Sends to Controller | Home App Shows      | Homebridge Logs                           |
 |------------------------|--------------------------------|---------------------|-------------------------------------------|
-| `MatterStatus.Timeout` | Status.Timeout (148)           | Spinner/⚠️ → Revert | "Device did not respond (Status.Timeout)" |
-| `MatterStatus.Busy`    | Status.Busy (156)              | Spinner/⚠️ → Revert | "Device is busy (Status.Busy)"            |
+| `matterStatusError('Timeout', ...)` | Status.Timeout (148)           | Spinner/⚠️ → Revert | "Device did not respond (Status.Timeout)" |
+| `matterStatusError('Busy', ...)`    | Status.Busy (156)              | Spinner/⚠️ → Revert | "Device is busy (Status.Busy)"            |
 | `new Error('Failed')`  | Status.Failure (1)             | Spinner/⚠️ → Revert | "Failed to <action>: Failed"              |
 | Any other error        | Status.Failure (1)             | Spinner/⚠️ → Revert | "Failed to <action>: [error message]"     |
 | Nothing (success)      | Success (0)                    | Updates normally ✅  | No error logged                           |

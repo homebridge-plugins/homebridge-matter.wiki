@@ -690,24 +690,32 @@ Matter protocol errors for command handlers. Use these errors to signal specific
 > [!TIP]
 > See the comprehensive [Error Handling Guide](https://github.com/homebridge-plugins/homebridge-matter/wiki/Error-Handling) for detailed information, examples, and best practices.
 
-**Import:**
+**Getting them:**
+
+Look these up lazily rather than importing `MatterStatus` at the top of a module - a
+top-level import makes Node resolve the `homebridge` package at load time, which fails on
+installs that keep Homebridge outside the plugin tree and stops the whole plugin loading
+([#5](https://github.com/homebridge-plugins/homebridge-matter/issues/5)). See
+[Getting the Error Classes](https://github.com/homebridge-plugins/homebridge-matter/wiki/Error-Handling#getting-the-error-classes)
+for the helper used throughout these docs.
+
 ```typescript
-import { MatterStatus } from 'homebridge'
+throw await matterStatusError('Busy', 'Device is processing another command')
 ```
 
 **Available Error Types:**
 
 | Error Class                      | Status Code  | Use Case                                    |
 |----------------------------------|:------------:|---------------------------------------------|
-| `MatterStatus.Busy`              |     156      | Device is busy processing another operation |
-| `MatterStatus.Timeout`           |     148      | Operation timed out                         |
-| `MatterStatus.ConstraintError`   |     135      | Value out of range or invalid               |
-| `MatterStatus.InvalidAction`     |     128      | Malformed command or invalid values         |
-| `MatterStatus.InvalidInState`    |     203      | Current state prevents the operation        |
-| `MatterStatus.Failure`           |      1       | Generic failure                             |
-| `MatterStatus.ResourceExhausted` |     137      | Insufficient resources                      |
-| `MatterStatus.PermissionDenied`  |      15      | Permission denied                           |
-| `MatterStatus.NotFound`          |     139      | Entity not found                            |
+| `matterStatusError('Busy', ...)`              |     156      | Device is busy processing another operation |
+| `matterStatusError('Timeout', ...)`           |     148      | Operation timed out                         |
+| `matterStatusError('ConstraintError', ...)`   |     135      | Value out of range or invalid               |
+| `matterStatusError('InvalidAction', ...)`     |     128      | Malformed command or invalid values         |
+| `matterStatusError('InvalidInState', ...)`    |     203      | Current state prevents the operation        |
+| `matterStatusError('Failure', ...)`           |      1       | Generic failure                             |
+| `matterStatusError('ResourceExhausted', ...)` |     137      | Insufficient resources                      |
+| `matterStatusError('PermissionDenied', ...)`  |      15      | Permission denied                           |
+| `matterStatusError('NotFound', ...)`          |     139      | Entity not found                            |
 
 **Basic Usage:**
 ```typescript
@@ -718,9 +726,9 @@ handlers: {
         await myDeviceAPI.turnOn()
       } catch (error) {
         if (error.code === 'TIMEOUT') {
-          throw new MatterStatus.Timeout('Device did not respond within 5 seconds')
+          throw await matterStatusError('Timeout', 'Device did not respond within 5 seconds')
         }
-        throw new MatterStatus.Failure('Failed to turn on device')
+        throw await matterStatusError('Failure', 'Failed to turn on device')
       }
     }
   }
@@ -730,7 +738,7 @@ handlers: {
 **Helper Function:**
 ```typescript
 // Check if an error is a Matter protocol error
-if (MatterStatus.isMatterProtocolError(error)) {
+if (await isMatterStatusError(error)) {
   throw error // Re-throw as-is
 }
 ```
@@ -749,12 +757,12 @@ if (MatterStatus.isMatterProtocolError(error)) {
 > All handlers are automatically protected! If you throw ANY error (not just `MatterStatus` errors), it will be caught and converted to `Status.Failure` (generic error). Your accessory will stay online. Using `MatterStatus` errors is **optional but recommended** for providing specific error information.
 
 **When to use:**
-- Network/API timeouts → Use `MatterStatus.Timeout`
-- Invalid value ranges → Use `MatterStatus.ConstraintError`
-- Device state conflicts → Use `MatterStatus.InvalidInState`
-- Permission/security checks → Use `MatterStatus.PermissionDenied`
-- Resource limitations → Use `MatterStatus.ResourceExhausted`
-- Generic failures → Use `MatterStatus.Failure` or throw any error (auto-converted)
+- Network/API timeouts → Use `matterStatusError('Timeout', ...)`
+- Invalid value ranges → Use `matterStatusError('ConstraintError', ...)`
+- Device state conflicts → Use `matterStatusError('InvalidInState', ...)`
+- Permission/security checks → Use `matterStatusError('PermissionDenied', ...)`
+- Resource limitations → Use `matterStatusError('ResourceExhausted', ...)`
+- Generic failures → Use `matterStatusError('Failure', ...)` or throw any error (auto-converted)
 
 **Read More:**
 - [Complete Error Handling Guide](https://github.com/homebridge-plugins/homebridge-matter/wiki/Error-Handling)
