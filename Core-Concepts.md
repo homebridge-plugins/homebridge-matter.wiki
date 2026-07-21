@@ -266,6 +266,66 @@ MatterRequests.SetpointRaiseLower // { mode, amount }
 
 </details>
 
+## Battery (`powerSource`)
+
+`powerSource` is a general utility cluster, not something tied to a particular device type. Add it to **any** accessory that runs on batteries — a contact sensor, a leak sensor, a door lock, a thermostat — and Matter controllers will surface a battery reading alongside the device's normal function.
+
+```typescript
+clusters: {
+  booleanState: { stateValue: true },
+
+  powerSource: {
+    status: 0,                 // 0 = Active, 1 = Standby, 2 = Unavailable
+    order: 0,                  // 0 = primary power source
+    description: 'Battery',
+    batPercentRemaining: 150,  // see the half-percent note below
+    batChargeLevel: 0,         // 0 = Ok, 1 = Warning, 2 = Critical
+    batReplaceability: 2,      // 0 = Unspecified, 1 = Not replaceable, 2 = User replaceable, 3 = Factory replaceable
+    batReplacementNeeded: false,
+  },
+}
+```
+
+> [!IMPORTANT]
+> **Requires Homebridge v2.3.0 or later** on anything other than a robot vacuum. Before that, the cluster was only composed for `RoboticVacuumCleaner` and was silently dropped for every other device type — no warning, the battery simply never appeared on the controller.
+
+### `batPercentRemaining` is in half-percent steps
+
+This is the easiest thing to get wrong. Matter stores the value from `0` to `200`, where `200` means 100%. So a battery at 75% is `150`, not `75`:
+
+```typescript
+// Converting a normal 0-100 percentage for Matter
+const batPercentRemaining = Math.max(0, Math.min(200, Math.round(percentage * 2)))
+
+await this.updateState('powerSource', { batPercentRemaining, batChargeLevel })
+```
+
+Reading it back, halve it:
+
+```typescript
+const percentage = accessory.clusters.powerSource.batPercentRemaining / 2
+```
+
+### Rechargeable batteries
+
+The feature set is chosen from the attributes you declare:
+
+| You declare | Composed as |
+| --- | --- |
+| `batPercentRemaining` and/or `batChargeLevel` | `Battery` |
+| ...plus `batChargeState` | `Battery` and `Rechargeable` |
+| neither | base `PowerSource`, no battery attributes |
+
+So a replaceable-cell sensor should simply omit `batChargeState`, while a rechargeable device (a robot vacuum, say) declares it and gets the extra attributes.
+
+### Read-only devices work too
+
+Sensors are read-only — they have no commands, so they declare no `handlers` at all. A battery still composes on them; nothing else is required. The `ContactSensorAccessory` in this plugin is a worked example of exactly that.
+
+### Update at a sensible cadence
+
+Battery levels move slowly. Update when your device actually reports a new reading, not on a short timer — every update is pushed to subscribed controllers.
+
 ## Endpoints vs Clusters (HAP: Accessories vs Services)
 
 Understanding the relationship between endpoints and clusters is fundamental to Matter architecture.

@@ -2,6 +2,9 @@
 
 This guide covers Matter device types for various sensors, including air quality, contact, occupancy, light, temperature, humidity, smoke/CO alarm, and water leak detectors.
 
+> [!TIP]
+> Most of these are battery powered in practice. Any sensor can also declare a `powerSource` cluster so controllers show a battery level — see [Battery (`powerSource`)](Core-Concepts#battery-powersource). Sensors declare no handlers, and a battery still works on them.
+
 ---
 
 ## Air Quality Sensor
