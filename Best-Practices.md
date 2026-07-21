@@ -331,3 +331,22 @@ handlers: {
   }
 }
 ```
+
+### 12. Advertise Matter Support in `package.json`
+
+Add the `supports-matter` keyword to your plugin's `package.json`, next to the `homebridge-plugin` keyword you already have:
+
+```json
+{
+  "keywords": [
+    "homebridge-plugin",
+    "supports-matter"
+  ]
+}
+```
+
+From Homebridge UI v5.28.0, plugins with this keyword show a Matter badge on their plugin card, so users can see which plugins expose accessories to Matter before installing.
+
+Only add it if your plugin registers Matter accessories itself. It is not needed for plugins that only produce HAP accessories, as Homebridge can bridge those to Matter anyway.
+
+See [Matter Plugins](https://github.com/homebridge/homebridge/wiki/Matter-Plugins) for more detail.
