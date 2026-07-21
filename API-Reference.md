@@ -279,6 +279,56 @@ clusters: {
 
 ---
 
+### `api.matter?.status`
+
+Matter protocol error classes. Throw one from a cluster handler to send a specific status code
+to the controller instead of failing the endpoint.
+
+**Type:** `typeof MatterStatus` (from Homebridge)
+
+> [!IMPORTANT]
+> Requires Homebridge v2.3.0 or later. Reach these classes through `api.matter.status` rather
+> than importing `MatterStatus` from the `homebridge` package — see
+> [Error Handling](Error-Handling#getting-the-error-classes) for why that import can stop the
+> whole plugin loading on some installs.
+
+**Available Classes:**
+- `Busy` - Device is processing another operation (156)
+- `Timeout` - Device did not respond in time (148)
+- `ConstraintError` - Value out of range or otherwise invalid (135)
+- `InvalidAction` - The request itself is not valid (128)
+- `InvalidInState` - Device state does not allow the request (203)
+- `Failure` - Generic failure (1)
+- `ResourceExhausted` - No capacity left (137)
+- `PermissionDenied` - Not permitted, sent as UnsupportedAccess (126)
+- `NotFound` - Target does not exist (139)
+- `MatterProtocolError` - Base class, for a status code not listed above
+- `isMatterProtocolError(error)` - Check whether an error is one of these
+
+**Usage:**
+```typescript
+handlers: {
+  onOff: {
+    on: async () => {
+      if (deviceIsBusy) {
+        throw new api.matter!.status.Busy('Device is processing another command')
+      }
+      // ... control device
+    }
+  }
+}
+```
+
+In this plugin, accessories use the `this.statusError(...)` wrapper instead:
+
+```typescript
+throw this.statusError('Busy', 'Device is processing another command')
+```
+
+**See:** [Error Handling](Error-Handling) for the full guide
+
+---
+
 ## Matter API Methods
 
 ### `api.matter?.registerPlatformAccessories()`
@@ -700,22 +750,22 @@ installs that keep Homebridge outside the plugin tree and stops the whole plugin
 for the helper used throughout these docs.
 
 ```typescript
-throw await matterStatusError('Busy', 'Device is processing another command')
+throw this.statusError('Busy', 'Device is processing another command')
 ```
 
 **Available Error Types:**
 
 | Error Class                      | Status Code  | Use Case                                    |
 |----------------------------------|:------------:|---------------------------------------------|
-| `matterStatusError('Busy', ...)`              |     156      | Device is busy processing another operation |
-| `matterStatusError('Timeout', ...)`           |     148      | Operation timed out                         |
-| `matterStatusError('ConstraintError', ...)`   |     135      | Value out of range or invalid               |
-| `matterStatusError('InvalidAction', ...)`     |     128      | Malformed command or invalid values         |
-| `matterStatusError('InvalidInState', ...)`    |     203      | Current state prevents the operation        |
-| `matterStatusError('Failure', ...)`           |      1       | Generic failure                             |
-| `matterStatusError('ResourceExhausted', ...)` |     137      | Insufficient resources                      |
-| `matterStatusError('PermissionDenied', ...)`  |      15      | Permission denied                           |
-| `matterStatusError('NotFound', ...)`          |     139      | Entity not found                            |
+| `this.statusError('Busy', ...)`              |     156      | Device is busy processing another operation |
+| `this.statusError('Timeout', ...)`           |     148      | Operation timed out                         |
+| `this.statusError('ConstraintError', ...)`   |     135      | Value out of range or invalid               |
+| `this.statusError('InvalidAction', ...)`     |     128      | Malformed command or invalid values         |
+| `this.statusError('InvalidInState', ...)`    |     203      | Current state prevents the operation        |
+| `this.statusError('Failure', ...)`           |      1       | Generic failure                             |
+| `this.statusError('ResourceExhausted', ...)` |     137      | Insufficient resources                      |
+| `this.statusError('PermissionDenied', ...)`  |     126      | Permission denied                           |
+| `this.statusError('NotFound', ...)`          |     139      | Entity not found                            |
 
 **Basic Usage:**
 ```typescript
@@ -726,9 +776,9 @@ handlers: {
         await myDeviceAPI.turnOn()
       } catch (error) {
         if (error.code === 'TIMEOUT') {
-          throw await matterStatusError('Timeout', 'Device did not respond within 5 seconds')
+          throw this.statusError('Timeout', 'Device did not respond within 5 seconds')
         }
-        throw await matterStatusError('Failure', 'Failed to turn on device')
+        throw this.statusError('Failure', 'Failed to turn on device')
       }
     }
   }
@@ -738,7 +788,7 @@ handlers: {
 **Helper Function:**
 ```typescript
 // Check if an error is a Matter protocol error
-if (await isMatterStatusError(error)) {
+if (api.matter!.status.isMatterProtocolError(error)) {
   throw error // Re-throw as-is
 }
 ```
@@ -757,12 +807,12 @@ if (await isMatterStatusError(error)) {
 > All handlers are automatically protected! If you throw ANY error (not just `MatterStatus` errors), it will be caught and converted to `Status.Failure` (generic error). Your accessory will stay online. Using `MatterStatus` errors is **optional but recommended** for providing specific error information.
 
 **When to use:**
-- Network/API timeouts → Use `matterStatusError('Timeout', ...)`
-- Invalid value ranges → Use `matterStatusError('ConstraintError', ...)`
-- Device state conflicts → Use `matterStatusError('InvalidInState', ...)`
-- Permission/security checks → Use `matterStatusError('PermissionDenied', ...)`
-- Resource limitations → Use `matterStatusError('ResourceExhausted', ...)`
-- Generic failures → Use `matterStatusError('Failure', ...)` or throw any error (auto-converted)
+- Network/API timeouts → Use `this.statusError('Timeout', ...)`
+- Invalid value ranges → Use `this.statusError('ConstraintError', ...)`
+- Device state conflicts → Use `this.statusError('InvalidInState', ...)`
+- Permission/security checks → Use `this.statusError('PermissionDenied', ...)`
+- Resource limitations → Use `this.statusError('ResourceExhausted', ...)`
+- Generic failures → Use `this.statusError('Failure', ...)` or throw any error (auto-converted)
 
 **Read More:**
 - [Complete Error Handling Guide](https://github.com/homebridge-plugins/homebridge-matter/wiki/Error-Handling)
