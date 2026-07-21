@@ -42,13 +42,37 @@ Controls HVAC system mode and setpoints, and reports the current temperature.
 
 #### Features
 
-The Thermostat device type supports multiple optional features. By default, the `api.matter?.deviceTypes.Thermostat` includes:
-- **Heating** - Heating control with `occupiedHeatingSetpoint`
-- **Cooling** - Cooling control with `occupiedCoolingSetpoint`
-- **AutoMode** - Automatic heating/cooling mode (requires `minSetpointDeadBand`)
-- **Occupancy** - Occupied/unoccupied state tracking (enables `unoccupiedHeatingSetpoint`, `unoccupiedCoolingSetpoint`, and `occupancy`)
+The Thermostat device type supports several optional features, and Homebridge
+works out which ones your accessory needs **from the setpoints you declare**.
+There is nothing extra to configure:
 
-These features are automatically enabled in the base device type - no additional configuration needed.
+| You declare | Features enabled |
+|---|---|
+| `occupiedHeatingSetpoint` (or `unoccupiedHeatingSetpoint`) | **Heating** |
+| `occupiedCoolingSetpoint` (or `unoccupiedCoolingSetpoint`) | **Cooling** |
+| both a heating and a cooling setpoint | **Heating, Cooling, AutoMode** |
+| either `unoccupied*` setpoint | adds **Occupancy** |
+| no setpoints at all | **Heating** (the spec requires at least one) |
+
+This matters for accessories that only do one thing. A heating-only thermostat
+should declare a heating setpoint and no cooling setpoint - it then advertises
+`Heating` alone, and the Home app offers only Heat and Off. Declaring a cooling
+setpoint "just in case" makes it claim a capability it does not have.
+
+> [!NOTE]
+> Requires Homebridge v2.3.0 or later. Before that the device type was fixed to
+> Heating, Cooling, AutoMode and Occupancy regardless of what the accessory
+> declared, so a heating-only thermostat could not be represented without
+> rewriting the cluster by hand.
+
+If you need something the detection does not cover, compose the cluster
+yourself and Homebridge will leave it alone:
+
+```typescript
+const heatingOnly = api.matter!.deviceTypes.Thermostat.with(
+  devices.ThermostatRequirements.ThermostatServer.with('Heating'),
+)
+```
 
 **Auto Mode Requirements**:
 - Must set `minSetpointDeadBand` (minimum 2.5°C recommended: `25` in tenths)
@@ -142,6 +166,10 @@ clusters: {
   },
 }
 ```
+
+Because there is no cooling setpoint here, this accessory advertises the
+**Heating** feature only, and the Home app offers just Heat and Off. This is the
+right shape for a boiler, a spa heater or an electric radiator.
 
 <details>
 <summary><h4>Handlers</h4></summary>
