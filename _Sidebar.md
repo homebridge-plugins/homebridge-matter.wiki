@@ -16,6 +16,7 @@
 - [Error Handling](https://github.com/homebridge-plugins/homebridge-matter/wiki/Error-Handling)
 - [Best Practices](https://github.com/homebridge-plugins/homebridge-matter/wiki/Best-Practices)
 - [Advanced Patterns](https://github.com/homebridge-plugins/homebridge-matter/wiki/Advanced-Patterns)
+- [Customising Features](https://github.com/homebridge-plugins/homebridge-matter/wiki/Customising-Features)
 
 ### Reference
 

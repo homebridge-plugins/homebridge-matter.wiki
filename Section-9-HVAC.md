@@ -65,14 +65,61 @@ setpoint "just in case" makes it claim a capability it does not have.
 > declared, so a heating-only thermostat could not be represented without
 > rewriting the cluster by hand.
 
-If you need something the detection does not cover, compose the cluster
-yourself and Homebridge will leave it alone:
+#### Customising Features
+
+> [!NOTE]
+> Requires **Homebridge v2.4.0** or later (available now on the Homebridge beta
+> channel). See [Customising Features](https://github.com/homebridge-plugins/homebridge-matter/wiki/Customising-Features)
+> for the full guide covering every device type.
+
+If you need a combination the detection cannot infer, compose the cluster
+yourself using `api.matter.deviceRequirements` — Homebridge then uses your
+feature choices as given instead of detecting its own.
+
+The classic case is a thermostat that heats and cools but has **no Auto mode**
+(the user picks Heat or Cool; there is no auto-changeover). Declaring both
+setpoints would normally enable AutoMode too, so this needs composing:
 
 ```typescript
-const heatingOnly = api.matter!.deviceTypes.Thermostat.with(
-  devices.ThermostatRequirements.ThermostatServer.with('Heating'),
+const matter = api.matter!
+
+// Heating and Cooling, no AutoMode
+const deviceType = matter.deviceTypes.Thermostat.with(
+  matter.deviceRequirements.Thermostat.ThermostatServer.with('Heating', 'Cooling'),
 )
 ```
+
+Then declare the cluster state to match:
+
+```typescript
+clusters: {
+  thermostat: {
+    externalMeasuredIndoorTemperature: 2100,  // 21.00°C
+    occupiedHeatingSetpoint: 2000,            // 20.00°C
+    occupiedCoolingSetpoint: 2400,            // 24.00°C
+    minHeatSetpointLimit: 700,                // 7.00°C
+    maxHeatSetpointLimit: 3000,               // 30.00°C
+    minCoolSetpointLimit: 1600,               // 16.00°C
+    maxCoolSetpointLimit: 3200,               // 32.00°C
+    controlSequenceOfOperation: 4,            // cooling and heating
+    systemMode: 4,                            // heat — Auto (1) is not valid without AutoMode
+  },
+}
+```
+
+Three consequences of AutoMode being gone, all of which make life simpler:
+
+- `systemMode` must not be `Auto` (1) — start it on Heat (4) or Cool (3). The
+  Home app then offers Off / Heat / Cool with no Auto option.
+- **No `minSetpointDeadBand`** — the deadband is an Auto-mode concept and must
+  not be declared without it.
+- **The deadband rules on the setpoint limits below no longer apply**, so the
+  full spec range is fine on both sides.
+
+> [!IMPORTANT]
+> Once you compose the cluster yourself, you own **all** of its feature
+> choices. If you also declare `unoccupied*` setpoints, include `'Occupancy'`
+> in the `.with()` call — Homebridge no longer adds it for you.
 
 **Auto Mode Requirements**:
 
