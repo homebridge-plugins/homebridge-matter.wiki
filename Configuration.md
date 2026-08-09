@@ -39,6 +39,9 @@ Add the following to your configuration file inside the `platforms` array.
 | `enableWindowBlind` | `boolean` | `false` | Enable the window blind example accessory (Matter Spec § 8.3). |
 | `enableVenetianBlind` | `boolean` | `false` | Enable the Venetian blind with tilt control example accessory (Matter Spec § 8.3). |
 | `enableThermostat` | `boolean` | `false` | Enable the thermostat example accessory (Matter Spec § 9.1). |
+| `thermostatRemoveAutoMode` | `boolean` | `false` | Expose the thermostat with Heat and Cool but no Auto mode. Requires Homebridge v2.4.0 or later. |
+| `thermostatRemoveHeatMode` | `boolean` | `false` | Expose a cooling-only thermostat. Requires Homebridge v2.4.0 or later. |
+| `thermostatRemoveCoolMode` | `boolean` | `false` | Expose a heating-only thermostat. Requires Homebridge v2.4.0 or later. |
 | `enableFan` | `boolean` | `false` | Enable the fan example accessory (Matter Spec § 9.2). |
 | `enableRobotVacuum` | `boolean` | `false` | Enable the robotic vacuum cleaner example accessory (Matter Spec § 12.1). This device is automatically published on its own dedicated Matter bridge for Apple Home compatibility. You'll receive separate commissioning codes (QR code + manual code) for the robot vacuum in the Homebridge logs when Homebridge starts. |
 | `enablePowerStrip` | `boolean` | `false` | Enable the power strip with 4 outlets example accessory. This is a custom device demonstrating how to manage multiple logical outlets within a single Matter device. |
