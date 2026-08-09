@@ -34,6 +34,8 @@ Add the following to your configuration file inside the `platforms` array.
 | `enableTemperatureSensor` | `boolean` | `false` | Enable the temperature sensor example accessory (Matter Spec § 7.4). |
 | `enableHumiditySensor` | `boolean` | `false` | Enable the humidity sensor example accessory (Matter Spec § 7.7). |
 | `enableSmokeSensor` | `boolean` | `false` | Enable the smoke and carbon monoxide alarm example accessory (Matter Spec § 7.9). |
+| `smokeSensorRemoveSmokeAlarm` | `boolean` | `false` | Expose a carbon-monoxide-only alarm. |
+| `smokeSensorRemoveCoAlarm` | `boolean` | `false` | Expose a smoke-only alarm. |
 | `enableLeakSensor` | `boolean` | `false` | Enable the water leak detector example accessory (Matter Spec § 7.12). |
 | `enableDoorLock` | `boolean` | `false` | Enable the door lock example accessory (Matter Spec § 8.1). |
 | `enableWindowBlind` | `boolean` | `false` | Enable the window blind example accessory (Matter Spec § 8.3). |
