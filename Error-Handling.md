@@ -796,10 +796,17 @@ export class ThermostatAccessory extends BaseMatterAccessory {
           occupiedHeatingSetpoint: 2100, // 21.00°C
           occupiedCoolingSetpoint: 2400, // 24.00°C
           systemMode: matter.types.Thermostat.SystemMode.Auto,
+
+          // ⚠️ Declaring both setpoints turns on Auto mode, and in Auto mode the
+          // deadband applies to the LIMITS as well as the setpoints. Undeclared,
+          // that deadband is 2.0°C, so the cooling limits sit 2°C above the
+          // heating ones here. Using one pair of bounds for both would leave
+          // maxCool - maxHeat = 0 and every setpoint change would be rejected.
+          // See the HVAC page for the full rule.
           minHeatSetpointLimit: this.MIN_TEMP * 100,
           maxHeatSetpointLimit: this.MAX_TEMP * 100,
-          minCoolSetpointLimit: this.MIN_TEMP * 100,
-          maxCoolSetpointLimit: this.MAX_TEMP * 100
+          minCoolSetpointLimit: (this.MIN_TEMP + 2) * 100,
+          maxCoolSetpointLimit: (this.MAX_TEMP + 2) * 100
         }
       },
 

@@ -29,7 +29,7 @@ Controls HVAC system mode and setpoints, and reports the current temperature.
 | `externallyMeasuredOccupancy` ³    | boolean | -            | Occupancy state from external sensor                               |
 | `systemMode`                       | number  | 0-7          | Current system mode (0=Off, 1=Auto, 3=Cool, 4=Heat, etc.)          |
 | `controlSequenceOfOperation`       | number  | 0-5          | Supported modes (2=Heating only, 4=Cooling and Heating)            |
-| `minSetpointDeadBand` ⁴            | number  | 0-127        | Min temp difference between heat/cool setpoints (tenths of °C)     |
+| `minSetpointDeadBand` ⁴            | number  | 0-127        | Min temp difference between heat/cool, setpoints **and limits** (tenths of °C) |
 | `minHeatSetpointLimit`             | number  | 700-3000     | Minimum heating setpoint                                           |
 | `maxHeatSetpointLimit`             | number  | 700-3000     | Maximum heating setpoint                                           |
 | `minCoolSetpointLimit`             | number  | 1600-3200    | Minimum cooling setpoint                                           |
@@ -38,7 +38,7 @@ Controls HVAC system mode and setpoints, and reports the current temperature.
 ¹ `localTemperature` is **read-only** and automatically populated from `externalMeasuredIndoorTemperature` or a TemperatureMeasurement cluster
 ² Temperature values are in **hundredths of degrees Celsius**: `2500` = `25.00°C`
 ³ Requires **Occupancy feature** enabled (see Features section below)
-⁴ Required for **Auto mode** - value is in **tenths of degrees**: `25` = `2.5°C`
+⁴ Required for **Auto mode** - value is in **tenths of degrees**: `20` = `2.0°C`. Note that the setpoints above are in **hundredths**, so this value is multiplied by 10 before being compared with them
 
 #### Features
 
@@ -75,9 +75,25 @@ const heatingOnly = api.matter!.deviceTypes.Thermostat.with(
 ```
 
 **Auto Mode Requirements**:
-- Must set `minSetpointDeadBand` (minimum 2.5°C recommended: `25` in tenths)
-- Ensures cooling setpoint is always higher than heating setpoint
-- Example: Heat at 20°C, Cool at 24°C (4°C difference > 2.5°C minimum)
+
+- Set `minSetpointDeadBand` — the smallest gap allowed between heating and
+  cooling. It is in **tenths** of a degree, so `20` means 2.0°C.
+- ⚠️ **The deadband applies to the limits, not only to the setpoints.** Both of
+  these must hold, in hundredths of a degree:
+  - `maxCoolSetpointLimit - maxHeatSetpointLimit >= minSetpointDeadBand × 10`
+  - `minCoolSetpointLimit - minHeatSetpointLimit >= minSetpointDeadBand × 10`
+- ⚠️ **The spec's absolute maxima are 30.00°C heating and 32.00°C cooling — a
+  gap of exactly 2.0°C.** So a thermostat using the full range cannot have a
+  deadband above `20`. To use `25` you would have to lower
+  `maxHeatSetpointLimit` to `2950` to make room for it.
+- Getting this wrong is not rejected when the accessory is created. The device
+  registers happily and then **every** setpoint change fails with
+  `Thermostat setpoints could not be reconciled within the configured limits`,
+  while changing the system mode still works — which makes it look like a
+  setpoint problem rather than a configuration one. Homebridge v2.3.0 and later
+  spots it at startup and warns with the offending numbers, so check the log
+  from when the accessory was set up.
+- Example: heat at 20°C, cool at 24°C — a 4°C gap, comfortably above the minimum
 
 **Occupancy Feature**:
 - Enables energy-saving modes when home is unoccupied
@@ -144,7 +160,9 @@ clusters: {
     maxHeatSetpointLimit: 3000,               // 30.00°C
     minCoolSetpointLimit: 1600,               // 16.00°C
     maxCoolSetpointLimit: 3200,               // 32.00°C
-    minSetpointDeadBand: 25,                  // 2.5°C minimum difference (required for Auto mode)
+    minSetpointDeadBand: 20,                  // 2.0°C minimum difference (required for Auto mode)
+                                              // 20 is the largest value the limits above allow:
+                                              // maxCool 3200 - maxHeat 3000 = 200, and 20 x 10 = 200
     controlSequenceOfOperation: 4,            // Cooling and Heating
     systemMode: 1,                            // Auto mode
     externallyMeasuredOccupancy: true,        // Currently occupied (via external sensor)
