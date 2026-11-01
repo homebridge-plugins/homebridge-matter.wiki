@@ -36,8 +36,9 @@ Check if Matter is enabled for this bridge instance.
 **Returns:** `true` if Matter is enabled in the bridge configuration
 
 **Configuration:**
-- For main bridge: Set `bridge.matter = true` in config.json
-- For child bridge: Set `_bridge.matter = true` in platform config
+- For main bridge: add a `matter` object to `bridge` in config.json, for example `"matter": {}`
+- For child bridge: add a `matter` object to `_bridge` in the platform config
+- Set `"enabled": false` inside it to turn Matter off again
 
 **Usage:**
 ```typescript
@@ -136,10 +137,12 @@ Available Matter device types for creating accessories.
 **Common Device Types:**
 - Lighting: `OnOffLight`, `DimmableLight`, `ColorTemperatureLight`, `ExtendedColorLight`
 - Switches & Outlets: `OnOffSwitch`, `OnOffOutlet`, `GenericSwitch` *(stateless remote — Homebridge ≥ 2.0.0)*
-- Sensors: `ContactSensor`, `TemperatureSensor`, `HumiditySensor`, `OccupancySensor`, etc.
+- Sensors: `ContactSensor`, `MotionSensor` (the Matter occupancy sensor), `TemperatureSensor`, `HumiditySensor`, `LightSensor`, `LeakSensor`, `SmokeSensor`, `AirQualitySensor`
 - HVAC: `Thermostat`, `Fan`
 - Closure: `DoorLock`, `WindowCovering`
 - Robotic: `RoboticVacuumCleaner`
+- Appliances and energy: `RoomAirConditioner`, `WaterHeater`, `EnergyEvse`, `SolarPower`, `BatteryStorage`, `ElectricalMeter` *(Homebridge ≥ 2.5.0)*
+- Composed devices: `BridgedNode` - a parent with no clusters of its own, for devices made of `parts` (see [Custom Devices](https://github.com/homebridge-plugins/homebridge-matter/wiki/Custom-Devices))
 
 **Usage:**
 ```typescript
@@ -151,25 +154,45 @@ const accessory = {
 }
 ```
 
-**See:** [Getting Started](Getting-Started#available-device-types) for complete list
+**See:** [Getting Started](Getting-Started#available-device-types) for the full list
+
+---
+
+### `api.matter?.deviceRequirements`
+
+> [!NOTE]
+> Requires Homebridge v2.4.0 or later.
+
+The matter.js requirements behind the feature-gated device types, keyed to match `deviceTypes`.
+
+Homebridge picks a cluster's features from the state an accessory declares, which suits almost every device. Use `deviceRequirements` when it cannot - for example, a thermostat that declares both setpoints is given AutoMode, so a device that heats and cools but has no auto mode composes the cluster itself. Homebridge leaves an already-composed cluster alone.
+
+**Usage:**
+```typescript
+deviceType: api.matter.deviceTypes.Thermostat.with(
+  api.matter.deviceRequirements.Thermostat.ThermostatServer.with('Heating', 'Cooling'),
+)
+```
+
+**See:** [Customising Features](https://github.com/homebridge-plugins/homebridge-matter/wiki/Customising-Features)
 
 ---
 
 ### `api.matter?.clusters`
 
-Direct access to Matter.js cluster definitions for advanced use cases.
+Direct access to some Matter.js cluster definitions for advanced use cases.
 
-**Type:** `typeof clusters` (from Matter.js)
+**Type:** Homebridge's own set of 24 matter.js clusters - not every Matter cluster. It holds `AirQuality`, `BooleanState`, `CarbonMonoxideConcentrationMeasurement`, `ClosureControl`, `ColorControl`, `DeviceEnergyManagement`, `DoorLock`, `ElectricalEnergyMeasurement`, `ElectricalPowerMeasurement`, `EnergyEvse`, `FanControl`, `KeypadInput`, `LevelControl`, `MediaPlayback`, `NitrogenDioxideConcentrationMeasurement`, `OnOff`, `OzoneConcentrationMeasurement`, `Pm10ConcentrationMeasurement`, `Pm25ConcentrationMeasurement`, `PowerTopology`, `RvcOperationalState`, `Thermostat`, `ValveConfigurationAndControl` and `WindowCovering`.
 
 **Usage:**
 ```typescript
 // Access cluster attributes programmatically
-const onOffAttrs = api.matter?.clusters.OnOffCluster.attributes
+const onOffAttrs = api.matter?.clusters.OnOff.attributes
 console.log(Object.keys(onOffAttrs))
-// Output: ['onOff', 'clusterRevision', 'featureMap', ...]
+// Output: ['onOff', 'globalSceneControl', 'onTime', 'offWaitTime', 'startUpOnOff']
 
-// Check if cluster supports specific features
-const levelControlFeatures = api.matter?.clusters.LevelControlCluster.features
+// Check which features a cluster can have
+const levelControlFeatures = api.matter?.clusters.LevelControl.features
 ```
 
 **When to use:**
@@ -279,9 +302,9 @@ Type-safe enum values for cluster attributes (modes, states, etc.).
 - `FanControl.FanModeSequence` - Supported mode sequences
 - `Thermostat.SystemMode` - HVAC modes (Off, Heat, Cool, Auto, etc.)
 - `ColorControl.ColorMode` - Color modes (HS, XY, ColorTemperature)
-- `RvcRunMode.ModeTag` - Vacuum run mode tags (Idle, Cleaning, Mapping)
-- `RvcCleanMode.ModeTag` - Vacuum clean mode tags (Vacuum, Mop)
 - `RvcOperationalState.OperationalState` - Vacuum states (Stopped, Running, Docked, etc.)
+
+The robot vacuum run and clean mode tags are not in `types` - use the numbers: run mode Idle `16384`, Cleaning `16385`, Mapping `16386`; clean mode Vacuum `16385`, Mop `16386`, VacuumThenMop `16387`.
 
 **Usage:**
 ```typescript
@@ -444,6 +467,10 @@ Changing an accessory's `features` changes its Matter structure, so Homebridge r
 - Most common use case
 - On every start, for every accessory your plugin exposes
 
+**QR Codes:**
+
+Robotic vacuum cleaners are published as their own Matter node, with their own QR code for pairing, even though they use this same method. In Homebridge v2.5.0 this is the only device type that works this way.
+
 ---
 
 ### `api.matter?.unregisterPlatformAccessories()`
@@ -462,14 +489,13 @@ async unregisterPlatformAccessories(
 **Parameters:**
 - `pluginIdentifier` - Plugin identifier
 - `platformName` - Platform name
-- `accessories` - Array of accessories to unregister (only `UUID` is required)
+- `accessories` - Array of accessories to unregister. Pass the accessories you registered, or the ones handed to `configureMatterAccessory()`: Homebridge reads `deviceType` as well as `UUID`, to tell external accessories (like robot vacuums) apart from bridged ones
 
 **Usage:**
 ```typescript
-// Unregister accessories
-const accessoriesToRemove = [
-  { UUID: 'XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX' }
-]
+// Unregister cached accessories that no longer exist on the device's account
+const accessoriesToRemove = [...this.cachedAccessories.values()]
+  .filter(accessory => !currentDeviceIds.has(accessory.context.deviceId))
 
 await api.matter?.unregisterPlatformAccessories(
   PLUGIN_NAME,
@@ -491,6 +517,8 @@ await api.matter?.unregisterPlatformAccessories(
 
 Update the stored `context` information of an accessory.
 
+This only updates Homebridge's cached record of the accessory. It does not rename the device or change its Matter endpoint.
+
 **Signature:**
 ```typescript
 async updatePlatformAccessories(
@@ -505,9 +533,8 @@ async updatePlatformAccessories(
 ```typescript
 const accessoriesToUpdate = [
   {
-    UUID: 'XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX',
-    displayName: 'Updated Light Name',
-    // ... other updated properties
+    ...accessory,
+    context: { ...accessory.context, firmware: '2.1.0' },
   }
 ]
 
@@ -518,15 +545,6 @@ await api.matter?.updatePlatformAccessories(accessoriesToUpdate)
 
 **When to use:**
 - Modifying accessory `context`
-
-**QR Codes:**
-
-Certain device types will be registered with their own unique QR codes when using `registerPlatformAccessories()`:
-- Robotic Vacuum Cleaners
-- Cameras (when supported)
-- Video Doorbells (when supported)
-
-These devices appear with separate QR codes for pairing, even though they use the standard registration method.
 
 ---
 
