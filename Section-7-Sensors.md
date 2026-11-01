@@ -55,7 +55,7 @@ Provides an overall air quality assessment.
 ##### Reading State
 
 ```typescript
-const airQuality = accessory.clusters.airQuality.airQuality
+const airQuality = (await api.matter!.getAccessoryState(accessory.UUID, 'airQuality'))?.airQuality
 const qualityNames = ['Unknown', 'Good', 'Fair', 'Moderate', 'Poor', 'Very Poor', 'Extremely Poor']
 log.info(`Air Quality: ${qualityNames[airQuality]}`)
 ```
@@ -90,7 +90,7 @@ Measures fine particulate matter concentration.
 | `measuredValue`    | number | 0-1000       | PM2.5 concentration in µg/m³         |
 | `minMeasuredValue` | number | 0-999        | Minimum measurable value             |
 | `maxMeasuredValue` | number | 1-1000       | Maximum measurable value             |
-| `measurementUnit`  | number | 0            | Unit type (0 = µg/m³)                |
+| `measurementUnit`  | number | 4            | Unit type (4 = µg/m³, 0 = ppm)       |
 | `measurementMedium`| number | 0            | Measurement medium (0 = Air)         |
 
 ##### Updating State
@@ -122,7 +122,7 @@ Measures coarse particulate matter concentration.
 | `measuredValue`    | number | 0-1000       | PM10 concentration in µg/m³          |
 | `minMeasuredValue` | number | 0-999        | Minimum measurable value             |
 | `maxMeasuredValue` | number | 1-1000       | Maximum measurable value             |
-| `measurementUnit`  | number | 0            | Unit type (0 = µg/m³)                |
+| `measurementUnit`  | number | 4            | Unit type (4 = µg/m³, 0 = ppm)       |
 | `measurementMedium`| number | 0            | Measurement medium (0 = Air)         |
 
 ##### Updating State
@@ -158,14 +158,14 @@ clusters: {
     measuredValue: 12,        // 12 µg/m³
     minMeasuredValue: 0,
     maxMeasuredValue: 1000,
-    measurementUnit: 0,       // µg/m³
+    measurementUnit: 4,       // µg/m³
     measurementMedium: 0,     // Air
   },
   pm10ConcentrationMeasurement: {
     measuredValue: 25,        // 25 µg/m³
     minMeasuredValue: 0,
     maxMeasuredValue: 1000,
-    measurementUnit: 0,       // µg/m³
+    measurementUnit: 4,       // µg/m³
     measurementMedium: 0,     // Air
   },
   temperatureMeasurement: {
@@ -212,7 +212,7 @@ This is the opposite of intuitive expectation, so you must invert values when up
 #### Reading State
 
 ```typescript
-const stateValue = accessory.clusters.booleanState.stateValue
+const stateValue = (await api.matter!.getAccessoryState(accessory.UUID, 'booleanState'))?.stateValue
 // true = closed/normal, false = open/triggered
 const isOpen = !stateValue // Invert to get intuitive open/closed
 ```
@@ -262,7 +262,7 @@ clusters: {
 | **Description**          | A sensor that detects occupancy/motion using PIR, ultrasonic, or physical contact methods.                                                    |
 | **Matter Specification** | § 7.3                                                                                                                                         |
 
-**Note**: Matter.js API calls this device type "MotionSensor" but it's actually an **Occupancy Sensor** - this is how it appears in Apple Home and other Matter controllers.
+**Note**: Homebridge calls this device type "MotionSensor", but it is the Matter **Occupancy Sensor** (matter.js `OccupancySensorDevice`) - this is how it appears in Apple Home and other Matter controllers.
 
 #### `OccupancySensing` Cluster
 
@@ -273,7 +273,7 @@ Detects occupancy using various sensing methods.
 | Attribute                   | Type    | Range/Values    | Description                                     |
 |-----------------------------|---------|-----------------|-------------------------------------------------|
 | `occupancy.occupied`        | boolean | `true`, `false` | Occupancy detected (true=occupied, false=clear) |
-| `occupancySensorType`       | number  | 0-2             | Sensor type (0=PIR, 1=Ultrasonic, 2=Physical)   |
+| `occupancySensorType`       | number  | 0-3             | Sensor type (0=PIR, 1=Ultrasonic, 2=PIR and Ultrasonic, 3=Physical contact) |
 | `occupancySensorTypeBitmap` | object  | See below       | Bitmap of supported sensor types                |
 
 **Occupancy Sensor Type Bitmap**:
@@ -289,7 +289,7 @@ Detects occupancy using various sensing methods.
 #### Reading State
 
 ```typescript
-const isOccupied = accessory.clusters.occupancySensing.occupancy.occupied
+const isOccupied = (await api.matter!.getAccessoryState(accessory.UUID, 'occupancySensing'))?.occupancy?.occupied
 ```
 
 #### Updating State
@@ -350,23 +350,23 @@ Measures illuminance (light level) in lux.
 | `minMeasuredValue` | number | 1-65533      | Minimum measurable light level            |
 | `maxMeasuredValue` | number | 2-65534      | Maximum measurable light level            |
 
-¹ The `measuredValue` uses a logarithmic scale: `value = 10000 × log₁₀(lux)`
+¹ The `measuredValue` uses a logarithmic scale: `value = 10000 × log₁₀(lux) + 1`. Send `0` for a reading below 1 lux (too low to measure)
 
 **Value Conversion**:
 
 ```typescript
-// Lux to Matter value
-const matterValue = Math.round(10000 * Math.log10(lux))
+// Lux to Matter value (0 = too low to measure)
+const matterValue = lux < 1 ? 0 : Math.min(0xFFFE, Math.round(10000 * Math.log10(lux) + 1))
 
 // Matter value to Lux
-const lux = 10 ** (matterValue / 10000)
+const lux = 10 ** ((matterValue - 1) / 10000)
 ```
 
 #### Reading State
 
 ```typescript
-const matterValue = accessory.clusters.illuminanceMeasurement.measuredValue
-const lux = 10 ** (matterValue / 10000)
+const matterValue = (await api.matter!.getAccessoryState(accessory.UUID, 'illuminanceMeasurement'))?.measuredValue
+const lux = 10 ** (((matterValue ?? 1) - 1) / 10000)
 log.info(`Light level: ${lux.toFixed(1)} lux`)
 ```
 
@@ -375,7 +375,7 @@ log.info(`Light level: ${lux.toFixed(1)} lux`)
 ```typescript
 // When your physical sensor reports a new light level
 async function updateIlluminance(lux: number) {
-  const value = Math.round(10000 * Math.log10(lux))
+  const value = lux < 1 ? 0 : Math.min(0xFFFE, Math.round(10000 * Math.log10(lux) + 1))
 
   await api.matter?.updateAccessoryState(
     uuid,
@@ -431,7 +431,7 @@ Measures temperature in degrees Celsius.
 #### Reading State
 
 ```typescript
-const tempHundredths = accessory.clusters.temperatureMeasurement.measuredValue
+const tempHundredths = (await api.matter!.getAccessoryState(accessory.UUID, 'temperatureMeasurement'))?.measuredValue
 const celsius = tempHundredths / 100
 log.info(`Temperature: ${celsius}°C`)
 ```
@@ -497,7 +497,7 @@ Measures relative humidity as a percentage.
 #### Reading State
 
 ```typescript
-const humidityHundredths = accessory.clusters.relativeHumidityMeasurement.measuredValue
+const humidityHundredths = (await api.matter!.getAccessoryState(accessory.UUID, 'relativeHumidityMeasurement'))?.measuredValue
 const percent = humidityHundredths / 100
 log.info(`Humidity: ${percent}%`)
 ```
@@ -557,15 +557,15 @@ Detects smoke and carbon monoxide with three alarm states.
 | `smokeState`              | number  | 0-2          | Smoke alarm state (0=Normal, 1=Warning, 2=Critical)   |
 | `coState`                 | number  | 0-2          | CO alarm state (0=Normal, 1=Warning, 2=Critical)      |
 | `batteryAlert`            | number  | 0-2          | Battery level alert                                   |
-| `deviceMuted`             | number  | 0-2          | Device mute status                                    |
+| `deviceMuted`             | number  | 0-1          | Device mute status (0 = not muted, 1 = muted)         |
 | `testInProgress`          | boolean | true/false   | Whether self-test is running                          |
 | `hardwareFaultAlert`      | boolean | true/false   | Hardware fault detected                               |
-| `endOfServiceAlert`       | number  | 0-2          | End of service life alert                             |
+| `endOfServiceAlert`       | number  | 0-1          | End of service life alert (0 = normal, 1 = expired)   |
 | `interconnectSmokeAlarm`  | number  | 0-2          | Interconnected smoke alarm status                     |
 | `interconnectCoAlarm`     | number  | 0-2          | Interconnected CO alarm status                        |
-| `contaminationState`      | number  | 0-2          | Sensor contamination state                            |
+| `contaminationState`      | number  | 0-3          | Sensor contamination state (normal, low, warning, critical) - smoke alarms only |
 | `smokeSensitivityLevel`   | number  | 0-2          | Smoke sensitivity level                               |
-| `expressedState`          | number  | 0-10         | Overall alarm state                                   |
+| `expressedState`          | number  | 0-9          | Overall alarm state (9 = inoperative)                 |
 
 **Alarm State Values**:
 
@@ -578,8 +578,8 @@ Detects smoke and carbon monoxide with three alarm states.
 #### Reading State
 
 ```typescript
-const smokeState = accessory.clusters.smokeCoAlarm.smokeState
-const coState = accessory.clusters.smokeCoAlarm.coState
+const smokeState = (await api.matter!.getAccessoryState(accessory.UUID, 'smokeCoAlarm'))?.smokeState
+const coState = (await api.matter!.getAccessoryState(accessory.UUID, 'smokeCoAlarm'))?.coState
 
 const stateNames = ['Normal', 'Warning', 'Critical']
 log.info(`Smoke: ${stateNames[smokeState]}, CO: ${stateNames[coState]}`)
@@ -671,7 +671,7 @@ Represents water leak detection state using a boolean value.
 #### Reading State
 
 ```typescript
-const leakDetected = accessory.clusters.booleanState.stateValue
+const leakDetected = (await api.matter!.getAccessoryState(accessory.UUID, 'booleanState'))?.stateValue
 log.info(`Leak: ${leakDetected ? 'DETECTED' : 'None'}`)
 ```
 
