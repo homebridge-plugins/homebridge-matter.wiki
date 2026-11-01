@@ -97,15 +97,15 @@ api.matter?.types.ClosureControl.MainState.Moving
 #### Reading State
 
 ```typescript
-const closure = accessory.clusters.closureControl
+const closure = await api.matter!.getAccessoryState(uuid, 'closureControl')
 const stateNames = [
   'Stopped', 'Moving', 'WaitingForMotion', 'Error',
   'Calibrating', 'Protected', 'Disengaged', 'SetupRequired',
 ]
 
-log.info(`Closure is ${stateNames[closure.mainState]}`)
+log.info(`Closure is ${stateNames[closure?.mainState ?? 0]}`)
 
-const position = closure.overallCurrentState?.position
+const position = closure?.overallCurrentState?.position
 if (position !== undefined && position !== null) {
   const positionNames = [
     'closed', 'open', 'part open',
@@ -223,15 +223,16 @@ can build the type yourself:
 | `ManuallyOperable` | The `Disengaged` main state                         |
 
 ```typescript
-import { ClosureDevice, ClosureRequirements } from '@matter/main/devices/closure'
-
-const VentilatingClosure = ClosureDevice.with(
-  ClosureRequirements.ClosureControlServer.with('Positioning', 'Ventilation'),
+const VentilatingClosure = api.matter.deviceTypes.Closure.with(
+  api.matter.deviceRequirements.Closure.ClosureControlServer.with('Positioning', 'Ventilation'),
 )
 ```
 
-See [Custom Devices](https://github.com/homebridge-plugins/homebridge-matter/wiki/Custom-Devices)
-for how to register a type you have composed yourself.
+`deviceRequirements` needs Homebridge v2.4.0 or later. Give a composed closure
+`closureControl` handlers: matter.js's own server leaves every command
+unimplemented, and Homebridge only swaps in its handler-calling version when
+handlers are supplied. See
+[Customising Features](https://github.com/homebridge-plugins/homebridge-matter/wiki/Customising-Features).
 
 ---
 
@@ -286,10 +287,11 @@ api.matter?.types.MediaPlayback.PlaybackState.Playing
 #### Reading State
 
 ```typescript
-const playback = accessory.clusters.mediaPlayback
+// 'player' is the part ID - see 'Putting a player and a speaker together' below
+const playback = await api.matter!.getAccessoryState(uuid, 'mediaPlayback', 'player')
 const stateNames = ['Playing', 'Paused', 'NotPlaying', 'Buffering']
 
-log.info(`Player is ${stateNames[playback.currentState]}`)
+log.info(`Player is ${stateNames[playback?.currentState ?? 2]}`)
 ```
 
 <details>
@@ -349,6 +351,7 @@ async function updatePlaybackState(state: number) {
     uuid,
     api.matter?.clusterNames.MediaPlayback,
     { currentState: state },
+    'player',
   )
 }
 
@@ -432,10 +435,10 @@ function matterToVolume(level: number): number {
 #### Reading State
 
 ```typescript
-const level = accessory.clusters.levelControl.currentLevel
+const level = (await api.matter!.getAccessoryState(uuid, 'levelControl', 'speaker'))?.currentLevel ?? 0
 log.info(`Volume: ${matterToVolume(level)}%`)
 
-const muted = !accessory.clusters.onOff.onOff
+const muted = !(await api.matter!.getAccessoryState(uuid, 'onOff', 'speaker'))?.onOff
 log.info(`Muted: ${muted}`)
 ```
 
@@ -479,6 +482,7 @@ async function updateVolume(percent: number) {
     uuid,
     api.matter?.clusterNames.LevelControl,
     { currentLevel: volumeToMatter(percent) },
+    'speaker',
   )
 }
 
@@ -487,6 +491,7 @@ async function updateMuted(muted: boolean) {
     uuid,
     api.matter?.clusterNames.OnOff,
     { onOff: !muted },
+    'speaker',
   )
 }
 ```
@@ -504,35 +509,48 @@ clusters: {
 
 ## Putting a player and a speaker together
 
-The two are separate endpoints, registered as separate accessories under the
-same bridge. Give them related names so they read as one device in a controller.
+In Matter, the player and the speaker are two endpoints of one device. Register
+one accessory with the `BridgedNode` device type, and give it the player and the
+speaker as `parts` - see
+[Custom Devices](https://github.com/homebridge-plugins/homebridge-matter/wiki/Custom-Devices)
+for how parts work.
 
 ```typescript
-const playerUuid = api.matter!.uuid.generate(`${deviceId}:player`)
-const speakerUuid = api.matter!.uuid.generate(`${deviceId}:speaker`)
-
-api.matter?.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, [
+await api.matter?.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, [
   {
-    UUID: playerUuid,
-    displayName: `${deviceName} Player`,
-    deviceType: api.matter!.deviceTypes.MediaPlayer,
-    clusters: {
-      onOff: { onOff: false },
-      mediaPlayback: {
-        currentState: api.matter!.types.MediaPlayback.PlaybackState.NotPlaying,
+    UUID: api.matter!.uuid.generate(deviceId),
+    displayName: deviceName,
+    deviceType: api.matter!.deviceTypes.BridgedNode,
+    serialNumber: deviceId,
+    manufacturer: 'Acme',
+    model: 'Player-1',
+    context: { deviceId },
+    parts: [
+      {
+        id: 'player',
+        displayName: `${deviceName} Player`,
+        deviceType: api.matter!.deviceTypes.MediaPlayer,
+        clusters: {
+          onOff: { onOff: false },
+          mediaPlayback: {
+            currentState: api.matter!.types.MediaPlayback.PlaybackState.NotPlaying,
+          },
+        },
+        handlers: { /* as above */ },
       },
-    },
-    handlers: { /* as above */ },
-  },
-  {
-    UUID: speakerUuid,
-    displayName: `${deviceName} Speaker`,
-    deviceType: api.matter!.deviceTypes.Speaker,
-    clusters: {
-      onOff: { onOff: true },
-      levelControl: { currentLevel: volumeToMatter(50) },
-    },
-    handlers: { /* as above */ },
+      {
+        id: 'speaker',
+        displayName: `${deviceName} Speaker`,
+        deviceType: api.matter!.deviceTypes.Speaker,
+        clusters: {
+          onOff: { onOff: true },
+          levelControl: { currentLevel: volumeToMatter(50) },
+        },
+        handlers: { /* as above */ },
+      },
+    ],
   },
 ])
 ```
+
+Pass the part ID (`'player'` or `'speaker'`) when you read or update state.
