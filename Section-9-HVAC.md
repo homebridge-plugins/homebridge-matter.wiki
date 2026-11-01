@@ -2,6 +2,8 @@
 
 This guide covers Matter device types for HVAC (Heating, Ventilation, and Air Conditioning) devices, including thermostats and fans.
 
+The Matter spec files two related device types elsewhere: the room air conditioner is an appliance - see [Appliances (§13)](https://github.com/homebridge-plugins/homebridge-matter/wiki/Section-13-Appliances) - and the water heater is an energy device - see [Energy Devices (§14)](https://github.com/homebridge-plugins/homebridge-matter/wiki/Section-14-Energy).
+
 ---
 
 ## Thermostat

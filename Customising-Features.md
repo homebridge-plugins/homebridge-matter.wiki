@@ -116,6 +116,13 @@ Three things worth noticing, all of them consequences of Auto being gone:
 | `ElectricalSensor` | `ElectricalPowerMeasurementServer`, `ElectricalEnergyMeasurementServer`, `PowerTopologyServer` | per server | Detected from declared electrical cluster state |
 | `WaterValve` | `ValveConfigurationAndControlServer` | `TimeSync`, `Level` | none (base server) |
 | `RoboticVacuumCleaner` | `RvcRunModeServer`, `RvcCleanModeServer`, `ServiceAreaServer` | per server | ServiceArea features detected from declared areas/maps |
+| `WindowCovering` | `WindowCoveringServer` | `Lift`, `Tilt`, `PositionAwareLift`, `PositionAwareTilt`, … | Detected from the declared position attributes |
+| `WaterHeater` | `ThermostatServer`, `WaterHeaterManagementServer` | Thermostat: as above. Management: `EnergyManagement`, `TankPercent` | Thermostat `Heating` only; management none - compose it to declare `tankVolume`, `estimatedHeatRequired` or `tankPercentage` (Homebridge v2.5.0+) |
+| `EnergyEvse` | `EnergyEvseServer` | `ChargingPreferences`, `SoCReporting`, `PlugAndCharge`, `Rfid`, `V2X` | `ChargingPreferences`, plus `SoCReporting` from `stateOfCharge`/`batteryCapacity`, `PlugAndCharge` from `vehicleId`, `V2X` from any discharging attribute (Homebridge v2.5.0+) |
+| `DeviceEnergyManagement` | `DeviceEnergyManagementServer` | `PowerAdjustment`, `PowerForecastReporting`, `StateForecastReporting`, `Pausable`, `StartTimeAdjustment`, … | `PowerAdjustment` from `powerAdjustmentCapability`, a forecast feature from `forecast` (Homebridge v2.5.0+) |
+| `PowerSource` | `PowerSourceServer` | `Wired`, `Battery`, `Rechargeable`, `Replaceable` | `Battery` + `Rechargeable` when any `bat*` attribute is declared, otherwise `Wired` |
+| `ElectricalMeter`, `ElectricalUtilityMeter` | the electrical measurement servers (and `MeterIdentificationServer` for the utility meter) | per server | Detected from declared electrical cluster state (Homebridge v2.5.0+) |
+| `ElectricalEnergyTariff` | `CommodityPriceServer`, `CommodityTariffServer`, … | per server | none - a tariff has no cluster of its own until you compose one (Homebridge v2.5.0+) |
 
 > [!NOTE]
 > Some clusters are customised by **what you declare**, not by composing: WindowCovering (Lift/Tilt from the position attributes you declare), ColorControl (from your colour handlers and attributes), FanControl (Auto from a `fanModeSequence` that offers it, Homebridge v2.5.0 or later), ServiceArea and the electrical measurement clusters. For those, declaring different state *is* the customisation — `deviceRequirements` is not needed.

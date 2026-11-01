@@ -29,6 +29,8 @@ Detailed examples for every supported device type:
 - **[Closure Devices (§8)](Section-8-Closure)** - Door Locks, Window Blinds, and Venetian Blinds
 - **[HVAC (§9)](Section-9-HVAC)** - Thermostats and Fans
 - **[Robotic Devices (§12)](Section-12-Robotic)** - Robotic Vacuum Cleaners
+- **[Appliances (§13)](Section-13-Appliances)** - Room Air Conditioners
+- **[Energy Devices (§14)](Section-14-Energy)** - EV Chargers, Water Heaters, Solar Power, Home Batteries and Electricity Meters
 - **[Custom Devices](Custom-Devices)** - Power Strip
 
 ## Key Concepts
