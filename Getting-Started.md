@@ -19,7 +19,7 @@ export function registerMyDevice(api: API) {
     manufacturer: 'My Company',
     model: 'Model v1',
 
-    // Optional: Persistent context storage
+    // Persistent context storage - required, use {} if you have nothing to store
     context: {
       deviceId: 'my-device-123',
     },
@@ -104,6 +104,7 @@ matter.deviceTypes.ExtendedColorLight
 ```typescript
 matter.deviceTypes.OnOffSwitch
 matter.deviceTypes.OnOffOutlet
+matter.deviceTypes.DimmableOutlet
 matter.deviceTypes.GenericSwitch  // Stateless remote / button (Homebridge ≥ 2.0.0)
 ```
 
@@ -117,6 +118,7 @@ matter.deviceTypes.MotionSensor
 matter.deviceTypes.ContactSensor
 matter.deviceTypes.LeakSensor
 matter.deviceTypes.SmokeSensor
+matter.deviceTypes.ElectricalSensor  // Power and energy readings (Homebridge ≥ 2.2.0)
 ```
 
 ### HVAC
@@ -131,19 +133,41 @@ matter.deviceTypes.RoomAirConditioner
 matter.deviceTypes.DoorLock
 ```
 
-### Window Coverings
+### Window Coverings and Closures
 ```typescript
 matter.deviceTypes.WindowCovering
+matter.deviceTypes.Closure  // Garage doors, gates (Homebridge ≥ 2.3.0)
 ```
 
-### Appliances
+### Robotic
 ```typescript
 matter.deviceTypes.RoboticVacuumCleaner
+```
+
+### Media (Homebridge ≥ 2.3.0)
+```typescript
+matter.deviceTypes.MediaPlayer
+matter.deviceTypes.Speaker
+```
+
+### Energy (Homebridge ≥ 2.5.0)
+```typescript
+matter.deviceTypes.WaterHeater
+matter.deviceTypes.EnergyEvse
+matter.deviceTypes.SolarPower
+matter.deviceTypes.BatteryStorage
+matter.deviceTypes.ElectricalMeter
+matter.deviceTypes.ElectricalUtilityMeter
+matter.deviceTypes.ElectricalEnergyTariff
+matter.deviceTypes.PowerSource           // Used as a part of a composed device
+matter.deviceTypes.DeviceEnergyManagement  // Used as a part of a composed device
 ```
 
 ### Other
 ```typescript
 matter.deviceTypes.Pump
+matter.deviceTypes.WaterValve
+matter.deviceTypes.BridgedNode  // Parent for composed devices - see Custom Devices
 ```
 
 </details>
