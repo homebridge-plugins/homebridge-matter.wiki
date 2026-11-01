@@ -151,7 +151,7 @@ handlers: {
    - Common commands:
      - **OnOff**: `on()`, `off()`, `toggle()`
      - **LevelControl**: `moveToLevel()`, `moveToLevelWithOnOff()`, `step()`, `stop()`
-     - **ColorControl**: `moveToHue()`, `moveToSaturation()`, `moveToHueAndSaturation()`
+     - **ColorControl**: `moveToHueLogic()`, `moveToSaturationLogic()`, `moveToHueAndSaturationLogic()`, `moveToColorLogic()`, `moveToColorTemperatureLogic()` - Homebridge calls the colour handlers by these `...Logic` names
      - **DoorLock**: `lockDoor()`, `unlockDoor()`
 
 **Practical example - Brightness:**
@@ -196,7 +196,7 @@ handlers: {
     // TypeScript infers: { targetX, targetY, transitionTime }
     moveToColorLogic: async (request) => {
       const { targetX, targetY } = request  // Autocomplete works!
-      await device.setColorXY(targetX / 65535, targetY / 65535)
+      await device.setColorXY(targetX / 65536, targetY / 65536)
     },
   },
 }
@@ -246,6 +246,8 @@ MatterRequests.Stop // { optionsMask?, optionsOverride? }
 | `moveToColorLogic` | `{ targetX, targetY, transitionTime }` | NOT `colorX`/`colorY` |
 | `moveToHueAndSaturationLogic` | `{ hue, saturation, transitionTime }` | Same property names |
 | `moveToColorTemperatureLogic` | `{ colorTemperatureMireds, transitionTime }` | Same property names |
+| `moveToHueLogic` | `{ targetHue, direction, transitionTime, isEnhancedHue }` | |
+| `moveToSaturationLogic` | `{ targetSaturation, transitionTime }` | |
 
 #### Door Lock
 ```typescript
@@ -275,7 +277,7 @@ clusters: {
   booleanState: { stateValue: true },
 
   powerSource: {
-    status: 0,                 // 0 = Active, 1 = Standby, 2 = Unavailable
+    status: 1,                 // 0 = Unspecified, 1 = Active, 2 = Standby, 3 = Unavailable
     order: 0,                  // 0 = primary power source
     description: 'Battery',
     batPercentRemaining: 150,  // see the half-percent note below
@@ -303,7 +305,7 @@ await this.updateState('powerSource', { batPercentRemaining, batChargeLevel })
 Reading it back, halve it:
 
 ```typescript
-const percentage = accessory.clusters.powerSource.batPercentRemaining / 2
+const percentage = ((await this.readState('powerSource'))?.batPercentRemaining ?? 0) / 2
 ```
 
 ### Rechargeable batteries
@@ -312,11 +314,10 @@ The feature set is chosen from the attributes you declare:
 
 | You declare | Composed as |
 | --- | --- |
-| `batPercentRemaining` and/or `batChargeLevel` | `Battery` |
-| ...plus `batChargeState` | `Battery` and `Rechargeable` |
-| neither | base `PowerSource`, no battery attributes |
+| any battery attribute (`bat...`) | `Battery` and `Rechargeable` |
+| no battery attributes | `Wired` |
 
-So a replaceable-cell sensor should simply omit `batChargeState`, while a rechargeable device (a robot vacuum, say) declares it and gets the extra attributes.
+Every battery gets `Rechargeable` (Homebridge v2.3.0 or later), so a device that starts reporting its charge state later is not rejected. If you leave out `batChargeState`, Homebridge sets it to `0` (Unknown). A rechargeable device (a robot vacuum, say) should declare a real charge state and keep it updated.
 
 ### Read-only devices work too
 
@@ -408,7 +409,7 @@ For HAP developers, here's how common patterns translate:
 | **Services/Clusters**     | Added dynamically with `addService()`                 | Defined upfront in `clusters` object                     |
 | **Handlers**              | Registered per-characteristic (`onSet`, `onGet`)      | Grouped by cluster in `handlers` object                  |
 | **State Updates**         | `updateCharacteristic()` per characteristic           | `updateAccessoryState()` per cluster                     |
-| **Reading State**         | Via getter methods or cached values                   | Direct property access: `accessory.clusters.onOff.onOff` |
+| **Reading State**         | Via getter methods or cached values                   | `await api.matter.getAccessoryState(uuid, 'onOff')` |
 | **Multiple Capabilities** | Multiple services on one accessory                    | Multiple clusters in one endpoint                        |
 | **Automatic Updates**     | Automatic after handlers, manual for external changes | Automatic after handlers, manual for external changes    |
 
@@ -452,7 +453,7 @@ mqttClient.on('message', async (topic, message) => {
   const deviceIsOn = deviceState.state === 'ON'
 
   // Check if state changed
-  const currentMatterState = accessory.clusters.onOff.onOff
+  const currentMatterState = (await api.matter!.getAccessoryState(accessory.UUID, 'onOff'))?.onOff
   if (deviceIsOn !== currentMatterState) {
     // ✅ Update Matter state - this is required!
     await this.updateState(this.matter.clusterNames.OnOff, { onOff: deviceIsOn })
