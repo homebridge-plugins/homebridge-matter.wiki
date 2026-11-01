@@ -31,8 +31,7 @@ Located in `src/devices/custom/PowerStripAccessory.ts`, this example shows:
 1. **Parts Definition**: Using the `parts` array to create independent Matter endpoints
 2. **Handler Context**: Using the `context` parameter to identify which part triggered the handler
 3. **Individual Control**: Each part has its own handlers that receive the `partId` in context
-4. **Master Control**: Main accessory handlers can control all parts simultaneously
-5. **State Updates**: Updating state for specific parts using the optional `partId` parameter
+4. **State Updates**: Updating state for specific parts using the optional `partId` parameter
 
 #### Basic Structure with Parts
 
@@ -155,11 +154,7 @@ public async getOutletState(outletNumber: 1 | 2 | 3 | 4): Promise<boolean> {
   const partId = `outlet-${outletNumber}`
 
   // Get state for specific part using partId parameter
-  const state = await this.matter.getAccessoryState(
-    this.uuid,
-    this.matter.clusterNames.OnOff,
-    partId
-  )
+  const state = await this.readState('onOff', partId)
 
   return state?.onOff === true
 }
@@ -173,10 +168,10 @@ When outlet states change externally (via physical buttons, API, or another cont
 
 ```typescript
 // Update a single outlet state
-powerStrip.updateOutletStateFromExternal(3, true) // Outlet 3 turned on externally
+await powerStrip.updateOutletStateFromExternal(3, true) // Outlet 3 turned on externally
 
 // Update all outlet states at once
-powerStrip.updateAllOutletStatesFromExternal({
+await powerStrip.updateAllOutletStatesFromExternal({
   outlet1: true,
   outlet2: false,
   outlet3: true,
@@ -186,24 +181,24 @@ powerStrip.updateAllOutletStatesFromExternal({
 
 **Method Signatures:**
 ```typescript
-public updateOutletStateFromExternal(outletNumber: 1 | 2 | 3 | 4, isOn: boolean): void
-public updateAllOutletStatesFromExternal(states: {
+public async updateOutletStateFromExternal(outletNumber: 1 | 2 | 3 | 4, isOn: boolean): Promise<void>
+public async updateAllOutletStatesFromExternal(states: {
   outlet1: boolean
   outlet2: boolean
   outlet3: boolean
   outlet4: boolean
-}): void
+}): Promise<void>
 ```
 
 <details>
 <summary>Implementation Detail</summary>
 
 ```typescript
-public updateOutletStateFromExternal(outletNumber: 1 | 2 | 3 | 4, isOn: boolean): void {
+public async updateOutletStateFromExternal(outletNumber: 1 | 2 | 3 | 4, isOn: boolean): Promise<void> {
   const partId = `outlet-${outletNumber}`
 
   // Update specific part state using partId parameter
-  this.updateState(this.matter.clusterNames.OnOff, { onOff: isOn }, partId)
+  await this.updateState(this.matter.clusterNames.OnOff, { onOff: isOn }, partId)
 }
 ```
 
@@ -281,52 +276,9 @@ class MyPowerStripPlugin {
 
 #### State Persistence
 
-The power strip automatically persists outlet states using the `context` object:
+Homebridge's Matter accessory cache keeps each outlet's on/off state. A restored accessory keeps its cached state when you register it again on the next start, so you do not need to save outlet states yourself.
 
-- States are saved automatically when outlets are controlled
-- States are restored when Homebridge restarts
-- The `context` object is accessible for custom data storage
-
-```typescript
-// Context is automatically saved with outlet states
-context: {
-  outlets: {
-    outlet1: { isOn: true },
-    outlet2: { isOn: false },
-    outlet3: { isOn: true },
-    outlet4: { isOn: false },
-  },
-  // You can add custom data here too
-  customData: 'your data'
-}
-```
-
-#### Master Control Behaviour
-
-The power strip's main accessory provides a master on/off control to control all outlets simultaneously:
-
-- **Master ON**: Turns all four outlet parts ON
-- **Master OFF**: Turns all four outlet parts OFF
-
-<details>
-<summary>Implementation example</summary>
-
-```typescript
-private async handleMasterOn(): Promise<void> {
-  this.logInfo('Master ON - turning on all outlets.')
-
-  // Update each outlet's state
-  for (let i = 1; i <= 4; i++) {
-    const partId = `outlet-${i}`
-    this.updateState(this.matter.clusterNames.OnOff, { onOff: true }, partId)
-  }
-
-  // Control your physical device
-  // await myPowerStripAPI.turnOnAllOutlets()
-}
-```
-
-</details>
+Use the `context` object only for your own data, such as the device ID on your account.
 
 #### Composed Device Behaviour
 
