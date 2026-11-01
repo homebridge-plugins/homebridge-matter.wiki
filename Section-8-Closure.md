@@ -53,7 +53,7 @@ api.matter?.types.DoorLock.LockType.Mortise
 #### Reading State
 
 ```typescript
-const lockState = accessory.clusters.doorLock.lockState
+const lockState = (await api.matter!.getAccessoryState(accessory.UUID, 'doorLock'))?.lockState
 const stateNames = ['NotFullyLocked', 'Locked', 'Unlocked']
 log.info(`Lock state: ${stateNames[lockState]}`)
 ```
@@ -169,18 +169,46 @@ This is the opposite of intuitive expectation. You must convert between "open pe
 
 ¹ Tilt attributes are only present on Venetian blinds with tilt control
 
+#### Initial State
+
+```typescript
+clusters: {
+  windowCovering: {
+    targetPositionLiftPercent100ths: 5000,
+    currentPositionLiftPercent100ths: 5000,
+    // Venetian blinds also declare the two tilt positions:
+    // targetPositionTiltPercent100ths: 5000,
+    // currentPositionTiltPercent100ths: 5000,
+    operationalStatus: { global: 0, lift: 0, tilt: 0 },
+    endProductType: 0, // 0 = roller shade, 12 = interior Venetian blind
+    configStatus: {
+      operational: true,
+      onlineReserved: true,
+      liftMovementReversed: false,
+      liftPositionAware: true,
+      tiltPositionAware: false, // true for Venetian blinds with tilt
+      liftEncoderControlled: true,
+      tiltEncoderControlled: false,
+    },
+  },
+},
+```
+
+> [!IMPORTANT]
+> Set `configStatus.liftPositionAware: true` (and `tiltPositionAware: true` for tilt). Homebridge picks the Lift and Tilt features from the position attributes you declare, but only adds `PositionAwareLift` / `PositionAwareTilt` when these flags are `true` - and without those features the position attributes do not exist.
+
 #### Reading State
 
 ```typescript
 // Read lift position (convert to open percentage)
-const closedPercent100ths = accessory.clusters.windowCovering.currentPositionLiftPercent100ths
+const closedPercent100ths = (await api.matter!.getAccessoryState(accessory.UUID, 'windowCovering'))?.currentPositionLiftPercent100ths
 const closedPercent = closedPercent100ths / 100
 const openPercent = 100 - closedPercent // Invert!
 
 log.info(`Blind is ${openPercent}% open`)
 
 // Read tilt position (convert to degrees for Venetian blinds)
-const tiltPercent100ths = accessory.clusters.windowCovering.currentPositionTiltPercent100ths
+const tiltPercent100ths = (await api.matter!.getAccessoryState(accessory.UUID, 'windowCovering'))?.currentPositionTiltPercent100ths
 const degrees = Math.round((tiltPercent100ths / 10000) * 90)
 log.info(`Tilt angle: ${degrees}°`) // 0° = horizontal, 90° = vertical
 ```
