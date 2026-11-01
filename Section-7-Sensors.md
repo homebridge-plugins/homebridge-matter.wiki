@@ -17,6 +17,8 @@ This guide covers Matter device types for various sensors, including air quality
 
 **Apple Home Compatibility Note**: Currently, **only the Air Quality cluster** appears in the Apple Home app. The PM2.5, PM10, temperature, and humidity measurements are available in the Matter accessory but are not displayed by Apple Home. However, these measurements can be accessed by other Matter-compatible apps.
 
+**Needs Homebridge v2.5.1 or later**: the PM2.5, PM10, temperature, and humidity clusters are optional, and Homebridge v2.5.1 adds each one you declare state for. Before that they were left off the accessory without an error, and every later update failed. Each PM reading also needs `measurementUnit`, or Homebridge leaves it out with a warning.
+
 #### Clusters
 
 This device combines multiple measurement clusters:
