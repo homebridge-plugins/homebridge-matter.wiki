@@ -1,6 +1,6 @@
-## Appliances
+## Robotic Devices
 
-This guide covers Matter device types for smart home appliances, including robotic vacuum cleaners.
+This guide covers Matter robotic device types - robotic vacuum cleaners.
 
 ---
 
@@ -55,7 +55,7 @@ Controls the vacuum's cleaning mode (Vacuum, Mop, etc.).
 > [!NOTE]
 > Requires Homebridge v2.5.0 or later.
 
-By default, the clean mode can only be changed while the vacuum is idle (its run mode has the Idle tag). A change asked for mid-run is answered with `InvalidInMode`, as the Matter spec requires.
+By default, the clean mode is meant to be changed only while the vacuum is idle (its run mode has the Idle tag). The Matter spec says a mid-run change should be refused with `InvalidInMode`, so controllers only offer it while idle. Homebridge does not enforce this: if such a request arrives, it still reaches your `changeToMode` handler, so refuse it there if your vacuum cannot do it.
 
 If your vacuum can switch modes while it is cleaning, turn on the `DirectModeChange` feature with the accessory's `features` field. Controllers then offer the change mid-run, and it reaches your `rvcCleanMode.changeToMode` handler:
 
@@ -135,7 +135,7 @@ Each area in `supportedAreas` has this structure:
     locationInfo: {
       locationName: 'Living Room',
       floorNumber: 0,
-      areaType: 7,  // AreaNamespaceTag (e.g., 7 = LivingRoom)
+      areaType: 52,  // AreaNamespaceTag (e.g., 52 = LivingRoom)
     },
     landmarkInfo: null,
   },
@@ -150,7 +150,7 @@ Reports battery status, charge level, and remaining percentage.
 
 | Attribute             | Type   | Description                                    |
 |-----------------------|--------|------------------------------------------------|
-| `status`              | number | Power source status (0 = Active)               |
+| `status`              | number | Power source status (1 = Active)               |
 | `order`               | number | Priority order (0 = Primary)                   |
 | `description`         | string | Power source description (e.g., "Battery")     |
 | `batPercentRemaining` | number | Battery percentage (0-200, where 200 = 100%)   |
@@ -183,10 +183,10 @@ Reports battery status, charge level, and remaining percentage.
 #### Reading State
 
 ```typescript
-const runMode = accessory.clusters.rvcRunMode.currentMode
-const cleanMode = accessory.clusters.rvcCleanMode.currentMode
-const opState = accessory.clusters.rvcOperationalState.operationalState
-const battery = accessory.clusters.powerSource.batPercentRemaining
+const runMode = (await api.matter!.getAccessoryState(accessory.UUID, 'rvcRunMode'))?.currentMode
+const cleanMode = (await api.matter!.getAccessoryState(accessory.UUID, 'rvcCleanMode'))?.currentMode
+const opState = (await api.matter!.getAccessoryState(accessory.UUID, 'rvcOperationalState'))?.operationalState
+const battery = (await api.matter!.getAccessoryState(accessory.UUID, 'powerSource'))?.batPercentRemaining
 
 const runModes = ['Idle', 'Cleaning']
 const cleanModes = ['Vacuum', 'Mop']
@@ -420,11 +420,15 @@ clusters: {
       { operationalStateId: 1 },  // running
       { operationalStateId: 2 },  // paused
       { operationalStateId: 3 },  // error
+      { operationalStateId: 64 }, // seeking charger
+      { operationalStateId: 65 }, // charging
+      { operationalStateId: 66 }, // docked
     ],
     operationalState: 0,  // Stopped
+    // Every state you set later must be in this list, or the update is rejected
   },
   powerSource: {
-    status: 0,  // 0 = Active
+    status: 1,  // 1 = Active
     order: 0,  // Primary power source
     description: 'Battery',
     batPercentRemaining: 200,  // 200 = 100% (use percent * 2)
@@ -438,7 +442,7 @@ clusters: {
         areaId: 0,
         mapId: null,  // must be null when supportedMaps is empty
         areaInfo: {
-          locationInfo: { locationName: 'Living Room', floorNumber: 0, areaType: 7 },
+          locationInfo: { locationName: 'Living Room', floorNumber: 0, areaType: 52 },
           landmarkInfo: null,
         },
       },
@@ -446,7 +450,7 @@ clusters: {
         areaId: 1,
         mapId: null,
         areaInfo: {
-          locationInfo: { locationName: 'Kitchen', floorNumber: 0, areaType: 10 },
+          locationInfo: { locationName: 'Kitchen', floorNumber: 0, areaType: 47 },
           landmarkInfo: null,
         },
       },
