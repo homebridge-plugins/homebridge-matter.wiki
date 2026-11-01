@@ -31,4 +31,4 @@ sudo npm i -g @homebridge-plugins/homebridge-matter@latest
 ## Notes
 
 - After a fix is released properly, old beta versions are deprecated on npm - you may see a deprecation notice in your logs or the UI, which simply means it is time to move back to the `latest` version.
-- If you are testing a fix, it often helps to also capture debug logs: enable Homebridge debug mode (Homebridge UI → Settings → Log Settings → debug level) and restart.
+- If you are testing a fix, it often helps to also capture debug logs: turn on **Homebridge Debug Mode** (Homebridge UI → Settings → Startup & Environment), or for a child bridge, **Debug Mode** in its child bridge settings on the Plugins page, then restart.
