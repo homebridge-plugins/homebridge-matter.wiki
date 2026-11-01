@@ -6,14 +6,17 @@ The Homebridge Matter API allows you to create **virtual Matter devices** that b
 
 ### Getting Started
 - **[Enabling Matter](Enabling-Matter)** - Set up Matter in the Homebridge UI
+- **[Configuration](Configuration)** - The example plugin's options
 
 ### Development Guide
 - **[Core Concepts](Core-Concepts)** - Understand Matter architecture and how it compares to HAP
 - **[Getting Started](Getting-Started)** - Your first Matter device implementation
 - **[State Management](State-Management)** - Reading and updating device state
 - **[Monitoring External Changes](Monitoring-External-Changes)** - Keep Matter devices in sync with physical devices
+- **[Error Handling](Error-Handling)** - Telling a controller why a command failed
 - **[Best Practices](Best-Practices)** - Recommended patterns and common pitfalls
 - **[Advanced Patterns](Advanced-Patterns)** - Multi-component devices and custom implementations
+- **[Customising Features](Customising-Features)** - Choosing a cluster's features yourself
 
 ### Reference
 - **[API Reference](API-Reference)** - Complete API documentation
@@ -24,13 +27,14 @@ The Homebridge Matter API allows you to create **virtual Matter devices** that b
 Detailed examples for every supported device type:
 - **[Lighting Devices (§4)](Section-4-Lighting)** - On/Off, Dimmable, Colour Temperature, and Colour Lights
 - **[Smart Plugs/Actuators (§5)](Section-5-Smart-Plugs)** - On/Off Outlets
-- **[Switches & Controllers (§6)](Section-6-Switches)** - On/Off Switches
-- **[Sensors (§7)](Section-7-Sensors)** - Contact, Occupancy, Light, Temperature, Humidity, Smoke, and Leak
+- **[Switches & Controllers (§6)](Section-6-Switches)** - On/Off Switches and Generic Switches (buttons)
+- **[Sensors (§7)](Section-7-Sensors)** - Air Quality, Contact, Occupancy, Light, Temperature, Humidity, Smoke/CO, and Leak
 - **[Closure Devices (§8)](Section-8-Closure)** - Door Locks, Window Blinds, and Venetian Blinds
 - **[HVAC (§9)](Section-9-HVAC)** - Thermostats and Fans
 - **[Robotic Devices (§12)](Section-12-Robotic)** - Robotic Vacuum Cleaners
 - **[Appliances (§13)](Section-13-Appliances)** - Room Air Conditioners
 - **[Energy Devices (§14)](Section-14-Energy)** - EV Chargers, Water Heaters, Solar Power, Home Batteries and Electricity Meters
+- **[Closure and Media Devices](Closure-and-Media-Devices)** - Closures (garage doors, gates), Media Players and Speakers
 - **[Custom Devices](Custom-Devices)** - Power Strip
 
 ## Key Concepts
