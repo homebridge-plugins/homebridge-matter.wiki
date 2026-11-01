@@ -33,7 +33,9 @@ This plugin provides example implementations of Matter device types in Homebridg
 
 - [Home](https://github.com/homebridge-plugins/homebridge-matter/wiki/Home)
 - [Enabling Matter](https://github.com/homebridge-plugins/homebridge-matter/wiki/Enabling-Matter)
+- [Configuration](https://github.com/homebridge-plugins/homebridge-matter/wiki/Configuration)
 - [Beta Version](https://github.com/homebridge-plugins/homebridge-matter/wiki/Beta-Version)
+- [Node Version](https://github.com/homebridge-plugins/homebridge-matter/wiki/Node-Version)
 
 ### Development Guide
 
@@ -64,6 +66,7 @@ This plugin provides example implementations of Matter device types in Homebridg
 - [Robotic Devices (§12)](https://github.com/homebridge-plugins/homebridge-matter/wiki/Section-12-Robotic)
 - [Appliances (§13)](https://github.com/homebridge-plugins/homebridge-matter/wiki/Section-13-Appliances)
 - [Energy Devices (§14)](https://github.com/homebridge-plugins/homebridge-matter/wiki/Section-14-Energy)
+- [Closure and Media Devices](https://github.com/homebridge-plugins/homebridge-matter/wiki/Closure-and-Media-Devices)
 - [Custom Devices](https://github.com/homebridge-plugins/homebridge-matter/wiki/Custom-Devices)
 
 ### Help/About
