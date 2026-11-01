@@ -2,36 +2,11 @@
 
 After implementing your device, you'll need to read and update its state for both Flow A (handlers) and Flow B (external changes).
 
-There are two ways to read cluster state:
+There are two ways to read cluster state.
 
-### Method 1: Direct Property Access (Recommended)
+### Method 1: API Method (Recommended)
 
-Access cluster attributes directly from the accessory object:
-
-```typescript
-// Read power state
-const isOn = accessory.clusters.onOff.onOff // boolean
-
-// Read brightness
-const level = accessory.clusters.levelControl.currentLevel // 1-254
-const percent = Math.round((level / 254) * 100) // Convert to percentage
-
-// Read color
-const hue = accessory.clusters.colorControl.currentHue // 0-254
-const saturation = accessory.clusters.colorControl.currentSaturation // 0-254
-```
-
-**When to use**: This is the recommended approach in most cases when you have a reference to the accessory object.
-
-**Benefits**:
-- ✅ Simple and direct
-- ✅ TypeScript autocomplete works well
-- ✅ No additional function call overhead
-- ✅ Used in all official examples
-
-### Method 2: API Method (Special Cases)
-
-Use the API method when you don't have a reference to the accessory object. Known cluster names provide typed return values via `ClusterStateMap`:
+Read the live state from Homebridge. Known cluster names provide typed return values via `ClusterStateMap`:
 
 ```typescript
 // Read state by UUID — return type is Partial<OnOffState> | undefined
@@ -47,13 +22,20 @@ if (levelState) {
 }
 ```
 
-**When to use**:
-- When you only have the UUID (not the accessory object)
-- After plugin restart, when you need to read the state but have lost local variables
-- When multiple parts of code need to access the same accessory state
-- For debugging and logging utilities
+If you extend `BaseMatterAccessory`, `this.readState('onOff')` does the same (see [Typed Helpers](#typed-helpers-in-basematteraccessory) below).
+
+**When to use**: whenever you need the current value - this is what the example plugin does.
 
 **Note**: Returns `undefined` if the accessory or cluster is not found.
+
+### Method 2: The `clusters` Object (Not Reliable)
+
+```typescript
+const isOn = accessory.clusters.onOff.onOff
+```
+
+> [!WARNING]
+> `accessory.clusters` is the starting state you passed in, plus the updates your own plugin makes. It does not follow changes made from a controller, and after a restart it does not hold the cached state Homebridge restored. Do not use it to read the current value.
 
 ## Updating State
 
@@ -204,6 +186,30 @@ api.matter?.clusterNames.SmokeCoAlarm
 api.matter?.clusterNames.RvcRunMode
 api.matter?.clusterNames.RvcOperationalState
 api.matter?.clusterNames.RvcCleanMode
+api.matter?.clusterNames.ServiceArea
+```
+
+### Power and Energy Clusters
+```typescript
+api.matter?.clusterNames.PowerSource
+api.matter?.clusterNames.ElectricalPowerMeasurement
+api.matter?.clusterNames.ElectricalEnergyMeasurement
+api.matter?.clusterNames.WaterHeaterMode
+api.matter?.clusterNames.WaterHeaterManagement
+api.matter?.clusterNames.DeviceEnergyManagement
+api.matter?.clusterNames.DeviceEnergyManagementMode
+api.matter?.clusterNames.EnergyEvse
+api.matter?.clusterNames.EnergyEvseMode
+api.matter?.clusterNames.MeterIdentification
+```
+
+### Closures, Media and Switches
+```typescript
+api.matter?.clusterNames.ClosureControl
+api.matter?.clusterNames.ValveConfigurationAndControl
+api.matter?.clusterNames.MediaPlayback
+api.matter?.clusterNames.KeypadInput
+api.matter?.clusterNames.Switch
 ```
 
 ### Pump & Other
