@@ -31,7 +31,7 @@ mqttClient.on('message', async (topic, message) => {
     const deviceIsOn = deviceState.state === 'ON'
 
     // Compare with current Matter state
-    const currentMatterState = accessory.clusters.onOff.onOff
+    const currentMatterState = (await api.matter?.getAccessoryState(accessory.UUID, 'onOff'))?.onOff
 
     if (deviceIsOn !== currentMatterState) {
       log.info(`Device changed: ${deviceIsOn ? 'ON' : 'OFF'}`)
@@ -59,7 +59,7 @@ ws.on('message', async (data) => {
 
   if (event.type === 'state_changed') {
     const deviceIsOn = event.state === 'ON'
-    const currentMatterState = accessory.clusters.onOff.onOff
+    const currentMatterState = (await api.matter?.getAccessoryState(accessory.UUID, 'onOff'))?.onOff
 
     if (deviceIsOn !== currentMatterState) {
       await api.matter?.updateAccessoryState(
@@ -88,7 +88,7 @@ app.use(express.json())
 
 app.post('/webhook/light-001/state', async (req, res) => {
   const deviceIsOn = req.body.state === 'ON'
-  const currentMatterState = accessory.clusters.onOff.onOff
+  const currentMatterState = (await api.matter?.getAccessoryState(accessory.UUID, 'onOff'))?.onOff
 
   if (deviceIsOn !== currentMatterState) {
     await api.matter?.updateAccessoryState(
@@ -123,7 +123,7 @@ setInterval(async () => {
     const deviceIsOn = data.state === 'ON'
 
     // Compare with current Matter state
-    const currentMatterState = accessory.clusters.onOff.onOff
+    const currentMatterState = (await api.matter?.getAccessoryState(accessory.UUID, 'onOff'))?.onOff
 
     // Only update if changed (avoid unnecessary updates)
     if (deviceIsOn !== currentMatterState) {
@@ -149,7 +149,7 @@ Check if the state actually changed before calling `updateAccessoryState()`:
 
 ```typescript
 // ✅ GOOD: Only update if changed
-const currentState = accessory.clusters.onOff.onOff
+const currentState = (await api.matter?.getAccessoryState(accessory.UUID, 'onOff'))?.onOff
 if (newState !== currentState) {
   await api.matter?.updateAccessoryState(uuid, api.matter?.clusterNames.OnOff, { onOff: newState })
 }
