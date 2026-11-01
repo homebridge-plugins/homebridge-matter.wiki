@@ -34,6 +34,10 @@ const powerStripAccessory = {
   UUID: api.matter?.uuid.generate('power-strip'),
   displayName: 'Power Strip',
   deviceType: api.matter?.deviceTypes.BridgedNode,
+  serialNumber: 'STRIP-001',
+  manufacturer: 'Acme',
+  model: 'Strip-3',
+  context: {},
 
   // BridgedNode is a non-controllable container — no clusters or handlers on the parent.
   // All outlets are defined as child parts below.
@@ -121,15 +125,16 @@ handlers: {
 Use the `partId` parameter when updating the state for specific outlets:
 
 ```typescript
-// Update main outlet (outlet 1)
-api.matter?.updateAccessoryState(
+// Update outlet 1 - the parent has no onOff cluster, so always pass a part ID
+await api.matter?.updateAccessoryState(
   uuid,
   api.matter?.clusterNames.OnOff,
-  { onOff: true }
+  { onOff: true },
+  'outlet-1' // Part ID
 )
 
 // Update outlet 2
-api.matter?.updateAccessoryState(
+await api.matter?.updateAccessoryState(
   uuid,
   api.matter?.clusterNames.OnOff,
   { onOff: true },
@@ -137,7 +142,7 @@ api.matter?.updateAccessoryState(
 )
 
 // Update outlet 3
-api.matter?.updateAccessoryState(
+await api.matter?.updateAccessoryState(
   uuid,
   api.matter?.clusterNames.OnOff,
   { onOff: true },
@@ -150,12 +155,13 @@ api.matter?.updateAccessoryState(
 Similarly, read state for specific outlets:
 
 ```typescript
-// Read main outlet state
-const mainState = await api.matter?.getAccessoryState(
+// Read outlet 1 state
+const outlet1State = await api.matter?.getAccessoryState(
   uuid,
-  api.matter?.clusterNames.OnOff
+  api.matter?.clusterNames.OnOff,
+  'outlet-1' // Part ID
 )
-log.info(`Main outlet: ${mainState?.onOff ? 'ON' : 'OFF'}`)
+log.info(`Outlet 1: ${outlet1State?.onOff ? 'ON' : 'OFF'}`)
 
 // Read outlet 2 state
 const outlet2State = await api.matter?.getAccessoryState(
