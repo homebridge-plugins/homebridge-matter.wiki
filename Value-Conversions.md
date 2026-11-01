@@ -91,7 +91,7 @@ const kelvin = Math.round(1000000 / mireds)
 
 **Example:**
 ```typescript
-// Convert 4000K (warm white) to mireds
+// Convert 4000K (neutral white) to mireds
 const kelvin = 4000
 const mireds = Math.round(1000000 / kelvin)
 // Result: 250
@@ -103,7 +103,7 @@ const kelvin = Math.round(1000000 / mireds)
 ```
 
 **Common colour temperatures:**
-- 2200K (warm/candle): 454 mireds
+- 2200K (warm/candle): 455 mireds
 - 2700K (warm white): 370 mireds
 - 4000K (neutral white): 250 mireds
 - 5500K (daylight): 182 mireds
@@ -111,16 +111,16 @@ const kelvin = Math.round(1000000 / mireds)
 
 ### XY Colour (Matter ↔ Float)
 
-Matter uses 0-65535 for CIE XY colour coordinates (representing 0.0-1.0).
+Matter stores CIE XY colour coordinates as `value / 65536`, with a maximum of 65279 (about 0.996).
 
 ```typescript
-// To Matter (0-65535)
-const matterX = Math.round(floatX * 65535)
-const matterY = Math.round(floatY * 65535)
+// To Matter (0-65279)
+const matterX = Math.min(65279, Math.round(floatX * 65536))
+const matterY = Math.min(65279, Math.round(floatY * 65536))
 
 // From Matter (to 0.0-1.0)
-const floatX = matterX / 65535
-const floatY = matterY / 65535
+const floatX = matterX / 65536
+const floatY = matterY / 65536
 ```
 
 **Example:**
@@ -128,14 +128,14 @@ const floatY = matterY / 65535
 // Convert XY (0.3, 0.4) to Matter
 const x = 0.3
 const y = 0.4
-const matterX = Math.round(x * 65535) // Result: 19660
-const matterY = Math.round(y * 65535) // Result: 26214
+const matterX = Math.min(65279, Math.round(x * 65536)) // Result: 19661
+const matterY = Math.min(65279, Math.round(y * 65536)) // Result: 26214
 
 // Convert Matter to XY
-const matterX = 19660
+const matterX = 19661
 const matterY = 26214
-const floatX = matterX / 65535 // Result: 0.3
-const floatY = matterY / 65535 // Result: 0.4
+const floatX = matterX / 65536 // Result: 0.3
+const floatY = matterY / 65536 // Result: 0.4
 ```
 
 ### Temperature (Matter ↔ Celsius)
@@ -165,13 +165,27 @@ const celsius = matterTemp / 100
 
 ### Percentage (Matter ↔ Standard)
 
-Some clusters use 0-100 (sensors), others use 0-254 (controls). Always check the cluster specification.
+Each cluster has its own scale. Always check the cluster specification.
 
-#### Sensors (0-100)
+#### Humidity (hundredths, 0-10000)
 
 ```typescript
-// Already in standard format
-const percent = sensorValue // 0-100
+const matterHumidity = Math.round(percent * 100) // 55% -> 5500
+const percent = matterHumidity / 100
+```
+
+#### Battery (half-percent, 0-200)
+
+```typescript
+const batPercentRemaining = Math.round(percent * 2) // 80% -> 160
+const percent = batPercentRemaining / 2
+```
+
+#### Fan speed (0-100)
+
+```typescript
+// fanControl.percentSetting is already a percentage
+const percentSetting = percent
 ```
 
 #### Controls (0-254)
