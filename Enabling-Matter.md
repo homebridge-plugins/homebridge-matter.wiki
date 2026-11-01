@@ -16,8 +16,8 @@ For a plugin to expose Matter accessories, the plugin developer must specificall
 
 #### Matter Accessories vs HomeKit Accessories
 Matter accessories behave differently from traditional HomeKit accessories:
-- **Matter accessories do not appear** in the Homebridge UI accessories screen
-- They can only be managed using the Home app or other Matter-compatible controllers
+- Matter accessories appear on the Homebridge UI **Accessories** page alongside HomeKit ones, where you can view and control them
+- Rooms, scenes and automations are managed in the Home app or other Matter-compatible controllers
 - Each Matter bridge needs to be paired separately with your smart home platform
 
 ### Enabling Matter Support
@@ -56,7 +56,7 @@ If the plugin that exposes Matter accessories is running inside a child bridge, 
 3. Click **Settings** for the plugin
 4. Expand the **Child Bridge Settings** section
 5. Check **Enable Matter** (this option only appears if your Homebridge version supports Matter)
-6. Configure the Matter port for this child bridge (1025-65534)
+6. Configure the Matter port for this child bridge (1025-65533)
 7. Save the configuration
 8. Restart the child bridge for changes to take effect
 
@@ -146,12 +146,8 @@ If you need to change the Matter port (for example, due to a port conflict):
 **For Main Bridge:**
 1. Go to **Settings** → **Matter Settings**
 2. Toggle **Enabled** to off
-3. A confirmation dialog will appear warning you that:
-   - The Matter bridge storage will be deleted
-   - All Matter pairing data will be removed
-   - This action is irreversible
-4. Confirm to proceed
-5. Homebridge will restart and clean up all Matter-related data
+3. Confirm in the dialog
+4. Homebridge stops publishing the Matter bridge and restarts. The Matter pairing data is kept, so you can turn Matter back on later without pairing again
 
 **For Child Bridges:**
 1. Go to **Plugins** → Select the plugin → **Settings**
@@ -159,10 +155,8 @@ If you need to change the Matter port (for example, due to a port conflict):
 3. Save and restart the child bridge
 
 **Important:** When disabling Matter:
-- All Matter accessories will be removed
-- Matter controllers (like Apple Home) will show accessories as "No Response"
-- You will need to manually remove the stale bridge from your Matter-compatible apps
-- If you re-enable Matter later, you'll need to re-pair everything
+- Matter controllers (like Apple Home) will show the accessories as "No Response" until you turn Matter back on
+- If you do not plan to turn it back on, remove the bridge from your Matter-compatible apps
 
 #### Removing Individual Matter Accessories
 
@@ -271,8 +265,8 @@ If Matter stops working after a Homebridge update:
 When you enable Matter, the system needs to allocate a port for the Matter bridge to listen on:
 
 - **Main Bridge:** You manually specify a port (1025-65533, excluding reserved ports)
-- **Child Bridge:** Each child bridge gets its own unique port (1025-65534)
-- **Automatic Allocation:** The system can suggest an available port from the range 5530-5541
+- **Child Bridge:** Each child bridge gets its own unique port (1025-65533)
+- **Automatic Allocation:** The system can suggest an available port from the Matter port range set in **Settings** (default 5530-5541)
 
 #### Storage
 
@@ -280,7 +274,7 @@ Matter bridge data is stored in the Homebridge storage directory:
 - **Main Bridge Matter Storage:** `storage/matter/{DEVICEID}/`
 - **Accessories:** `storage/matter/{DEVICEID}/accessories.json`
 
-When Matter is disabled, this storage is automatically cleaned up to free space and remove pairing data.
+When Matter is turned off, this storage is kept, so the bridge keeps its pairing if you turn Matter back on.
 
 #### Feature Flag
 
@@ -326,8 +320,8 @@ Yes! Homebridge continues to support HomeKit while also supporting Matter. Your 
 #### Will all my existing accessories become Matter accessories?
 No. Only plugins that have been specifically updated by their developers to support Matter will expose Matter accessories.
 
-#### Why don't Matter accessories show in the Homebridge UI accessories screen?
-Matter accessories are managed differently from HomeKit accessories. They can only be viewed and controlled through Matter-compatible controllers (like Apple Home, Google Home, etc.).
+#### Do Matter accessories show in the Homebridge UI?
+Yes. Matter accessories appear on the **Accessories** page alongside HomeKit ones, where you can view and control them. Rooms, scenes and automations are still managed in your Matter-compatible controller (like Apple Home or Google Home).
 
 #### Do I need to disable HomeKit to use Matter?
 No, you can use both simultaneously. Matter is an additional feature, not a replacement for HomeKit.
