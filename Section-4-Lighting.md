@@ -22,9 +22,9 @@ Controls the power state of the light.
 
 ```typescript
 // All OnOff cluster attributes via api.matter
-const onOffAttrs = api.matter?.clusters.OnOffCluster.attributes
+const onOffAttrs = api.matter?.clusters.OnOff.attributes
 console.log(Object.keys(onOffAttrs))
-// Output: ['onOff', 'clusterRevision', 'featureMap', ...]
+// Output: ['onOff', 'globalSceneControl', 'onTime', 'offWaitTime', 'startUpOnOff']
 ```
 
 | Attribute | Type    | Range/Values    | Description                      |
@@ -34,7 +34,7 @@ console.log(Object.keys(onOffAttrs))
 #### Reading State
 
 ```typescript
-const isOn = accessory.clusters.onOff.onOff
+const isOn = (await api.matter!.getAccessoryState(accessory.UUID, 'onOff'))?.onOff
 ```
 
 <details>
@@ -89,7 +89,7 @@ Controls the power state of the light.
 #### Reading State
 
 ```typescript
-const isOn = accessory.clusters.onOff.onOff
+const isOn = (await api.matter!.getAccessoryState(accessory.UUID, 'onOff'))?.onOff
 ```
 
 ### `LevelControl` Cluster
@@ -100,9 +100,9 @@ Controls the brightness level of the light.
 
 ```typescript
 // All LevelControl cluster attributes via api.matter
-const levelAttrs = api.matter?.clusters.LevelControlCluster.attributes
+const levelAttrs = api.matter?.clusters.LevelControl.attributes
 console.log(Object.keys(levelAttrs))
-// Output: ['currentLevel', 'minLevel', 'maxLevel', 'onLevel', 'options', ...]
+// Output: ['currentLevel', 'remainingTime', 'minLevel', 'maxLevel', 'currentFrequency', ...]
 ```
 
 | Attribute      | Type   | Range/Values | Description                                      |
@@ -110,12 +110,12 @@ console.log(Object.keys(levelAttrs))
 | `currentLevel` | number | 1-254        | Current brightness (1 = 0.4%, 254 = 100%)        |
 | `minLevel`     | number | 1-254        | Minimum brightness level                         |
 | `maxLevel`     | number | 1-254        | Maximum brightness level                         |
-| `onLevel`      | number | 0-254        | Brightness when turned on (0 = restore previous) |
+| `onLevel`      | number \| null | minLevel-maxLevel, or null | Brightness when turned on (null = keep the previous level) |
 
 #### Reading State
 
 ```typescript
-const level = accessory.clusters.levelControl.currentLevel
+const level = (await api.matter!.getAccessoryState(accessory.UUID, 'levelControl'))?.currentLevel
 const brightnessPercent = Math.round((level / 254) * 100)
 ```
 
@@ -194,7 +194,7 @@ Controls the colour temperature of the light.
 
 ```typescript
 // All ColorControl cluster attributes via api.matter
-const colorAttrs = api.matter?.clusters.ColorControlCluster.attributes
+const colorAttrs = api.matter?.clusters.ColorControl.attributes
 console.log(Object.keys(colorAttrs))
 ```
 
@@ -208,7 +208,7 @@ console.log(Object.keys(colorAttrs))
 #### Reading State
 
 ```typescript
-const mireds = accessory.clusters.colorControl.colorTemperatureMireds
+const mireds = (await api.matter!.getAccessoryState(accessory.UUID, 'colorControl'))?.colorTemperatureMireds
 const kelvin = Math.round(1000000 / mireds)
 ```
 
@@ -311,8 +311,8 @@ When updating the state for Extended Colour Light (Flow B), always update the `c
 | `colorMode`                     | number | 0-2          | Current color mode (0 = HS, 1 = XY, 2 = ColorTemp)    |
 | `currentHue`                    | number | 0-254        | Current hue (maps to 0-360 degrees)                   |
 | `currentSaturation`             | number | 0-254        | Current saturation (maps to 0-100%)                   |
-| `currentX`                      | number | 0-65535      | CIE 1931 x coordinate                                 |
-| `currentY`                      | number | 0-65535      | CIE 1931 y coordinate                                 |
+| `currentX`                      | number | 0-65279      | CIE 1931 x coordinate (x = value / 65536)                                 |
+| `currentY`                      | number | 0-65279      | CIE 1931 y coordinate (y = value / 65536)                                 |
 | `colorTemperatureMireds`        | number | 147-454      | Color temp in mireds (when in ColorTemp mode)         |
 | `colorTempPhysicalMinMireds`    | number | 147-500      | Coolest temperature supported                         |
 | `colorTempPhysicalMaxMireds`    | number | 147-500      | Warmest temperature supported                         |
@@ -321,16 +321,16 @@ When updating the state for Extended Colour Light (Flow B), always update the `c
 
 ```typescript
 // Check current mode
-const mode = accessory.clusters.colorControl.colorMode
+const mode = (await api.matter!.getAccessoryState(accessory.UUID, 'colorControl'))?.colorMode
 const ColorMode = api.matter?.types.ColorControl.ColorMode
 
 if (mode === ColorMode.CurrentHueAndCurrentSaturation || mode === ColorMode.CurrentXAndCurrentY) {
   // Light is in color mode
-  const hue = accessory.clusters.colorControl.currentHue
-  const sat = accessory.clusters.colorControl.currentSaturation
+  const hue = (await api.matter!.getAccessoryState(accessory.UUID, 'colorControl'))?.currentHue
+  const sat = (await api.matter!.getAccessoryState(accessory.UUID, 'colorControl'))?.currentSaturation
 } else if (mode === ColorMode.ColorTemperatureMireds) {
   // Light is in white/CCT mode
-  const mireds = accessory.clusters.colorControl.colorTemperatureMireds
+  const mireds = (await api.matter!.getAccessoryState(accessory.UUID, 'colorControl'))?.colorTemperatureMireds
   const kelvin = Math.round(1000000 / mireds)
 }
 ```
@@ -369,8 +369,8 @@ handlers: {
     // Handler types are automatically inferred from ClusterHandlerMap
     moveToColorLogic: async (request) => {
       const { targetX, targetY, transitionTime } = request
-      const xFloat = (targetX / 65535).toFixed(4)
-      const yFloat = (targetY / 65535).toFixed(4)
+      const xFloat = (targetX / 65536).toFixed(4)
+      const yFloat = (targetY / 65536).toFixed(4)
 
       log.info(`[Extended Color Light] Setting XY color to (${xFloat}, ${yFloat})`)
       await myLightAPI.setColorXY(xFloat, yFloat, transitionTime)
