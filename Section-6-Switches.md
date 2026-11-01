@@ -25,7 +25,7 @@ Controls the power state of the switch.
 #### Reading State
 
 ```typescript
-const isOn = accessory.clusters.onOff.onOff
+const isOn = (await api.matter!.getAccessoryState(accessory.UUID, 'onOff'))?.onOff
 ```
 
 <details>
