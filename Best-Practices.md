@@ -10,7 +10,7 @@ Unlike HAP, a Matter accessory restored from the cache is **not** ready to use o
 export class MyPlatform implements DynamicPlatformPlugin {
   private readonly cachedAccessories = new Map<string, MatterAccessory>()
 
-  constructor(api: API) {
+  constructor(private readonly api: API) {
     this.api.on('didFinishLaunching', async () => {
       // Build every accessory the plugin should expose - new ones and cached ones alike
       const accessories = this.discoverAccessories()
@@ -48,7 +48,7 @@ export class MyPlatform implements DynamicPlatformPlugin {
 Avoid unnecessary updates by checking if the state actually changed:
 
 ```typescript
-const currentState = accessory.clusters.onOff.onOff
+const currentState = (await api.matter!.getAccessoryState(accessory.UUID, 'onOff'))?.onOff
 if (newState !== currentState) {
   await api.matter?.updateAccessoryState(
     accessory.UUID,
@@ -182,7 +182,7 @@ private async handleOn(): Promise<void> {
     // ✅ IMPORTANT: Re-throw — see Error Handling guide for MatterStatus types.
     // 1. Notifies the Home app that the command failed
     // 2. Prevents state from updating incorrectly
-    // 3. Shows an error message to the user
+    // 3. Home shows a brief spinner or ⚠️ and the tile goes back to its last state
     throw error
   }
 }
@@ -206,7 +206,7 @@ private async handleOff(): Promise<void> {
 - ❌ User has no feedback that something went wrong
 
 **With throwing:**
-- ✅ Home app displays error to user
+- ✅ Home app shows the command failed (a spinner or ⚠️, then the tile goes back)
 - ✅ State remains unchanged (accurate)
 - ✅ User knows to try again or investigate the issue
 
@@ -238,27 +238,25 @@ log.error(`[Lock] Failed to unlock: ${error.message}`)
 
 > **Tip:** Inside a `BaseMatterAccessory` subclass, use `this.logInfo` / `this.logDebug` / `this.logWarn` / `this.logError` — they prefix every line with `[displayName]` automatically. See [State Management → Typed Helpers](State-Management#typed-helpers-in-basematteraccessory).
 
-### 7. Use Cluster Name Constants
+### 7. Prefer Cluster Name Constants
 
-Always use `api.matter?.clusterNames.*` constants instead of strings:
+`api.matter?.clusterNames.*` constants and plain strings are both typed - a cluster name string is checked against the known names, and both give autocomplete:
 
 ```typescript
-// ✅ CORRECT
+// ✅ Preferred
 api.matter?.updateAccessoryState(
   uuid,
   api.matter?.clusterNames.OnOff,
   { onOff: true }
 )
 
-// ❌ WRONG
+// ✅ Also fine - typed
 api.matter?.updateAccessoryState(uuid, 'onOff', { onOff: true })
 ```
 
-**Benefits:**
-- Type safety
-- Autocomplete support
+**Why constants are nice:**
+- One place to find every cluster name
 - Refactoring safety
-- Prevents typos
 
 ### 8. Validate State Values
 
