@@ -1,6 +1,6 @@
 ## Matter Types
 
-Homebridge provides access to all Matter.js cluster types via `api.matter?.types`. This gives you type-safe access to enums, types, and constants.
+Homebridge provides access to the Matter.js cluster types it uses via `api.matter?.types` (the same object as `api.matter?.clusters`). This gives you type-safe access to enums, types, and constants.
 
 ### Accessing Types
 
@@ -33,24 +33,22 @@ api.matter?.updateAccessoryState(
 Three ways to discover enum values:
 
 1. **TypeScript Autocomplete**: Type `api.matter?.types.FanControl.` and see suggestions
-2. **Matter.js Reference**: https://github.com/project-chip/matter.js
+2. **Matter.js Reference**: https://github.com/matter-js/matter.js
 3. **Matter Specification**: https://csa-iot.org/developer-resource/specifications-download-request/
 
 ### All Available Clusters
 
-Matter types provide access to ALL 130+ Matter clusters:
+`api.matter?.types` holds 24 clusters - not every Matter cluster:
+
+`AirQuality`, `BooleanState`, `CarbonMonoxideConcentrationMeasurement`, `ClosureControl`, `ColorControl`, `DeviceEnergyManagement`, `DoorLock`, `ElectricalEnergyMeasurement`, `ElectricalPowerMeasurement`, `EnergyEvse`, `FanControl`, `KeypadInput`, `LevelControl`, `MediaPlayback`, `NitrogenDioxideConcentrationMeasurement`, `OnOff`, `OzoneConcentrationMeasurement`, `Pm10ConcentrationMeasurement`, `Pm25ConcentrationMeasurement`, `PowerTopology`, `RvcOperationalState`, `Thermostat`, `ValveConfigurationAndControl`, `WindowCovering`
 
 ```typescript
 api.matter?.types.FanControl
 api.matter?.types.Thermostat
 api.matter?.types.DoorLock
-api.matter?.types.ColorControl
-api.matter?.types.WindowCovering
-api.matter?.types.SmokeCoAlarm
-api.matter?.types.OccupancySensing
-api.matter?.types.TemperatureMeasurement
-// ... and 120+ more!
 ```
+
+For any other cluster (for example `SmokeCoAlarm` or `OccupancySensing`), use the number from the device reference pages.
 
 ### Common Type Examples
 
@@ -65,7 +63,7 @@ api.matter?.types.DoorLock.LockState.Unlatched
 // Lock types
 api.matter?.types.DoorLock.LockType.DeadBolt
 api.matter?.types.DoorLock.LockType.Magnetic
-api.matter?.types.DoorLock.LockType.Latch
+api.matter?.types.DoorLock.LockType.LatchBolt
 ```
 
 #### FanControl
@@ -132,15 +130,9 @@ See [Section 6: Switches & Controllers](Section-6-Switches#generic-switch) for f
 #### Robotic Vacuum
 
 ```typescript
-// Run mode tags
-api.matter?.types.RvcRunMode.ModeTag.Idle
-api.matter?.types.RvcRunMode.ModeTag.Cleaning
-api.matter?.types.RvcRunMode.ModeTag.Mapping
-
-// Clean mode tags
-api.matter?.types.RvcCleanMode.ModeTag.Vacuum
-api.matter?.types.RvcCleanMode.ModeTag.Mop
-api.matter?.types.RvcCleanMode.ModeTag.VacuumAndMop
+// Run and clean mode tags are not in api.matter.types - use the numbers
+// Run mode tags: 16384 = Idle, 16385 = Cleaning, 16386 = Mapping
+// Clean mode tags: 16385 = Vacuum, 16386 = Mop, 16387 = VacuumThenMop
 
 // Operational states
 api.matter?.types.RvcOperationalState.OperationalState.Stopped
@@ -225,10 +217,10 @@ state?.currentLevel // number
 |-------------|---------------------------|--------------------------------------|------------------------------------------|
 | Boolean     | `true`, `false`           | Power states, binary sensors         | Simple on/off values                     |
 | Uint8       | 0-254                     | Brightness, hue, saturation          | 0 often reserved, 254 = 100%             |
-| Uint16      | 0-65535                   | Color XY values, extended ranges     | Full 16-bit range                        |
+| Uint16      | 0-65279                   | Color XY values                      | x = value / 65536                        |
 | Enum        | Varies                    | Modes, states                        | Use `api.matter?.types` for type safety   |
 | Temperature | Hundredths of degrees C   | Thermostat, temperature sensors      | 2500 = 25.00°C                           |
-| Percentage  | 0-100 or 0-254            | Sensors (0-100), Controls (0-254)    | Check device spec for range              |
+| Percentage  | Varies by cluster         | Humidity, blinds, battery, fans      | Hundredths (0-10000) for humidity and window covering; half-percent (0-200) for battery `batPercentRemaining`; 0-100 for fan `percentSetting`; 0-254 for level |
 | Mireds      | 147-454                   | Color temperature                    | Reciprocal megakelvin: 1000000 / kelvin  |
 
 ### Benefits of Using Types
@@ -277,7 +269,7 @@ clusters: {
 clusters: {
   fanControl: {
     fanMode: 5,
-    fanModeSequence: 2
+    fanModeSequence: 0
   }
 }
 ```
