@@ -50,6 +50,36 @@ Controls the vacuum's cleaning mode (Vacuum, Mop, etc.).
 | 16385     | Vacuum    | Vacuum only mode               |
 | 16386     | Mop       | Mop only mode                  |
 
+##### Changing the clean mode while running
+
+> [!NOTE]
+> Requires Homebridge v2.5.0 or later.
+
+By default, the clean mode can only be changed while the vacuum is idle (its run mode has the Idle tag). A change asked for mid-run is answered with `InvalidInMode`, as the Matter spec requires.
+
+If your vacuum can switch modes while it is cleaning, turn on the `DirectModeChange` feature with the accessory's `features` field. Controllers then offer the change mid-run, and it reaches your `rvcCleanMode.changeToMode` handler:
+
+```typescript
+const vacuum = {
+  // ...
+  deviceType: api.matter?.deviceTypes.RoboticVacuumCleaner,
+  features: {
+    rvcCleanMode: { directModeChange: true },
+  },
+  handlers: {
+    rvcCleanMode: {
+      changeToMode: async ({ newMode }) => {
+        await myVacuumAPI.setCleanMode(newMode) // must work while cleaning
+      },
+    },
+  },
+}
+```
+
+- Only turn it on if the vacuum really supports it - Homebridge does not check.
+- Without a `changeToMode` handler, Homebridge logs a warning, as controllers would offer a change that nothing carries out.
+- Turning the feature on or off changes the accessory's Matter structure, so it is rebuilt at the next start.
+
 #### `RvcOperationalState` Cluster
 
 Reports the vacuum's operational state and provides control commands.

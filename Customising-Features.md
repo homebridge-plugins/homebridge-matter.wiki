@@ -1,7 +1,7 @@
 ## Customising Features
 
 > [!NOTE]
-> Requires **Homebridge v2.4.0** or later. Until that releases, the feature is available on the Homebridge beta channel (`npm install -g homebridge@beta`).
+> Requires **Homebridge v2.4.0** or later.
 
 Many Matter clusters are **feature-gated**: matter.js will not add the cluster to a device type until its features are chosen. Homebridge normally makes those choices for you, based on the state your accessory declares — declare a heating setpoint and you get the Heating feature, declare a `currentPositionTiltPercent100ths` and your blind gets Tilt, and so on. For almost every device, that is exactly right and there is nothing to configure.
 
@@ -111,14 +111,14 @@ Three things worth noticing, all of them consequences of Auto being gone:
 | `MotionSensor` | `OccupancySensingServer` | `PassiveInfrared`, `Ultrasonic`, `PhysicalContact`, `ActiveInfrared`, `Radar`, `RfSensing`, `Vision`, `OccupancyEvent`, … | `PassiveInfrared` + `OccupancyEvent` |
 | `GenericSwitch` | `SwitchServer` | `LatchingSwitch`, `MomentarySwitch`, `MomentarySwitchRelease`, `MomentarySwitchLongPress`, `MomentarySwitchMultiPress` | The full momentary set (matches the `api.matter.switch` press/release helpers) |
 | `Pump` | `PumpConfigurationAndControlServer` | `ConstantSpeed`, `ConstantPressure`, `CompensatedPressure`, `ConstantFlow`, `ConstantTemperature`, `Automatic`, `LocalOperation` | `ConstantSpeed` |
-| `RoomAirConditioner` | `ThermostatServer` | as Thermostat above | `Heating` + `Cooling` |
+| `RoomAirConditioner` | `ThermostatServer` | as Thermostat above | `Heating` + `Cooling`; from Homebridge v2.5.0, + `AutoMode` when it starts in Auto (`systemMode: 1`) or declares `minSetpointDeadBand` |
 | `Closure` | `ClosureControlServer` | `Positioning`, `MotionLatching`, `Instantaneous`, `Speed`, `Ventilation`, `Pedestrian`, `Calibration`, `Protection`, `ManuallyOperable` | `Positioning` |
 | `ElectricalSensor` | `ElectricalPowerMeasurementServer`, `ElectricalEnergyMeasurementServer`, `PowerTopologyServer` | per server | Detected from declared electrical cluster state |
 | `WaterValve` | `ValveConfigurationAndControlServer` | `TimeSync`, `Level` | none (base server) |
 | `RoboticVacuumCleaner` | `RvcRunModeServer`, `RvcCleanModeServer`, `ServiceAreaServer` | per server | ServiceArea features detected from declared areas/maps |
 
 > [!NOTE]
-> Some clusters are customised by **what you declare**, not by composing: WindowCovering (Lift/Tilt from the position attributes you declare), ColorControl (from your colour handlers and attributes), ServiceArea and the electrical measurement clusters. For those, declaring different state *is* the customisation — `deviceRequirements` is not needed.
+> Some clusters are customised by **what you declare**, not by composing: WindowCovering (Lift/Tilt from the position attributes you declare), ColorControl (from your colour handlers and attributes), FanControl (Auto from a `fanModeSequence` that offers it, Homebridge v2.5.0 or later), ServiceArea and the electrical measurement clusters. For those, declaring different state *is* the customisation — `deviceRequirements` is not needed.
 
 > [!WARNING]
 > Feature choices must still be legal per the Matter spec. A thermostat must have `Heating` or `Cooling` (or both); `AutoMode` requires both; a GenericSwitch must be latching or momentary, not neither. matter.js validates conformance at registration and will reject an impossible combination. Also note that the `api.matter.switch` helpers (`singlePress`, `longPress`, …) assume the momentary feature set — a latching switch composed yourself should drive the `switch` cluster state directly instead.

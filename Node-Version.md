@@ -1,6 +1,7 @@
 ## Supported Node Versions
 
 - This plugin officially supports Node `v22`, `v24` and `v26` - any other major version is not supported
+- On `v22`, you need `v22.12.0` or later - Homebridge v2.5.0 and later require it
 - The recommended version is the latest release of `v24`:
 
     ![node version](https://badgen.net/homebrew/v/node?label=nodejs&color=green)

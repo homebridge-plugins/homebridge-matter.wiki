@@ -49,6 +49,9 @@ Provides an overall air quality assessment.
 | 5     | Very Poor       | Air quality is very poor   |
 | 6     | Extremely Poor  | Air quality is extremely poor |
 
+> [!NOTE]
+> All seven values require Homebridge v2.5.0 or later. Fair, Moderate, Very Poor and Extremely Poor are each an optional feature of the `AirQuality` cluster, and Homebridge v2.5.0 turns all four on for `AirQualitySensor`. Before that, only `0` (Unknown), `1` (Good) and `4` (Poor) were accepted, and any other value was refused.
+
 ##### Reading State
 
 ```typescript

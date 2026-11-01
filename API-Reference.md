@@ -56,6 +56,46 @@ if (api.isMatterEnabled()) {
 
 ---
 
+### `api.isMatterExternalsOnly(): boolean`
+
+> [!NOTE]
+> Requires Homebridge v2.5.0 or later.
+
+Check whether this bridge is in Matter **externals only** mode: the bridge node, and so every bridged accessory, is not published, while external accessories (like a robot vacuum on its own Matter node) still are.
+
+**Returns:** `true` if only external Matter accessories publish from this bridge. Only ever `true` when `isMatterEnabled()` is.
+
+**Usage:**
+```typescript
+if (api.isMatterExternalsOnly?.()) {
+  log.info('Only external Matter accessories will be published from this bridge')
+}
+```
+
+---
+
+### `api.isHapEnabled(): boolean` and `api.isHapExternalsOnly(): boolean`
+
+> [!NOTE]
+> Requires Homebridge v2.5.0 or later.
+
+The HAP equivalents, for plugins that publish over both HAP and Matter.
+
+- `isHapEnabled()` returns `true` if HAP is in use on this bridge (`bridge.hap` or `_bridge.hap`). It is `true` by default, and still `true` in externals only mode. It is only `false` when HAP is turned off for the bridge.
+- `isHapExternalsOnly()` returns `true` if the bridge accessory, and so every bridged HAP accessory, is not published, while external HAP accessories still are.
+
+**Usage:**
+```typescript
+// Skip building bridged HAP accessories that would never be published
+if (api.isHapEnabled?.() !== false && !api.isHapExternalsOnly?.()) {
+  this.setupHapAccessories()
+}
+```
+
+The optional call (`?.()`) keeps the check safe on Homebridge versions before v2.5.0, where these methods do not exist.
+
+---
+
 ## Matter API Properties
 
 All properties below are accessed via `api.matter?.*` (defensive) or `api.matter!.*` (after a `isMatterEnabled()` guard) — see [Working with `api.matter`](Core-Concepts#working-with-apimatter) for the type rationale and the three access patterns.
@@ -368,15 +408,41 @@ await api.matter?.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, access
 
 **Important Differences from HAP:**
 - This method is **async** and must be awaited (HAP's version is synchronous)
-- Cached accessories are **automatically re-registered** after `configureMatterAccessory()` is called
-  - HAP automatically restores cached accessories via `configureAccessory()`
-  - Matter follows the same pattern - you only need to call this for **new** accessories
+- **Register every accessory on every start**, including the ones handed to `configureMatterAccessory()` from the cache. Handlers are functions and cannot be cached, so a restored accessory answers every command with a failure until it is registered again
+  - In HAP, a restored accessory is ready as soon as `configureAccessory()` has run - Matter is different here
+- A restored accessory **keeps its cached state**. The `clusters` values you pass are the starting state for a **new** accessory only. To set the current state of a restored accessory, call `updateAccessoryState()` once this promise resolves
+
+**The `features` field:**
+
+> [!NOTE]
+> Requires Homebridge v2.5.0 or later.
+
+An accessory, and each of its `parts`, can carry an optional `features` object. It turns on optional Matter cluster features that cannot be worked out from the accessory's state. Features are capabilities, not state: only turn one on when the device and your handler really implement it.
+
+| Feature | What it does |
+|---------|--------------|
+| `rvcCleanMode.directModeChange` | Lets a controller change a robot vacuum's clean mode while it is running, not only while it is idle. Needs a `rvcCleanMode.changeToMode` handler - see [Robotic Devices](https://github.com/homebridge-plugins/homebridge-matter/wiki/Section-12-Robotic) |
+
+```typescript
+const vacuum = {
+  // ...
+  features: {
+    rvcCleanMode: { directModeChange: true },
+  },
+}
+```
+
+Changing an accessory's `features` changes its Matter structure, so Homebridge rebuilds it on the next registration, as it does when its `parts` change.
+
+**When the promise resolves:**
+- The promise resolves once the bridge has finished adding the accessories, so an `updateAccessoryState()` straight after it reaches an accessory that exists (Homebridge v2.5.0 or later)
+- This is especially important for external accessories (like robot vacuums), which take longer to set up
 
 **When to use:**
 - Standard accessory registration
 - Multiple accessories on shared bridge
 - Most common use case
-- **Only needs to be called for new accessories - cached accessories are automatically re-registered**
+- On every start, for every accessory your plugin exposes
 
 ---
 
@@ -412,7 +478,7 @@ await api.matter?.unregisterPlatformAccessories(
 )
 ```
 
-**Important:** Unlike the HAP equivalent, this method is **async** and must be awaited.
+**Important:** Unlike the HAP equivalent, this method is **async** and must be awaited. From Homebridge v2.5.0 the promise resolves once the bridge has finished removing the accessories, external ones included, so a `registerPlatformAccessories()` straight after does not overlap it.
 
 **When to use:**
 - Removing accessories from Homebridge

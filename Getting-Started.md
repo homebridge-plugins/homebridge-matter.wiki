@@ -67,6 +67,14 @@ const matter = api.matter! // see "Working with api.matter"
 }
 ```
 
+**Length limits**: Matter allows at most **32 characters** for `displayName`, `serialNumber`, `manufacturer` and `model`. From Homebridge v2.5.0, a longer value on a bridged accessory is shortened to fit, and the log says which property was cut, for example:
+
+```
+Matter accessory "Living Room Light": model is longer than the 32 characters Matter allows, so it has been shortened to "..."
+```
+
+Before v2.5.0, the accessory failed to register with a constraint error naming the Matter attribute (such as `productName`) rather than your property. Keep these values short so nothing is cut.
+
 ## Available Device Types
 
 Access all Matter device types via `api.matter?.deviceTypes` (or the captured `matter.deviceTypes`):
@@ -248,7 +256,7 @@ export function registerLight(api: API, deviceId: string, ipAddress: string) {
 
 ## Registering Your Device
 
-In your platform plugin, register only **new** accessories. Cached accessories are automatically re-registered:
+In your platform plugin, register **every** accessory on every start - new ones and the ones restored from the cache:
 
 ```typescript
 import type { API, DynamicPlatformPlugin, Logger, MatterAccessory, MatterAPI, PlatformAccessory, PlatformConfig } from 'homebridge'
@@ -269,12 +277,17 @@ export class MyPlatform implements DynamicPlatformPlugin {
     this.matter = this.api.matter! // safe past the guard above
 
     this.api.on('didFinishLaunching', async () => {
-      // Discover devices from your API/network
-      const newAccessories = this.discoverNewAccessories()
+      // Build an accessory, with its handlers, for every device - cached or not
+      const accessories = this.discoverDevices().map(device => this.createAccessory(device))
 
-      // Register ONLY new accessories (cached ones are automatically restored)
-      if (newAccessories.length > 0) {
-        await this.matter.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, newAccessories)
+      // Register them all, every start
+      await this.matter.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, accessories)
+
+      // Restored accessories keep their cached state - bring them up to date now
+      for (const accessory of accessories) {
+        if (this.matterAccessories.has(accessory.UUID)) {
+          await this.refreshState(accessory)
+        }
       }
     })
   }
@@ -285,28 +298,21 @@ export class MyPlatform implements DynamicPlatformPlugin {
   }
 
   configureMatterAccessory(accessory: MatterAccessory) {
-    // Called for each cached Matter accessory on startup
-    // Re-attach handlers here, accessory is automatically re-registered
+    // Called for each cached Matter accessory on startup - keep a reference.
+    // The accessory has no handlers yet: they come with the registration above.
     this.matterAccessories.set(accessory.UUID, accessory)
-
-    // Re-attach handlers based on accessory.context data
-    // (See examples below)
   }
 
-  private discoverNewAccessories(): MatterAccessory[] {
-    // Discover devices from your API/network
-    const allDevices = this.discoverDevices()
-
-    // Only return devices that aren't already cached
-    return allDevices
-      .filter(device => !this.matterAccessories.has(this.generateUUID(device)))
-      .map(device => this.createAccessory(device))
+  private async refreshState(accessory: MatterAccessory): Promise<void> {
+    // Read the device's current state and pass it on, for example:
+    // await this.matter.updateAccessoryState(accessory.UUID, 'onOff', { onOff: await this.readPower(accessory) })
   }
 }
 ```
 
 ### How It Works
 
-- **Cached accessories**: On restart, Homebridge restores previously registered accessories from cache and calls `configureMatterAccessory()` on your plugin for each one. Use this callback to collect the restored accessories (e.g. store them in an array) so your plugin can reference them later. Keep this callback fast — avoid setting up event handlers here. Instead, re-attach handlers in the `didFinishLaunching` event, once all cached accessories have been restored.
-- **New accessories**: Call `registerPlatformAccessories()` to register accessories for the first time. This is only needed once — after registration, they'll be cached and restored automatically on future restarts.
-- **Same pattern as HAP**: Matter accessory lifecycle mirrors HAP exactly — `configureMatterAccessory()` works just like `configureAccessory()` for cached accessories, and `registerPlatformAccessories()` works the same way for new ones.  
+- **Cached accessories**: On restart, Homebridge restores previously registered accessories from cache and calls `configureMatterAccessory()` on your plugin for each one. Use this callback to collect the restored accessories (e.g. store them in a map) so your plugin can reference them later. Keep this callback fast — avoid setting up event handlers here.
+- **Register every accessory, every start**: Call `registerPlatformAccessories()` in `didFinishLaunching` for every accessory, including the restored ones. Handlers are functions, so they cannot be cached - a restored accessory answers every command with a failure until it is registered again with its handlers.
+- **Restored state is kept**: A restored accessory keeps its cached state. The `clusters` you pass are the starting state for a **new** accessory only. To set the current state of a restored accessory, call `updateAccessoryState()` once the `registerPlatformAccessories()` promise resolves.
+- **Different from HAP**: In HAP, a restored accessory is ready as soon as `configureAccessory()` has run, and you only register new ones. In Matter, `configureMatterAccessory()` only hands you the cached accessory - registering it again is what brings it back to life.  

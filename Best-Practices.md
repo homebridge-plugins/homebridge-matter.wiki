@@ -2,38 +2,46 @@
 
 Follow these best practices to ensure robust, efficient Matter device implementations.
 
-### 1. Cached Accessories Are Automatically Re-registered
+### 1. Register Every Accessory on Every Start
 
-Matter automatically re-registers cached accessories after `configureMatterAccessory()` is called, similar to how HAP works with `configureAccessory()`.
+Unlike HAP, a Matter accessory restored from the cache is **not** ready to use on its own. Call `registerPlatformAccessories()` for every accessory on every start, including the ones Homebridge handed to `configureMatterAccessory()`.
 
 ```typescript
 export class MyPlatform implements DynamicPlatformPlugin {
+  private readonly cachedAccessories = new Map<string, MatterAccessory>()
+
   constructor(api: API) {
     this.api.on('didFinishLaunching', async () => {
-      // Discover and register NEW accessories
-      const newAccessories = this.discoverNewAccessories()
+      // Build every accessory the plugin should expose - new ones and cached ones alike
+      const accessories = this.discoverAccessories()
 
-      // Only register NEW accessories - cached ones are automatically re-registered
+      // Register them all, every start
       await this.api.matter?.registerPlatformAccessories(
         PLUGIN_NAME,
         PLATFORM_NAME,
-        newAccessories
+        accessories
       )
+
+      // Once registered, bring each restored accessory up to date
+      for (const accessory of accessories) {
+        if (this.cachedAccessories.has(accessory.UUID)) {
+          await this.api.matter?.updateAccessoryState(accessory.UUID, 'onOff', { onOff: this.readDevicePower(accessory) })
+        }
+      }
     })
   }
 
   configureMatterAccessory(accessory: MatterAccessory) {
-    // Called for each cached accessory
-    // Accessory is automatically re-registered after this callback completes
-    // Store reference if you need to interact with it later
+    // Called for each cached accessory - keep a reference, nothing more
+    this.cachedAccessories.set(accessory.UUID, accessory)
   }
 }
 ```
 
 **Why this matters:**
-- Similar behavior to HAP's `configureAccessory()` callback
-- Cached accessories are automatically restored and re-registered
-- You only need to call `registerPlatformAccessories()` for new accessories
+- Handlers are functions, so they cannot be saved in the cache. A restored accessory answers every command with a failure until it is registered again with its handlers.
+- A restored accessory keeps its cached state. The `clusters` values you pass are only the starting state for a **new** accessory, so they will not overwrite what the cache holds.
+- To set the current state of a restored accessory, call `updateAccessoryState()` once the `registerPlatformAccessories()` promise has resolved.
 
 ### 2. Always Compare Before Updating
 

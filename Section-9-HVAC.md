@@ -65,11 +65,20 @@ setpoint "just in case" makes it claim a capability it does not have.
 > declared, so a heating-only thermostat could not be represented without
 > rewriting the cluster by hand.
 
+**Room air conditioners** (`api.matter?.deviceTypes.RoomAirConditioner`) work
+differently. Every air conditioner declares both setpoints, so they are not
+taken as a request for Auto: the stock type has **Heating** and **Cooling**
+only. From Homebridge v2.5.0, Homebridge adds **AutoMode** when the accessory
+asks for it explicitly - it starts in Auto (`systemMode: 1`) or declares
+`minSetpointDeadBand`. Auto brings the deadband rules below with it, so check
+the setpoint limits. Before v2.5.0, an air conditioner that started in Auto
+failed to register. If you compose the cluster yourself with
+`deviceRequirements.RoomAirConditioner`, your choice is used as given.
+
 #### Customising Features
 
 > [!NOTE]
-> Requires **Homebridge v2.4.0** or later (available now on the Homebridge beta
-> channel). See [Customising Features](https://github.com/homebridge-plugins/homebridge-matter/wiki/Customising-Features)
+> Requires **Homebridge v2.4.0** or later. See [Customising Features](https://github.com/homebridge-plugins/homebridge-matter/wiki/Customising-Features)
 > for the full guide covering every device type.
 
 If you need a combination the detection cannot infer, compose the cluster
@@ -400,7 +409,7 @@ Controls fan mode and speed.
 | Attribute          | Type   | Range/Values | Description                                                   |
 |--------------------|--------|--------------|---------------------------------------------------------------|
 | `fanMode`          | number | 0-6          | Current fan mode (0=Off, 1=Low, 2=Medium, 3=High, 4=On, etc.) |
-| `fanModeSequence`  | number | 0-4          | Supported fan mode sequence                                   |
+| `fanModeSequence`  | number | 0-5          | Supported fan mode sequence                                   |
 | `percentSetting`   | number | 0-100        | Target fan speed percentage (0=off, 1-100=on with speed)      |
 | `percentCurrent`   | number | 0-100        | Current fan speed percentage                                  |
 
@@ -424,7 +433,10 @@ Controls fan mode and speed.
 | 1     | Off/Low/High          | Off, Low, High            |
 | 2     | Off/Low/Med/High/Auto | Off, Low, Med, High, Auto |
 | 3     | Off/Low/High/Auto     | Off, Low, High, Auto      |
-| 4     | Off/On/Auto           | Off, On, Auto             |
+| 4     | Off/High/Auto         | Off, High, Auto           |
+| 5     | Off/High              | Off, High                 |
+
+**Auto mode**: Auto is an optional feature of the FanControl cluster, and the plain `Fan` device type does not include it. From Homebridge v2.5.0, a fan that declares a `fanModeSequence` offering Auto (2, 3 or 4) gets the Auto feature turned on at registration, keeping any other features already chosen. Before v2.5.0, such a fan failed to register.
 
 #### Reading State
 
