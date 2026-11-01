@@ -29,7 +29,7 @@ Controls HVAC system mode and setpoints, and reports the current temperature.
 | `unoccupiedHeatingSetpoint` ³      | number  | 700-3000     | Target heating temperature when unoccupied (hundredths of °C)      |
 | `unoccupiedCoolingSetpoint` ³      | number  | 1600-3200    | Target cooling temperature when unoccupied (hundredths of °C)      |
 | `externallyMeasuredOccupancy` ³    | boolean | -            | Occupancy state from external sensor                               |
-| `systemMode`                       | number  | 0-7          | Current system mode (0=Off, 1=Auto, 3=Cool, 4=Heat, etc.)          |
+| `systemMode`                       | number  | 0-9          | Current system mode (0=Off, 1=Auto, 3=Cool, 4=Heat, etc.)          |
 | `controlSequenceOfOperation`       | number  | 0-5          | Supported modes (2=Heating only, 4=Cooling and Heating)            |
 | `minSetpointDeadBand` ⁴            | number  | 0-127        | Min temp difference between heat/cool, setpoints **and limits** (tenths of °C) |
 | `minHeatSetpointLimit`             | number  | 700-3000     | Minimum heating setpoint                                           |
@@ -170,6 +170,8 @@ Three consequences of AutoMode being gone, all of which make life simpler:
 | 5     | Emergency Heating | Emergency heat mode                            |
 | 6     | Precooling        | Precooling mode                                |
 | 7     | Fan Only          | Fan only (no heating/cooling)                  |
+| 8     | Dry               | Dehumidifying                                  |
+| 9     | Sleep             | Sleep mode                                     |
 
 **Control Sequence of Operation Values**:
 
@@ -186,20 +188,20 @@ Three consequences of AutoMode being gone, all of which make life simpler:
 
 ```typescript
 // Read current temperature
-const tempHundredths = accessory.clusters.thermostat.localTemperature
+const tempHundredths = (await api.matter!.getAccessoryState(accessory.UUID, 'thermostat'))?.localTemperature
 const celsius = tempHundredths / 100
 log.info(`Current temperature: ${celsius}°C`)
 
 // Read heating setpoint
-const heatSetpoint = accessory.clusters.thermostat.occupiedHeatingSetpoint / 100
+const heatSetpoint = ((await api.matter!.getAccessoryState(accessory.UUID, 'thermostat'))?.occupiedHeatingSetpoint ?? 0) / 100
 log.info(`Heating setpoint: ${heatSetpoint}°C`)
 
 // Read cooling setpoint (if supported)
-const coolSetpoint = accessory.clusters.thermostat.occupiedCoolingSetpoint / 100
+const coolSetpoint = ((await api.matter!.getAccessoryState(accessory.UUID, 'thermostat'))?.occupiedCoolingSetpoint ?? 0) / 100
 log.info(`Cooling setpoint: ${coolSetpoint}°C`)
 
 // Read system mode
-const mode = accessory.clusters.thermostat.systemMode
+const mode = (await api.matter!.getAccessoryState(accessory.UUID, 'thermostat'))?.systemMode
 const modeNames = ['Off', 'Auto', 'Reserved', 'Cool', 'Heat', 'Emergency Heating', 'Precooling', 'Fan Only']
 log.info(`System mode: ${modeNames[mode]}`)
 ```
@@ -300,7 +302,7 @@ handlers: {
       const tempChange = amount / 10  // convert from tenths to degrees
 
       log.info(`Adjusting setpoint by ${tempChange}°C (mode: ${mode})`)
-      // mode: 0=Both, 1=Heat, 2=Cool
+      // mode: 0=Heat, 1=Cool, 2=Both
       await myThermostatAPI.adjustSetpoint(mode, tempChange)
       // State automatically updated by Homebridge
     },
@@ -443,8 +445,8 @@ Controls fan mode and speed.
 #### Reading State
 
 ```typescript
-const mode = accessory.clusters.fanControl.fanMode
-const speed = accessory.clusters.fanControl.percentSetting
+const mode = (await api.matter!.getAccessoryState(accessory.UUID, 'fanControl'))?.fanMode
+const speed = (await api.matter!.getAccessoryState(accessory.UUID, 'fanControl'))?.percentSetting
 
 const modeNames = ['Off', 'Low', 'Medium', 'High', 'On', 'Auto', 'Smart']
 log.info(`Fan mode: ${modeNames[mode]}, Speed: ${speed}%`)
