@@ -22,10 +22,10 @@ Comprehensive guide to error handling in Matter devices for Homebridge plugins.
 
 Matter protocol errors allow your plugin to communicate specific failure conditions to Matter controllers (like Apple Home) without crashing your accessory. When you throw a `MatterStatus` error, Homebridge sends a proper Matter protocol status code to the controller, keeping your device online while informing the user that an operation failed.
 
-**What happens without error handling:**
-- ❌ Accessory disappears from Home app
-- ❌ No user feedback about what went wrong
-- ❌ Requires re-pairing the device
+**What happens without specific errors:**
+- The command still fails cleanly: Homebridge sends `Status.Failure` and the accessory stays online
+- ❌ The controller is not told why it failed
+- ❌ Your logs only show the plain error message
 
 **What happens with error handling:**
 - ✅ Accessory stays visible and functional
@@ -99,7 +99,9 @@ This error protection works for all handler types across all device categories:
 - ✅ **Closure**: WindowCovering, DoorLock
 - ✅ **Robotic**: RvcRunMode, RvcCleanMode, RvcOperationalState, ServiceArea
 - ✅ **General**: Identify
-- ✅ **Custom Devices**: Any custom handlers you create
+- ✅ **Closures, valves, media, water heaters, EV chargers and energy management**: ClosureControl, ValveConfigurationAndControl, MediaPlayback, KeypadInput, the WaterHeater clusters, EnergyEvse, DeviceEnergyManagement
+
+Handlers only run for clusters Homebridge has a behavior for. For any other cluster, Homebridge logs that the handlers "will be registered but may not be called".
 
 Every command handler you write is automatically wrapped with error protection!
 
@@ -146,14 +148,14 @@ handlers: {
 
 ### 1. **Device Reliability**
 
-When your device API fails (network timeout, device offline, etc.), throwing proper errors prevents the entire accessory from crashing.
+When your device API fails (network timeout, device offline, etc.), throwing a specific status error tells the controller why the command failed.
 
 **Without error handling:**
 ```typescript
 handlers: {
   onOff: {
     on: async () => {
-      await myDeviceAPI.turnOn() // If this fails, accessory crashes!
+      await myDeviceAPI.turnOn() // If this throws, Homebridge sends Status.Failure
     }
   }
 }
@@ -185,7 +187,7 @@ handlers: {
 
 **Example log output:**
 ```
-[Matter/OnOff] Error handling on command: StatusResponseError: Device did not respond within 5 seconds (Status.Timeout)
+[Matter/Behaviors] Handler error for <accessory UUID>.onOff.on: StatusResponseError: Device did not respond within 5 seconds (Status.Timeout)
 ```
 
 This gives you immediate insight into what went wrong, without needing to dig through generic error messages.
@@ -216,7 +218,10 @@ Your error messages are included in logs even when auto-converted to `Status.Fai
 throw new Error('API returned 503 - Service Unavailable')
 
 // Homebridge logs:
-[Matter/OnOff] Failed to turn on: API returned 503 - Service Unavailable
+[Matter/Behaviors] Handler error for <accessory UUID>.onOff.on: Error: API returned 503 - Service Unavailable
+
+// and sends the controller Status.Failure, with the message
+// "Failed to turn on: API returned 503 - Service Unavailable"
 ```
 
 ---
@@ -577,7 +582,7 @@ handlers: {
 ### Example 1: Light with Timeout Handling
 
 ```typescript
-import type { API, Logger } from 'homebridge'
+import type { API, Logger, MatterRequests } from 'homebridge'
 
 import { getMatter } from '../utils.js'
 import { BaseMatterAccessory } from './BaseMatterAccessory.js'
@@ -608,7 +613,7 @@ export class MyLightAccessory extends BaseMatterAccessory {
           off: async () => this.handleOff()
         },
         levelControl: {
-          moveToLevel: async request => this.handleSetLevel(request)
+          moveToLevelWithOnOff: async request => this.handleSetLevel(request)
         }
       }
     })
@@ -626,7 +631,7 @@ export class MyLightAccessory extends BaseMatterAccessory {
       }
     } catch (error) {
       // Re-throw Matter errors as-is
-      if (api.matter!.status.isMatterProtocolError(error)) {
+      if (this.matter.status.isMatterProtocolError(error)) {
         throw error
       }
 
@@ -644,7 +649,7 @@ export class MyLightAccessory extends BaseMatterAccessory {
     try {
       await this.apiCall('/light/off', { timeout: 5000 })
     } catch (error) {
-      if (api.matter!.status.isMatterProtocolError(error)) {
+      if (this.matter.status.isMatterProtocolError(error)) {
         throw error
       }
       if (error.code === 'ETIMEDOUT') {
@@ -671,7 +676,7 @@ export class MyLightAccessory extends BaseMatterAccessory {
         timeout: 5000
       })
     } catch (error) {
-      if (api.matter!.status.isMatterProtocolError(error)) {
+      if (this.matter.status.isMatterProtocolError(error)) {
         throw error
       }
       throw this.statusError('Failure', 'Failed to set brightness')
@@ -1019,10 +1024,10 @@ public testTimeout(): void {
 
 | Your Handler Throws    | Homebridge Sends to Controller | Home App Shows      | Homebridge Logs                           |
 |------------------------|--------------------------------|---------------------|-------------------------------------------|
-| `this.statusError('Timeout', ...)` | Status.Timeout (148)           | Spinner/⚠️ → Revert | "Device did not respond (Status.Timeout)" |
-| `this.statusError('Busy', ...)`    | Status.Busy (156)              | Spinner/⚠️ → Revert | "Device is busy (Status.Busy)"            |
-| `new Error('Failed')`  | Status.Failure (1)             | Spinner/⚠️ → Revert | "Failed to <action>: Failed"              |
-| Any other error        | Status.Failure (1)             | Spinner/⚠️ → Revert | "Failed to <action>: [error message]"     |
+| `this.statusError('Timeout', ...)` | Status.Timeout (148)           | Spinner/⚠️ → Revert | "Handler error for ...: [your message]"   |
+| `this.statusError('Busy', ...)`    | Status.Busy (156)              | Spinner/⚠️ → Revert | "Handler error for ...: [your message]"   |
+| `new Error('Failed')`  | Status.Failure (1)             | Spinner/⚠️ → Revert | "Handler error for ...: Error: Failed"    |
+| Any other error        | Status.Failure (1)             | Spinner/⚠️ → Revert | "Handler error for ...: [error message]"  |
 | Nothing (success)      | Success (0)                    | Updates normally ✅  | No error logged                           |
 
 **Key Takeaway:** All errors result in the same Home app behavior (spinner/exclamation → revert to previous state), but using specific `MatterStatus` error types provides **better debugging information in your logs**.
