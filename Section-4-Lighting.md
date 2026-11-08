@@ -154,6 +154,8 @@ handlers: {
 
 </details>
 
+Some controllers dim with press-and-hold buttons instead, which send `move`, `step` and `stop` (or their `WithOnOff` versions). Add handlers for those if your light can do it. Homebridge v2.5.0 does not pass the `WithOnOff` versions to your handlers. From v2.5.1 it does, and they are optional: without one, the plain `move`, `step` or `stop` handler is called. See the handler list in [Matter Types](Matter-Types#typed-handler-interfaces-clusterhandlermap).
+
 ---
 
 ## Colour Temperature Light
