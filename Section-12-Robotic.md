@@ -55,7 +55,7 @@ Controls the vacuum's cleaning mode (Vacuum, Mop, etc.).
 > [!NOTE]
 > Requires Homebridge v2.5.0 or later.
 
-By default, the clean mode is meant to be changed only while the vacuum is idle (its run mode has the Idle tag). The Matter spec says a mid-run change should be refused with `InvalidInMode`, so controllers only offer it while idle. Homebridge does not enforce this: if such a request arrives, it still reaches your `changeToMode` handler, so refuse it there if your vacuum cannot do it.
+By default, the clean mode can only be changed while the vacuum is idle (its run mode has the Idle tag), so controllers only offer it then. From Homebridge v2.5.1, Homebridge enforces this itself: a mid-run change is refused with `InvalidInMode`, as the Matter spec says, and never reaches your `changeToMode` handler. On v2.5.0 the request still reaches your handler, so refuse it there if your vacuum cannot do it.
 
 If your vacuum can switch modes while it is cleaning, turn on the `DirectModeChange` feature with the accessory's `features` field. Controllers then offer the change mid-run, and it reaches your `rvcCleanMode.changeToMode` handler:
 
