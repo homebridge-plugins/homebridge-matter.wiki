@@ -174,7 +174,7 @@ handlers: {
 | Cluster | Handler Methods |
 |---------|----------------|
 | `onOff` | `on`, `off`, `toggle` |
-| `levelControl` | `moveToLevel`, `moveToLevelWithOnOff`, `move`, `step`, `stop` |
+| `levelControl` | `moveToLevel`, `moveToLevelWithOnOff`, `move`, `step`, `stop`, `moveWithOnOff`¹, `stepWithOnOff`¹, `stopWithOnOff`¹ |
 | `colorControl` | `moveToColorLogic`, `moveToHueAndSaturationLogic`, `moveToColorTemperatureLogic`, `moveToHueLogic`, `moveToSaturationLogic`, `stopAllColorMovement` |
 | `doorLock` | `lockDoor`, `unlockDoor` |
 | `windowCovering` | `upOrOpen`, `downOrClose`, `stopMotion`, `goToLiftPercentage`, `goToTiltPercentage` |
@@ -184,6 +184,8 @@ handlers: {
 | `rvcCleanMode` | `changeToMode` |
 | `rvcOperationalState` | `pause`, `resume`, `goHome` |
 | `serviceArea` | `selectAreas`, `skipArea` |
+
+¹ From Homebridge v2.5.1, and optional: without one, the plain `move`, `step` or `stop` handler is called instead. Brightness changes from Apple Home arrive as `moveToLevelWithOnOff`.
 
 ## Typed State Interfaces (ClusterStateMap)
 
