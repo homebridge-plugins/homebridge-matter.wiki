@@ -319,6 +319,16 @@ handlers: {
 }
 ```
 
+From Homebridge v2.5.1, Homebridge refuses `pause`, `resume` and `goHome` in the states where Matter does not allow them. The controller is told the command is not valid in this state, and your handler is not called:
+
+| Command  | Refused when `operationalState` is                    |
+|----------|-------------------------------------------------------|
+| `pause`  | Stopped (0), Error (3), Charging (65) or Docked (66)  |
+| `resume` | Stopped (0), Error (3) or SeekingCharger (64)         |
+| `goHome` | Charging (65) or Docked (66)                          |
+
+So keep `operationalState` up to date with `updateAccessoryState()`, or a controller may be refused a command the vacuum could do.
+
 </details>
 
 #### Updating State
