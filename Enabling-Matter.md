@@ -181,6 +181,14 @@ If your Matter bridge isn't showing up when you try to add it:
 4. **Review logs:** Check the Homebridge logs for any Matter-related error messages
 5. **Restart Homebridge:** Sometimes a restart can resolve connectivity issues
 
+#### Matter Storage Can Not Be Read
+
+From Homebridge v2.5.1:
+
+- **Stored Matter data that is damaged:** if matter.js can not read a bridge's stored data back (for example, a key it can not decode), Homebridge does not delete it. It renames the folder, adding `.corrupt-<time>` to its name, inside `storage/matter/{DEVICEID}/`. The log says where the data went. Restart Homebridge: the bridge then starts as a new, unpaired Matter bridge. Remove the old bridge from your controllers and pair it again.
+- **Storage that can not be reached:** a system error, such as permission denied or a full disk, is not treated as damaged data. Nothing is renamed. Fix the cause, and the bridge comes back with its pairings.
+- **Pairing code file that can not be read:** if `credentials.json` in `storage/matter/{DEVICEID}/` is there but can not be read (for example, because of its permissions), that Matter bridge fails to start, and the log says `The Matter commissioning credentials could not be read`. Homebridge does not make a new pairing code, so the code you saved stays correct. Fix the file's permissions, then restart Homebridge.
+
 #### Accessories Not Showing Up
 
 If you've paired the Matter bridge but don't see any accessories:
