@@ -6,7 +6,14 @@ Matter Specification § 14 - Devices that generate, store, use or measure energy
 > Every device type on this page requires **Homebridge v2.5.0** or later.
 
 > [!WARNING]
-> **It is not yet known how Apple Home presents these device types.** They register and pair, and other Matter controllers may show them before Apple Home does. Test them in the Home app before replacing something that already works there, such as a heating-only Thermostat or an outlet with power monitoring.
+> **How Apple Home presents these device types.** A user tested them on Homebridge v2.5.0 with iOS 27.2, on a child bridge ([report](https://github.com/homebridge/homebridge/issues/4034#issuecomment-6895025093), thanks to atdr):
+> - **Electrical Meter** works. Home uses it as the whole-home meter: the "All Home" energy figure follows it, for both import and export.
+> - **Solar Power** and **Battery Storage** both show as "Not Supported", even when built exactly to the spec. For Apple Home today, publish solar and battery as plain `ElectricalSensor`s.
+> - A bridged **Electrical Sensor** gets no room tile. Its readings still show in Home's Energy section.
+> - A device that changes type needs a new `UUID`: Home drops a device whose old `UUID` comes back as another type.
+> - After any device type change, remove the bridge from Home and pair it again.
+>
+> The report does not cover the Water Heater or the EV Charger. Other controllers may differ, and Home may change. Test in the Home app before replacing something that already works there, such as a heating-only Thermostat or an outlet with power monitoring.
 
 All electrical values use the raw Matter units: voltage in **millivolts**, current in **milliamps**, power in **milliwatts** and energy in **milliwatt-hours**. `null` means "no reading right now". The `electricalPowerMeasurement` and `electricalEnergyMeasurement` clusters work exactly as they do on an outlet - see [Smart Plugs (§5)](https://github.com/homebridge-plugins/homebridge-matter/wiki/Section-5-Smart-Plugs#electrical-power--energy-measurement) for the full description.
 
