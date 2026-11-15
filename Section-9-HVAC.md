@@ -295,6 +295,30 @@ handlers: {
     },
 
     /**
+     * Called when a controller changes the heating setpoint used while nobody is there
+     * (Occupancy feature only). From Homebridge v2.5.1.
+     */
+    unoccupiedHeatingSetpointChange: async (request: { unoccupiedHeatingSetpoint: number, oldUnoccupiedHeatingSetpoint: number }) => {
+      const celsius = request.unoccupiedHeatingSetpoint / 100
+
+      log.info(`Unoccupied heating setpoint changed to: ${celsius}°C`)
+      await myThermostatAPI.setAwayHeatingSetpoint(celsius)
+      // State automatically updated by Homebridge
+    },
+
+    /**
+     * Called when a controller changes the cooling setpoint used while nobody is there
+     * (Occupancy feature only). From Homebridge v2.5.1.
+     */
+    unoccupiedCoolingSetpointChange: async (request: { unoccupiedCoolingSetpoint: number, oldUnoccupiedCoolingSetpoint: number }) => {
+      const celsius = request.unoccupiedCoolingSetpoint / 100
+
+      log.info(`Unoccupied cooling setpoint changed to: ${celsius}°C`)
+      await myThermostatAPI.setAwayCoolingSetpoint(celsius)
+      // State automatically updated by Homebridge
+    },
+
+    /**
      * Called when user raises or lowers setpoint using +/- buttons
      */
     setpointRaiseLower: async (request: MatterRequests.SetpointRaiseLower) => {
