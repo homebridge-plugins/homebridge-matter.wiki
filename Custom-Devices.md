@@ -86,7 +86,10 @@ const powerStripAccessory = {
 ### Handler Context
 
 Handlers receive **two** parameters: the command's request `args`, and a `context` object containing:
+- `uuid` - The `UUID` of the accessory the command arrived on. For a part, this is the parent accessory's `UUID`
 - `partId` - The ID of the part that triggered the handler (undefined for main accessory)
+
+From Homebridge v2.5.1, the `context` is always passed, with `uuid` set, so one handler can serve several accessories or parts.
 
 For commands that take no arguments (like `on` / `off`), `args` is empty — name it `_args` to acknowledge it. The `context` is the second parameter:
 
