@@ -459,6 +459,7 @@ Changing an accessory's `features` changes its Matter structure, so Homebridge r
 
 **When the promise resolves:**
 - The promise resolves once the bridge has finished adding the accessories, so an `updateAccessoryState()` straight after it reaches an accessory that exists (Homebridge v2.5.0 or later)
+- From Homebridge v2.5.1, if the bridge refuses one accessory (for example, a duplicate `UUID`, or a value Matter does not allow), Homebridge logs a warning naming it and skips that accessory. The other accessories in the same call are still registered, and the promise still resolves
 - This is especially important for external accessories (like robot vacuums), which take longer to set up
 
 **When to use:**
@@ -489,7 +490,7 @@ async unregisterPlatformAccessories(
 **Parameters:**
 - `pluginIdentifier` - Plugin identifier
 - `platformName` - Platform name
-- `accessories` - Array of accessories to unregister. Pass the accessories you registered, or the ones handed to `configureMatterAccessory()`: Homebridge reads `deviceType` as well as `UUID`, to tell external accessories (like robot vacuums) apart from bridged ones
+- `accessories` - Array of accessories to unregister. Pass the accessories you registered, or the ones handed to `configureMatterAccessory()`. From Homebridge v2.5.1, only `UUID` is needed, as for a HAP accessory: `{ UUID: accessory.UUID }` works for bridged and external accessories (like robot vacuums). In earlier releases, Homebridge also read `deviceType`, to tell external accessories apart from bridged ones
 
 **Usage:**
 ```typescript
@@ -506,18 +507,30 @@ await api.matter?.unregisterPlatformAccessories(
 
 **Important:** Unlike the HAP equivalent, this method is **async** and must be awaited. From Homebridge v2.5.0 the promise resolves once the bridge has finished removing the accessories, external ones included, so a `registerPlatformAccessories()` straight after does not overlap it.
 
+> [!WARNING]
+> From Homebridge v2.5.1, unregistering an accessory also erases its Matter identity. If you register the same `UUID` again later, a controller sees a **new** device, and it may lose its room, name and automations there. For an external accessory (like a robot vacuum), its own storage is erased too, so it must be paired again.
+>
+> Only unregister an accessory when it is gone for good. To change an accessory that stays, use `updatePlatformAccessories()` (name and device information), or change what you register for it at the next start, **without** unregistering it: Homebridge then rebuilds it and keeps its identity. Registering the same `UUID` again while Homebridge is running is refused.
+
 **When to use:**
-- Removing accessories from Homebridge
-- Cleanup during plugin shutdown
+- Removing accessories from Homebridge that are gone for good (for example, a device removed from the user's account)
 - User-initiated accessory removal
+
+**When not to use:**
+- During plugin shutdown. The accessories would come back as new devices on the next start
+- To change an accessory's structure or name. See the warning above
 
 ---
 
 ### `api.matter?.updatePlatformAccessories()`
 
-Update the stored `context` information of an accessory.
+Update the name, device information and `context` of an accessory.
 
-This only updates Homebridge's cached record of the accessory. It does not rename the device or change its Matter endpoint.
+From Homebridge v2.5.1:
+- Homebridge takes only these fields from the objects you pass: `displayName`, `context`, `manufacturer`, `model`, `serialNumber`, `firmwareRevision`, `hardwareRevision` and `softwareVersion`. Anything else (such as `clusters`, `parts` or handlers) is ignored. To change those, change what you register for the accessory at the next start
+- For a bridged accessory, a changed name or device information is also sent to controllers. External accessories (like robot vacuums) only get their cached record updated
+
+In earlier releases, this only updated Homebridge's cached record of the accessory. It did not rename the device or change its Matter endpoint.
 
 **Signature:**
 ```typescript
@@ -545,6 +558,7 @@ await api.matter?.updatePlatformAccessories(accessoriesToUpdate)
 
 **When to use:**
 - Modifying accessory `context`
+- Changing an accessory's name or device information (from Homebridge v2.5.1)
 
 ---
 
