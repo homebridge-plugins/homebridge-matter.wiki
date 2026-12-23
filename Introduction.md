@@ -24,7 +24,7 @@ The Homebridge Matter API allows you to create **virtual Matter devices** that b
 - **[Value Conversions](Value-Conversions)** - Converting between Matter values and standard units
 
 ### Device Reference
-Detailed examples for every supported device type:
+Detailed examples for most supported device types:
 - **[Lighting Devices (§4)](Section-4-Lighting)** - On/Off, Dimmable, Colour Temperature, and Colour Lights
 - **[Smart Plugs/Actuators (§5)](Section-5-Smart-Plugs)** - On/Off Outlets
 - **[Switches & Controllers (§6)](Section-6-Switches)** - On/Off Switches and Generic Switches (buttons)

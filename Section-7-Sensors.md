@@ -13,7 +13,7 @@ This guide covers Matter device types for various sensors, including air quality
 |--------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
 | **Device Type**          | `api.matter?.deviceTypes.AirQualitySensor`                                                                                                     |
 | **Description**          | A multi-sensor that monitors air quality, particulate matter (PM2.5 and PM10), temperature, and humidity.                                     |
-| **Matter Specification** | § 7.6                                                                                                                                         |
+| **Matter Specification** | § 7.10                                                                                                                                        |
 
 **Apple Home Compatibility Note**: Currently, **only the Air Quality cluster** appears in the Apple Home app. The PM2.5, PM10, temperature, and humidity measurements are available in the Matter accessory but are not displayed by Apple Home. However, these measurements can be accessed by other Matter-compatible apps.
 

@@ -91,8 +91,9 @@ When `currentPosition` changes, the Matter.js `SwitchServer` fires:
 |----------------------|-------------------------------------------------------------------------------------------|
 | `initialPress`       | A press transition (`0` → `n`).                                                           |
 | `shortRelease`       | A release (`n` → `0`) within the `longPressDelay` window (Matter.js default: 2000 ms).    |
+| `longPress`          | The button has been held for `longPressDelay`. Comes before `longRelease`.                |
 | `longRelease`        | A release after the `longPressDelay` window has elapsed.                                  |
-| `multiPressComplete` | Multiple press/release cycles within the `multiPressDelay` window (default: 300 ms).      |
+| `multiPressComplete` | The presses have stopped (after `multiPressDelay`, default 300 ms). Carries the number of presses, which is 1 for a single press. |
 
 ### Triggering events from your plugin
 
