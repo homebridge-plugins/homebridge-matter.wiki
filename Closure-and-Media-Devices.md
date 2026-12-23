@@ -33,8 +33,8 @@ Controls and reports the state of the opening.
 > **This cluster is feature-gated.** Homebridge composes the type with the
 > `Positioning` feature already applied, which is what makes the position
 > attributes exist at all. A bare `ClosureDevice` carries nothing but
-> `Identify`, and every state you set on it is silently dropped — no error, no
-> log line, just an endpoint that does nothing. If you compose your own variant
+> `Identify`, and Homebridge leaves out every state you set on it, with a warning in the log
+> that the device type has no `closureControl` cluster. If you compose your own variant
 > (see below), you must apply the features yourself.
 
 #### Attributes
@@ -46,6 +46,10 @@ Controls and reports the state of the opening.
 | `overallTargetState`  | object\|null  | —            | Where it is heading: `{ position, latch, speed }`                 |
 | `countdownTime`       | number\|null  | —            | Seconds until the current movement finishes, if known             |
 | `currentErrorList`    | array         | —            | Errors currently active on the device                             |
+
+`latch` only exists with the `MotionLatching` feature, and `speed` only with the
+`Speed` feature. Setting either without its feature stops the accessory from
+registering.
 
 **Main State Values**:
 
@@ -162,6 +166,9 @@ A garage door is slow, so report the intermediate states rather than jumping
 straight to the end. Without `Moving`, the controller shows the door as shut
 until the moment it is fully open.
 
+When your `moveTo` handler finishes, Homebridge reports the move as done. If the
+door is still moving then, report `Moving` after that, and `Stopped` at the end.
+
 ```typescript
 async function updateClosure(
   mainState: number,
@@ -172,7 +179,7 @@ async function updateClosure(
     api.matter?.clusterNames.ClosureControl,
     {
       mainState,
-      overallCurrentState: { position, latch: null, secureState: null },
+      overallCurrentState: { position, secureState: null },
     },
   )
 }
@@ -194,7 +201,6 @@ clusters: {
     mainState: api.matter?.types.ClosureControl.MainState.Stopped,
     overallCurrentState: {
       position: api.matter?.types.ClosureControl.CurrentPosition.FullyClosed,
-      latch: null,
       secureState: null,
     },
     overallTargetState: null,
@@ -414,8 +420,8 @@ uses for brightness — so the conversions are the ones you already know.
 
 | Attribute      | Type   | Range/Values | Description                        |
 |----------------|--------|--------------|------------------------------------|
-| `currentLevel` | number | 1-254        | Current volume                     |
-| `minLevel`     | number | 1            | Lowest volume                      |
+| `currentLevel` | number | 0-254        | Current volume                     |
+| `minLevel`     | number | 0            | Lowest volume                      |
 | `maxLevel`     | number | 254          | Highest volume                     |
 
 **Value Conversions**:
