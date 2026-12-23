@@ -66,7 +66,7 @@ Homebridge automatically updates state for **attribute-controlling handlers** bu
   - Example: `on()` automatically sets `onOff` to `true`
 
 - **⚠️ Manual Required (MUST manually update)**:
-  - Command/action handlers with no direct attribute mapping: `pause()`, `resume()`, `start()`, `stop()`, etc.
+  - Command/action handlers with no direct attribute mapping: `pause()`, `resume()`, etc.
   - These handlers affect the state in ways Homebridge can't automatically infer
   - Example: `pause()` must manually set `operationalState` to `2` (Paused)
 
@@ -169,13 +169,20 @@ api.matter?.clusterNames.FanControl
 ```typescript
 api.matter?.clusterNames.AirQuality
 api.matter?.clusterNames.CarbonMonoxideConcentrationMeasurement
+api.matter?.clusterNames.CarbonDioxideConcentrationMeasurement
+api.matter?.clusterNames.FormaldehydeConcentrationMeasurement
 api.matter?.clusterNames.NitrogenDioxideConcentrationMeasurement
 api.matter?.clusterNames.OzoneConcentrationMeasurement
+api.matter?.clusterNames.Pm1ConcentrationMeasurement
 api.matter?.clusterNames.Pm10ConcentrationMeasurement
 api.matter?.clusterNames.Pm25ConcentrationMeasurement
+api.matter?.clusterNames.RadonConcentrationMeasurement
+api.matter?.clusterNames.TotalVolatileOrganicCompoundsConcentrationMeasurement
 api.matter?.clusterNames.TemperatureMeasurement
 api.matter?.clusterNames.RelativeHumidityMeasurement
 api.matter?.clusterNames.IlluminanceMeasurement
+api.matter?.clusterNames.FlowMeasurement
+api.matter?.clusterNames.PressureMeasurement
 api.matter?.clusterNames.OccupancySensing
 api.matter?.clusterNames.BooleanState
 api.matter?.clusterNames.SmokeCoAlarm
@@ -194,6 +201,7 @@ api.matter?.clusterNames.ServiceArea
 api.matter?.clusterNames.PowerSource
 api.matter?.clusterNames.ElectricalPowerMeasurement
 api.matter?.clusterNames.ElectricalEnergyMeasurement
+api.matter?.clusterNames.PowerTopology
 api.matter?.clusterNames.WaterHeaterMode
 api.matter?.clusterNames.WaterHeaterManagement
 api.matter?.clusterNames.DeviceEnergyManagement
@@ -220,6 +228,7 @@ api.matter?.clusterNames.PumpConfigurationAndControl
 ### Identification
 ```typescript
 api.matter?.clusterNames.Identify
+api.matter?.clusterNames.Descriptor
 ```
 
 ### Device Information (Read-Only)

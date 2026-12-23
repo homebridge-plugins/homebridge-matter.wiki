@@ -38,9 +38,11 @@ Three ways to discover enum values:
 
 ### All Available Clusters
 
-`api.matter?.types` holds 24 clusters - not every Matter cluster:
+`api.matter?.types` holds 34 clusters (24 before Homebridge v2.5.1) - not every Matter cluster:
 
 `AirQuality`, `BooleanState`, `CarbonMonoxideConcentrationMeasurement`, `ClosureControl`, `ColorControl`, `DeviceEnergyManagement`, `DoorLock`, `ElectricalEnergyMeasurement`, `ElectricalPowerMeasurement`, `EnergyEvse`, `FanControl`, `KeypadInput`, `LevelControl`, `MediaPlayback`, `NitrogenDioxideConcentrationMeasurement`, `OnOff`, `OzoneConcentrationMeasurement`, `Pm10ConcentrationMeasurement`, `Pm25ConcentrationMeasurement`, `PowerTopology`, `RvcOperationalState`, `Thermostat`, `ValveConfigurationAndControl`, `WindowCovering`
+
+From Homebridge v2.5.1 it also holds `OccupancySensing`, `PowerSource`, `PumpConfigurationAndControl`, `RvcCleanMode`, `RvcRunMode`, `ServiceArea`, `SmokeCoAlarm`, `Switch`, `WaterHeaterManagement` and `WaterHeaterMode`.
 
 ```typescript
 api.matter?.types.FanControl
@@ -48,7 +50,7 @@ api.matter?.types.Thermostat
 api.matter?.types.DoorLock
 ```
 
-For any other cluster (for example `SmokeCoAlarm` or `OccupancySensing`), use the number from the device reference pages.
+For any other cluster (for example `TemperatureMeasurement`), use the number from the device reference pages.
 
 ### Common Type Examples
 
@@ -130,7 +132,8 @@ See [Section 6: Switches & Controllers](Section-6-Switches#generic-switch) for f
 #### Robotic Vacuum
 
 ```typescript
-// Run and clean mode tags are not in api.matter.types - use the numbers
+// From Homebridge v2.5.1: types.RvcRunMode.ModeTag and types.RvcCleanMode.ModeTag
+// On older versions, use the numbers:
 // Run mode tags: 16384 = Idle, 16385 = Cleaning, 16386 = Mapping
 // Clean mode tags: 16385 = Vacuum, 16386 = Mop, 16387 = VacuumThenMop
 
@@ -178,14 +181,19 @@ handlers: {
 | `colorControl` | `moveToColorLogic`, `moveToHueAndSaturationLogic`, `moveToColorTemperatureLogic`, `moveToHueLogic`, `moveToSaturationLogic`, `stopAllColorMovement` |
 | `doorLock` | `lockDoor`, `unlockDoor` |
 | `windowCovering` | `upOrOpen`, `downOrClose`, `stopMotion`, `goToLiftPercentage`, `goToTiltPercentage` |
-| `thermostat` | `systemModeChange`, `occupiedHeatingSetpointChange`, `occupiedCoolingSetpointChange`, `setpointRaiseLower` |
+| `thermostat` | `systemModeChange`, `occupiedHeatingSetpointChange`, `occupiedCoolingSetpointChange`, `unoccupiedHeatingSetpointChange`², `unoccupiedCoolingSetpointChange`², `setpointRaiseLower` |
 | `fanControl` | `fanModeChange`, `percentSettingChange` |
 | `rvcRunMode` | `changeToMode` |
 | `rvcCleanMode` | `changeToMode` |
 | `rvcOperationalState` | `pause`, `resume`, `goHome` |
 | `serviceArea` | `selectAreas`, `skipArea` |
+| `identify` | `identify`, `triggerEffect` |
 
-¹ From Homebridge v2.5.1, and optional: without one, the plain `move`, `step` or `stop` handler is called instead. Brightness changes from Apple Home arrive as `moveToLevelWithOnOff`.
+¹ From Homebridge v2.5.1, and optional: without one, the plain `move`, `step` or `stop` handler is called instead. With neither, your `moveToLevelWithOnOff` or `moveToLevel` handler is called with the new level. Brightness changes from Apple Home arrive as `moveToLevelWithOnOff`.
+
+² From Homebridge v2.5.1, for a thermostat with the Occupancy feature.
+
+The `identify` handler gets `identifyTime` in seconds. From Homebridge v2.6.0 it is called again with `identifyTime: 0` if the identify is stopped early. Stop any flashing or sound then, and do not start it again.
 
 A `moveToLevelWithOnOff` can also turn the device on or off. Which handlers are called depends on the ones you add:
 
@@ -268,7 +276,7 @@ When you type `api.matter?.types.FanControl.FanMode.`, your IDE will show all av
 clusters: {
   fanControl: {
     fanMode: api.matter?.types.FanControl.FanMode.Auto,
-    fanModeSequence: api.matter?.types.FanControl.FanModeSequence.OffLowMedHigh
+    fanModeSequence: api.matter?.types.FanControl.FanModeSequence.OffLowMedHighAuto
   }
 }
 
@@ -276,7 +284,7 @@ clusters: {
 clusters: {
   fanControl: {
     fanMode: 5,
-    fanModeSequence: 0
+    fanModeSequence: 2
   }
 }
 ```

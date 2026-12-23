@@ -141,7 +141,8 @@ Available Matter device types for creating accessories.
 - HVAC: `Thermostat`, `Fan`
 - Closure: `DoorLock`, `WindowCovering`
 - Robotic: `RoboticVacuumCleaner`
-- Appliances and energy: `RoomAirConditioner`, `WaterHeater`, `EnergyEvse`, `SolarPower`, `BatteryStorage`, `ElectricalMeter` *(Homebridge ≥ 2.5.0)*
+- Appliances: `RoomAirConditioner`
+- Energy: `WaterHeater`, `EnergyEvse`, `SolarPower`, `BatteryStorage`, `ElectricalMeter` *(Homebridge ≥ 2.5.0)*
 - Composed devices: `BridgedNode` - a parent with no clusters of its own, for devices made of `parts` (see [Custom Devices](https://github.com/homebridge-plugins/homebridge-matter/wiki/Custom-Devices))
 
 **Usage:**
@@ -182,7 +183,7 @@ deviceType: api.matter.deviceTypes.Thermostat.with(
 
 Direct access to some Matter.js cluster definitions for advanced use cases.
 
-**Type:** Homebridge's own set of 24 matter.js clusters - not every Matter cluster. It holds `AirQuality`, `BooleanState`, `CarbonMonoxideConcentrationMeasurement`, `ClosureControl`, `ColorControl`, `DeviceEnergyManagement`, `DoorLock`, `ElectricalEnergyMeasurement`, `ElectricalPowerMeasurement`, `EnergyEvse`, `FanControl`, `KeypadInput`, `LevelControl`, `MediaPlayback`, `NitrogenDioxideConcentrationMeasurement`, `OnOff`, `OzoneConcentrationMeasurement`, `Pm10ConcentrationMeasurement`, `Pm25ConcentrationMeasurement`, `PowerTopology`, `RvcOperationalState`, `Thermostat`, `ValveConfigurationAndControl` and `WindowCovering`.
+**Type:** Homebridge's own set of 34 matter.js clusters (24 before v2.5.1) - not every Matter cluster. It holds `AirQuality`, `BooleanState`, `CarbonMonoxideConcentrationMeasurement`, `ClosureControl`, `ColorControl`, `DeviceEnergyManagement`, `DoorLock`, `ElectricalEnergyMeasurement`, `ElectricalPowerMeasurement`, `EnergyEvse`, `FanControl`, `KeypadInput`, `LevelControl`, `MediaPlayback`, `NitrogenDioxideConcentrationMeasurement`, `OnOff`, `OzoneConcentrationMeasurement`, `Pm10ConcentrationMeasurement`, `Pm25ConcentrationMeasurement`, `PowerTopology`, `RvcOperationalState`, `Thermostat`, `ValveConfigurationAndControl` and `WindowCovering`. From Homebridge v2.5.1 it also holds `OccupancySensing`, `PowerSource`, `PumpConfigurationAndControl`, `RvcCleanMode`, `RvcRunMode`, `ServiceArea`, `SmokeCoAlarm`, `Switch`, `WaterHeaterManagement` and `WaterHeaterMode`.
 
 **Usage:**
 ```typescript
@@ -304,7 +305,7 @@ Type-safe enum values for cluster attributes (modes, states, etc.).
 - `ColorControl.ColorMode` - Color modes (HS, XY, ColorTemperature)
 - `RvcOperationalState.OperationalState` - Vacuum states (Stopped, Running, Docked, etc.)
 
-The robot vacuum run and clean mode tags are not in `types` - use the numbers: run mode Idle `16384`, Cleaning `16385`, Mapping `16386`; clean mode Vacuum `16385`, Mop `16386`, VacuumThenMop `16387`.
+From Homebridge v2.5.1, the robot vacuum mode tags are in `types.RvcRunMode.ModeTag` (`Idle`, `Cleaning`, `Mapping`) and `types.RvcCleanMode.ModeTag` (`Vacuum`, `Mop`, `VacuumThenMop`). On older versions, use the numbers: run mode Idle `16384`, Cleaning `16385`, Mapping `16386`; clean mode Vacuum `16385`, Mop `16386`, VacuumThenMop `16387`.
 
 **Usage:**
 ```typescript
@@ -312,7 +313,9 @@ The robot vacuum run and clean mode tags are not in `types` - use the numbers: r
 clusters: {
   doorLock: {
     lockState: api.matter?.types.DoorLock.LockState.Unlocked,
-    lockType: api.matter?.types.DoorLock.LockType.DeadBolt
+    lockType: api.matter?.types.DoorLock.LockType.DeadBolt,
+    actuatorEnabled: true,
+    operatingMode: api.matter?.types.DoorLock.OperatingMode.Normal
   }
 }
 
@@ -320,7 +323,7 @@ clusters: {
 clusters: {
   fanControl: {
     fanMode: api.matter?.types.FanControl.FanMode.Auto,
-    fanModeSequence: api.matter?.types.FanControl.FanModeSequence.OffLowMedHigh
+    fanModeSequence: api.matter?.types.FanControl.FanModeSequence.OffLowMedHighAuto
   }
 }
 
@@ -431,9 +434,9 @@ await api.matter?.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, access
 
 **Important Differences from HAP:**
 - This method is **async** and must be awaited (HAP's version is synchronous)
-- **Register every accessory on every start**, including the ones handed to `configureMatterAccessory()` from the cache. Handlers are functions and cannot be cached, so a restored accessory answers every command with a failure until it is registered again
+- **Register every accessory on every start**, including the ones handed to `configureMatterAccessory()` from the cache. Handlers are functions and cannot be cached, so until a restored accessory is registered again, commands do not reach your plugin. From Homebridge v2.5.1 most commands still change the state shown in the Home app, so the app and the real device can disagree (door locks fail the command instead)
   - In HAP, a restored accessory is ready as soon as `configureAccessory()` has run - Matter is different here
-- A restored accessory **keeps its cached state**. The `clusters` values you pass are the starting state for a **new** accessory only. To set the current state of a restored accessory, call `updateAccessoryState()` once this promise resolves
+- A restored accessory **keeps its cached state**. The `clusters` values you pass are the starting state for a **new** accessory only. Exception, from Homebridge v2.5.1: a value you declare differently from the last time you registered the accessory is treated as a new setting, and is used. To set the current state of a restored accessory, call `updateAccessoryState()` once this promise resolves
 
 **The `features` field:**
 
@@ -902,7 +905,7 @@ if (api.matter!.status.isMatterProtocolError(error)) {
 
 **Automatic Protection:**
 > [!IMPORTANT]
-> All handlers are automatically protected! If you throw ANY error (not just `MatterStatus` errors), it will be caught and converted to `Status.Failure` (generic error). Your accessory will stay online. Using `MatterStatus` errors is **optional but recommended** for providing specific error information.
+> All handlers are automatically protected! If you throw ANY error (not just `MatterStatus` errors), it will be caught and converted to `Status.Failure` (generic error). Your accessory will stay online. Thermostat and fan `...Change` handlers are different - see [Error Handling](Error-Handling). Using `MatterStatus` errors is **optional but recommended** for providing specific error information.
 
 **When to use:**
 - Network/API timeouts → Use `this.statusError('Timeout', ...)`
@@ -921,6 +924,6 @@ if (api.matter!.status.isMatterProtocolError(error)) {
 
 ## Additional Resources
 
-- [Matter.js Documentation](https://github.com/project-chip/matter.js)
+- [Matter.js Documentation](https://github.com/matter-js/matter.js)
 - [Matter Specification](https://csa-iot.org/developer-resource/specifications-download-request/)
 - [Homebridge Plugin Development](https://developers.homebridge.io/)
