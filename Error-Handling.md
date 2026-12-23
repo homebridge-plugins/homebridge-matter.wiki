@@ -52,6 +52,7 @@ Matter protocol errors allow your plugin to communicate specific failure conditi
 > Homebridge wraps all your handlers in error handling code. This means:
 > - **If you throw a `MatterStatus` error:** It's sent to the controller with the specific status code
 > - **If you throw ANY other error:** It's automatically caught and converted to `Status.Failure` (generic error)
+> - **Handlers that end in `Change` (thermostat and fan) are different.** The controller's write is already accepted when they run. If they throw, Homebridge logs the error and puts the old value back, and the controller does not get your status code
 > - **Your accessory stays online** regardless of what error occurs
 
 **Example - What Happens Behind the Scenes:**
@@ -77,7 +78,7 @@ try {
 
   // Otherwise, wrap any other error as Status.Failure
   const message = error instanceof Error ? error.message : String(error)
-  throw new StatusResponseError(`Failed to turn on: ${message}`, Status.Failure)
+  throw new StatusResponseError(`The onOff.on handler failed: ${message}`, Status.Failure)
 }
 ```
 
@@ -117,7 +118,7 @@ handlers: {
   }
 }
 // Home app: Shows spinner/exclamation, reverts to previous state ✅
-// Logs: "Failed to turn on: [generic error message]"
+// Logs: "Handler error for <accessory UUID>.onOff.on: [generic error message]"
 // Status: Accessory stays online ✅
 
 // Option 2: Using MatterStatus errors (recommended)
@@ -221,7 +222,7 @@ throw new Error('API returned 503 - Service Unavailable')
 [Matter/Behaviors] Handler error for <accessory UUID>.onOff.on: Error: API returned 503 - Service Unavailable
 
 // and sends the controller Status.Failure, with the message
-// "Failed to turn on: API returned 503 - Service Unavailable"
+// "The onOff.on handler failed: API returned 503 - Service Unavailable"
 ```
 
 ---
@@ -597,6 +598,8 @@ export class MyLightAccessory extends BaseMatterAccessory {
       serialNumber: 'LIGHT-001',
       manufacturer: 'My Company',
       model: 'Smart Light Pro',
+      firmwareRevision: '1.0.0',
+      hardwareRevision: '1.0.0',
 
       clusters: {
         onOff: { onOff: false },
@@ -710,10 +713,15 @@ export class SmartLockAccessory extends BaseMatterAccessory {
       serialNumber: 'LOCK-001',
       manufacturer: 'My Company',
       model: 'Smart Lock Pro',
+      firmwareRevision: '1.0.0',
+      hardwareRevision: '1.0.0',
 
       clusters: {
         doorLock: {
-          lockState: matter.types.DoorLock.LockState.Locked
+          lockState: matter.types.DoorLock.LockState.Locked,
+          lockType: matter.types.DoorLock.LockType.DeadBolt,
+          actuatorEnabled: true,
+          operatingMode: matter.types.DoorLock.OperatingMode.Normal
         }
       },
 
@@ -781,10 +789,13 @@ import type { API, Logger, MatterRequests } from 'homebridge'
 import { getMatter } from '../utils.js'
 import { BaseMatterAccessory } from './BaseMatterAccessory.js'
 
-export class ThermostatAccessory extends BaseMatterAccessory {
-  private readonly MIN_TEMP = 10 // 10°C
-  private readonly MAX_TEMP = 30 // 30°C
+// Outside the class, as `this` cannot be used before super() has run
+const MIN_TEMP = 10 // lowest heating setpoint, 10°C
+const MAX_TEMP = 30 // highest heating setpoint, 30°C
+const MIN_COOL_TEMP = 16 // lowest cooling setpoint, 16°C
+const MAX_COOL_TEMP = 32 // highest cooling setpoint, 32°C
 
+export class ThermostatAccessory extends BaseMatterAccessory {
   constructor(api: API, log: Logger) {
     const matter = getMatter(api)
     super(api, log, {
@@ -794,6 +805,8 @@ export class ThermostatAccessory extends BaseMatterAccessory {
       serialNumber: 'THERMO-001',
       manufacturer: 'My Company',
       model: 'Smart Thermostat',
+      firmwareRevision: '1.0.0',
+      hardwareRevision: '1.0.0',
 
       clusters: {
         thermostat: {
@@ -801,17 +814,18 @@ export class ThermostatAccessory extends BaseMatterAccessory {
           occupiedHeatingSetpoint: 2100, // 21.00°C
           occupiedCoolingSetpoint: 2400, // 24.00°C
           systemMode: matter.types.Thermostat.SystemMode.Auto,
+          controlSequenceOfOperation: 4, // cooling and heating
 
           // ⚠️ Declaring both setpoints turns on Auto mode, and in Auto mode the
           // deadband applies to the LIMITS as well as the setpoints. Undeclared,
-          // that deadband is 2.0°C, so the cooling limits sit 2°C above the
-          // heating ones here. Using one pair of bounds for both would leave
-          // maxCool - maxHeat = 0 and every setpoint change would be rejected.
+          // that deadband is 2.0°C, so the highest cooling limit sits 2°C
+          // above the heating one here. The lowest is 16°C, the lowest that
+          // Matter allows for cooling.
           // See the HVAC page for the full rule.
-          minHeatSetpointLimit: this.MIN_TEMP * 100,
-          maxHeatSetpointLimit: this.MAX_TEMP * 100,
-          minCoolSetpointLimit: (this.MIN_TEMP + 2) * 100,
-          maxCoolSetpointLimit: (this.MAX_TEMP + 2) * 100
+          minHeatSetpointLimit: MIN_TEMP * 100,
+          maxHeatSetpointLimit: MAX_TEMP * 100,
+          minCoolSetpointLimit: MIN_COOL_TEMP * 100,
+          maxCoolSetpointLimit: MAX_COOL_TEMP * 100
         }
       },
 
@@ -832,15 +846,15 @@ export class ThermostatAccessory extends BaseMatterAccessory {
     const tempCelsius = request.occupiedHeatingSetpoint / 100
 
     // Validate temperature range
-    if (tempCelsius < this.MIN_TEMP) {
+    if (tempCelsius < MIN_TEMP) {
       throw this.statusError('ConstraintError', 
-        `Heating setpoint ${tempCelsius}°C is below minimum ${this.MIN_TEMP}°C`
+        `Heating setpoint ${tempCelsius}°C is below minimum ${MIN_TEMP}°C`
       )
     }
 
-    if (tempCelsius > this.MAX_TEMP) {
+    if (tempCelsius > MAX_TEMP) {
       throw this.statusError('ConstraintError', 
-        `Heating setpoint ${tempCelsius}°C is above maximum ${this.MAX_TEMP}°C`
+        `Heating setpoint ${tempCelsius}°C is above maximum ${MAX_TEMP}°C`
       )
     }
 
@@ -860,9 +874,9 @@ export class ThermostatAccessory extends BaseMatterAccessory {
     const tempCelsius = request.occupiedCoolingSetpoint / 100
 
     // Validate temperature range
-    if (tempCelsius < this.MIN_TEMP || tempCelsius > this.MAX_TEMP) {
+    if (tempCelsius < MIN_COOL_TEMP || tempCelsius > MAX_COOL_TEMP) {
       throw this.statusError('ConstraintError', 
-        `Cooling setpoint ${tempCelsius}°C is outside valid range (${this.MIN_TEMP}-${this.MAX_TEMP}°C)`
+        `Cooling setpoint ${tempCelsius}°C is outside valid range (${MIN_COOL_TEMP}-${MAX_COOL_TEMP}°C)`
       )
     }
 
@@ -1007,6 +1021,7 @@ public testTimeout(): void {
 **Automatic Protection:**
 - ✅ **All handlers are automatically protected** - Your accessories won't crash
 - ✅ **Any error becomes `Status.Failure`** if not a `MatterStatus` error
+- ✅ **Thermostat and fan `...Change` handlers** put the old value back instead, and the controller gets no status code
 - ✅ **Error messages are preserved** - Original message included in failure
 - ✅ **Using `MatterStatus` errors is optional** - But recommended for better UX
 
@@ -1029,6 +1044,8 @@ public testTimeout(): void {
 | `new Error('Failed')`  | Status.Failure (1)             | Spinner/⚠️ → Revert | "Handler error for ...: Error: Failed"    |
 | Any other error        | Status.Failure (1)             | Spinner/⚠️ → Revert | "Handler error for ...: [error message]"  |
 | Nothing (success)      | Success (0)                    | Updates normally ✅  | No error logged                           |
+
+This table is for commands. A thermostat or fan `...Change` handler that throws sends nothing to the controller - Homebridge logs the error and puts the old value back.
 
 **Key Takeaway:** All errors result in the same Home app behavior (spinner/exclamation → revert to previous state), but using specific `MatterStatus` error types provides **better debugging information in your logs**.
 

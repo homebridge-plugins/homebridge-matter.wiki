@@ -60,6 +60,8 @@ export class NoAutoThermostatAccessory extends BaseMatterAccessory {
       serialNumber: 'THERMO-001',
       manufacturer: 'My Company',
       model: 'Heat/Cool Thermostat',
+      firmwareRevision: '1.0.0',
+      hardwareRevision: '1.0.0',
 
       clusters: {
         thermostat: {
