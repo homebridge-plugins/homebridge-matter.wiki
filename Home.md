@@ -26,7 +26,7 @@ This plugin provides example implementations of Matter device types in Homebridg
 ### Prerequisites
 
 - To use this plugin, you will need to already have:
-  - [Node](https://nodejs.org): latest version of `v22` (at least `v22.12.0`), `v24` or `v26` - any other major version is not supported.
+  - [Node](https://nodejs.org): latest version of `v22` (at least `v22.12.0`, or `v22.20.0` for Homebridge v2.6.0 and later), `v24` or `v26` - any other major version is not supported.
   - [Homebridge](https://homebridge.io): `^2.5.0` - refer to link for more information and installation instructions.
 
 ### Getting Started
