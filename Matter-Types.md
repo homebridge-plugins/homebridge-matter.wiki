@@ -187,6 +187,11 @@ handlers: {
 
 ¹ From Homebridge v2.5.1, and optional: without one, the plain `move`, `step` or `stop` handler is called instead. Brightness changes from Apple Home arrive as `moveToLevelWithOnOff`.
 
+A `moveToLevelWithOnOff` can also turn the device on or off. Which handlers are called depends on the ones you add:
+
+- **With a `moveToLevelWithOnOff` handler**, that handler must switch the power as well. Your `on` and `off` handlers are not called.
+- **With only a `moveToLevel` handler**, that handler gets the level. From Homebridge v2.6.0, your `on` or `off` handler is then called to switch the power.
+
 ## Typed State Interfaces (ClusterStateMap)
 
 `ClusterStateMap` provides typed state interfaces for all known clusters. When you use `updateAccessoryState()` or `getAccessoryState()` with a known cluster name, TypeScript provides autocomplete for valid attribute names:

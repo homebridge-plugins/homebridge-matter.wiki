@@ -154,6 +154,10 @@ handlers: {
 
 </details>
 
+**Turning the light on or off with a brightness change**: `moveToLevelWithOnOff` can also turn the light on or off, and your `on` and `off` handlers are not called for it. For example, when a light is off and you set it to 50%, your handler gets only the level, and should turn the light on at that level. If you add `moveToLevel` instead, then from Homebridge v2.6.0 your `on` or `off` handler is called after it.
+
+**Brightness range**: `currentLevel` runs from 1 to 254. From Homebridge v2.6.0, if you register a light with a level outside its range, Homebridge uses the nearest allowed level and logs a warning. Before that, the accessory failed to register.
+
 Some controllers dim with press-and-hold buttons instead, which send `move`, `step` and `stop` (or their `WithOnOff` versions). Add handlers for those if your light can do it. Homebridge v2.5.0 does not pass the `WithOnOff` versions to your handlers. From v2.5.1 it does, and they are optional: without one, the plain `move`, `step` or `stop` handler is called. See the handler list in [Matter Types](Matter-Types#typed-handler-interfaces-clusterhandlermap).
 
 ---
