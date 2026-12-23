@@ -20,7 +20,7 @@ Controls door lock/unlock operations.
 
 | Attribute         | Type    | Range/Values | Description                                                 |
 |-------------------|---------|--------------|-------------------------------------------------------------|
-| `lockState`       | number  | 0-2          | Current lock state (0=NotFullyLocked, 1=Locked, 2=Unlocked) |
+| `lockState`       | number  | 0-3          | Current lock state (see below)                              |
 | `lockType`        | number  | 0-11         | Type of lock mechanism                                      |
 | `actuatorEnabled` | boolean | true/false   | Whether lock actuator is enabled                            |
 | `operatingMode`   | number  | 0-4          | Current operating mode                                      |
@@ -32,6 +32,7 @@ Controls door lock/unlock operations.
 | 0     | NotFullyLocked  | Lock is not fully engaged      |
 | 1     | Locked          | Lock is fully engaged          |
 | 2     | Unlocked        | Lock is disengaged             |
+| 3     | Unlatched       | Lock is disengaged and the latch is pulled |
 
 **Lock Type Values** (common types):
 
@@ -54,7 +55,7 @@ api.matter?.types.DoorLock.LockType.Mortise
 
 ```typescript
 const lockState = (await api.matter!.getAccessoryState(accessory.UUID, 'doorLock'))?.lockState
-const stateNames = ['NotFullyLocked', 'Locked', 'Unlocked']
+const stateNames = ['NotFullyLocked', 'Locked', 'Unlocked', 'Unlatched']
 log.info(`Lock state: ${stateNames[lockState]}`)
 ```
 
@@ -114,7 +115,7 @@ async function updateLockState(state: 0 | 1 | 2) {
     { lockState: state }
   )
 
-  const stateStr = ['NotFullyLocked', 'Locked', 'Unlocked'][state]
+  const stateStr = ['NotFullyLocked', 'Locked', 'Unlocked', 'Unlatched'][state]
   log.info(`Lock state: ${stateStr}`)
 }
 
@@ -195,7 +196,7 @@ clusters: {
 ```
 
 > [!IMPORTANT]
-> Set `configStatus.liftPositionAware: true` (and `tiltPositionAware: true` for tilt). Homebridge picks the Lift and Tilt features from the position attributes you declare, but only adds `PositionAwareLift` / `PositionAwareTilt` when these flags are `true` - and without those features the position attributes do not exist.
+> Homebridge adds the lift and tilt features from the position attributes you declare. Before v2.5.1 you also had to set `configStatus.liftPositionAware: true` (or `tiltPositionAware: true` for tilt) - without it, the position attributes did not exist.
 
 #### Reading State
 

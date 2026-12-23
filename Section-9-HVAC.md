@@ -144,13 +144,14 @@ Three consequences of AutoMode being gone, all of which make life simpler:
   gap of exactly 2.0°C.** So a thermostat using the full range cannot have a
   deadband above `20`. To use `25` you would have to lower
   `maxHeatSetpointLimit` to `2950` to make room for it.
-- Getting this wrong is not rejected when the accessory is created. The device
-  registers happily and then **every** setpoint change fails with
-  `Thermostat setpoints could not be reconciled within the configured limits`,
-  while changing the system mode still works — which makes it look like a
-  setpoint problem rather than a configuration one. Homebridge v2.3.0 and later
-  spots it at startup and warns with the offending numbers, so check the log
+- Getting this wrong is not rejected when the accessory is created. Homebridge
+  v2.3.0 and later warns at startup with the offending numbers, so check the log
   from when the accessory was set up.
+  - On Homebridge v2.6.0, the limits are then moved so they fit, so they may not
+    be the ones you set.
+  - On older versions, **every** setpoint change can fail with
+    `Thermostat setpoints could not be reconciled within the configured limits`,
+    while changing the system mode still works.
 - Example: heat at 20°C, cool at 24°C — a 4°C gap, comfortably above the minimum
 
 **Occupancy Feature**:
