@@ -32,7 +32,7 @@ Solar Power, Battery Storage and the EV Charger are **composed** devices: the pa
 > [!IMPORTANT]
 > A composed energy device must have **exactly** the parts the spec lists, with the attributes it lists for each. matter.js checks this when the accessory registers and logs any gap as `violates device type requirements`, naming the missing attribute or feature. Run Homebridge with `-D` and check the log after adding one.
 >
-> When testing a change, start from fresh storage or remove the cached accessory first. A restored accessory keeps its cached state, so new `clusters` values never reach it.
+> When testing a change, start from fresh storage or remove the cached accessory first. A restored accessory keeps its cached state. From Homebridge v2.5.1, only the `clusters` values you declare differently from last time are used.
 
 ### `DeviceEnergyManagement` Features
 

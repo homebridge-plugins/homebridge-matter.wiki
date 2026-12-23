@@ -21,7 +21,7 @@ Matter devices in Homebridge are **virtual devices** that bridge your physical I
 - Both protocols automatically update the state after handlers complete successfully
 - Matter's `registerPlatformAccessories()`, `unregisterPlatformAccessories()`, and `updatePlatformAccessories()` are **async** (unlike HAP's synchronous equivalents)
 - Matter provides `updateAccessoryState()` and `getAccessoryState()` methods (async) for state management - these don't exist in HAP
-- **Matter needs every accessory registered on every start**, including the ones restored from the cache - unlike HAP, where a restored accessory is ready after `configureAccessory()`. Handlers cannot be cached, so a restored accessory fails every command until it is registered again (it keeps its cached state)
+- **Matter needs every accessory registered on every start**, including the ones restored from the cache - unlike HAP, where a restored accessory is ready after `configureAccessory()`. Handlers are functions and cannot be cached, so until a restored accessory is registered again, commands do not reach your plugin. From Homebridge v2.5.1 most commands still change the state shown in the Home app, so the app and the real device can disagree (door locks fail the command instead). It keeps its cached state
 
 ## Working with `api.matter`
 
@@ -30,7 +30,7 @@ Homebridge 2.0 types `api.matter` as **`MatterAPI | undefined`** — Homebridge 
 ### Pattern 1 — Defensive (works whether or not Matter is enabled)
 
 ```typescript
-api.matter?.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, accessories)
+await api.matter?.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, accessories)
 const uuid = api.matter?.uuid.generate('my-light')
 ```
 

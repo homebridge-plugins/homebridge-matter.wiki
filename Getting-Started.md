@@ -27,6 +27,7 @@ export function registerMyDevice(api: API) {
     // State: Initial values for all cluster attributes
     // These values are only used when the accessory is first created
     // After that, Homebridge automatically persists and restores state across restarts
+    // (from v2.5.1, a value you declare differently from last time is used)
     clusters: {
       onOff: {
         onOff: false, // Initial state (only used on first creation)
@@ -67,10 +68,10 @@ const matter = api.matter! // see "Working with api.matter"
 }
 ```
 
-**Length limits**: Matter allows at most **32 characters** for `displayName`, `serialNumber`, `manufacturer` and `model`. From Homebridge v2.5.0, a longer value on a bridged accessory is shortened to fit, and the log says which property was cut, for example:
+**Length limits**: Matter allows at most **32 bytes** for `displayName`, `serialNumber`, `manufacturer` and `model`. Plain letters and numbers are one byte each, but a letter like `é` is two, and an emoji is four or more. From Homebridge v2.5.0, a longer value on a bridged accessory is shortened to fit, and the log says which property was cut, for example:
 
 ```
-Matter accessory "Living Room Light": model is longer than the 32 characters Matter allows, so it has been shortened to "..."
+Matter accessory "Living Room Light": model is longer than the 32 bytes Matter allows, so it has been shortened to "..."
 ```
 
 Before v2.5.0, the accessory failed to register with a constraint error naming the Matter attribute (such as `productName`) rather than your property. Keep these values short so nothing is cut.
@@ -211,6 +212,7 @@ clusters: {
 - These values are **initial/default values only** - used when the accessory is first created
 - Once created, Homebridge **automatically persists** all state changes
 - On restart, Homebridge **restores the last known state**, not these initial values
+- Exception, from Homebridge v2.5.1: a value you declare differently from the last time you registered the accessory is treated as a new setting, and is used. For example, change `maxLevel` from 254 to 200 and a restored light gets 200
 - State persists across Homebridge restarts, updates, and system reboots
 - This works the same way as HAP - you don't need to manually save/restore state
 
@@ -301,17 +303,22 @@ export class MyPlatform implements DynamicPlatformPlugin {
     this.matter = this.api.matter! // safe past the guard above
 
     this.api.on('didFinishLaunching', async () => {
-      // Build an accessory, with its handlers, for every device - cached or not
-      const accessories = this.discoverDevices().map(device => this.createAccessory(device))
+      // Always catch errors here: a failed promise that nobody catches stops Homebridge
+      try {
+        // Build an accessory, with its handlers, for every device - cached or not
+        const accessories = this.discoverDevices().map(device => this.createAccessory(device))
 
-      // Register them all, every start
-      await this.matter.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, accessories)
+        // Register them all, every start
+        await this.matter.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, accessories)
 
-      // Restored accessories keep their cached state - bring them up to date now
-      for (const accessory of accessories) {
-        if (this.matterAccessories.has(accessory.UUID)) {
-          await this.refreshState(accessory)
+        // Restored accessories keep their cached state - bring them up to date now
+        for (const accessory of accessories) {
+          if (this.matterAccessories.has(accessory.UUID)) {
+            await this.refreshState(accessory)
+          }
         }
+      } catch (error) {
+        this.log.error('Could not register the Matter accessories:', error)
       }
     })
   }
@@ -337,6 +344,6 @@ export class MyPlatform implements DynamicPlatformPlugin {
 ### How It Works
 
 - **Cached accessories**: On restart, Homebridge restores previously registered accessories from cache and calls `configureMatterAccessory()` on your plugin for each one. Use this callback to collect the restored accessories (e.g. store them in a map) so your plugin can reference them later. Keep this callback fast — avoid setting up event handlers here.
-- **Register every accessory, every start**: Call `registerPlatformAccessories()` in `didFinishLaunching` for every accessory, including the restored ones. Handlers are functions, so they cannot be cached - a restored accessory answers every command with a failure until it is registered again with its handlers.
-- **Restored state is kept**: A restored accessory keeps its cached state. The `clusters` you pass are the starting state for a **new** accessory only. To set the current state of a restored accessory, call `updateAccessoryState()` once the `registerPlatformAccessories()` promise resolves.
+- **Register every accessory, every start**: Call `registerPlatformAccessories()` in `didFinishLaunching` for every accessory, including the restored ones. Handlers are functions and cannot be cached, so until a restored accessory is registered again, commands do not reach your plugin. From Homebridge v2.5.1 most commands still change the state shown in the Home app, so the app and the real device can disagree (door locks fail the command instead).
+- **Restored state is kept**: A restored accessory keeps its cached state. The `clusters` you pass are the starting state for a **new** accessory only. Exception, from Homebridge v2.5.1: a value you declare differently from the last time you registered the accessory is treated as a new setting, and is used. To set the current state of a restored accessory, call `updateAccessoryState()` once the `registerPlatformAccessories()` promise resolves.
 - **Different from HAP**: In HAP, a restored accessory is ready as soon as `configureAccessory()` has run, and you only register new ones. In Matter, `configureMatterAccessory()` only hands you the cached accessory - registering it again is what brings it back to life.  

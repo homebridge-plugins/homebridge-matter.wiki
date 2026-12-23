@@ -10,23 +10,28 @@ Unlike HAP, a Matter accessory restored from the cache is **not** ready to use o
 export class MyPlatform implements DynamicPlatformPlugin {
   private readonly cachedAccessories = new Map<string, MatterAccessory>()
 
-  constructor(private readonly api: API) {
+  constructor(private readonly log: Logging, _config: PlatformConfig, private readonly api: API) {
     this.api.on('didFinishLaunching', async () => {
-      // Build every accessory the plugin should expose - new ones and cached ones alike
-      const accessories = this.discoverAccessories()
+      // Always catch errors here: a failed promise that nobody catches stops Homebridge
+      try {
+        // Build every accessory the plugin should expose - new ones and cached ones alike
+        const accessories = this.discoverAccessories()
 
-      // Register them all, every start
-      await this.api.matter?.registerPlatformAccessories(
-        PLUGIN_NAME,
-        PLATFORM_NAME,
-        accessories
-      )
+        // Register them all, every start
+        await this.api.matter?.registerPlatformAccessories(
+          PLUGIN_NAME,
+          PLATFORM_NAME,
+          accessories
+        )
 
-      // Once registered, bring each restored accessory up to date
-      for (const accessory of accessories) {
-        if (this.cachedAccessories.has(accessory.UUID)) {
-          await this.api.matter?.updateAccessoryState(accessory.UUID, 'onOff', { onOff: this.readDevicePower(accessory) })
+        // Once registered, bring each restored accessory up to date
+        for (const accessory of accessories) {
+          if (this.cachedAccessories.has(accessory.UUID)) {
+            await this.api.matter?.updateAccessoryState(accessory.UUID, 'onOff', { onOff: this.readDevicePower(accessory) })
+          }
         }
+      } catch (error) {
+        this.log.error('Could not register the Matter accessories:', error)
       }
     })
   }
@@ -39,8 +44,8 @@ export class MyPlatform implements DynamicPlatformPlugin {
 ```
 
 **Why this matters:**
-- Handlers are functions, so they cannot be saved in the cache. A restored accessory answers every command with a failure until it is registered again with its handlers.
-- A restored accessory keeps its cached state. The `clusters` values you pass are only the starting state for a **new** accessory, so they will not overwrite what the cache holds.
+- Handlers are functions and cannot be cached, so until a restored accessory is registered again, commands do not reach your plugin. From Homebridge v2.5.1 most commands still change the state shown in the Home app, so the app and the real device can disagree (door locks fail the command instead).
+- A restored accessory keeps its cached state. The `clusters` values you pass are only the starting state for a **new** accessory, so they will not overwrite what the cache holds. Exception, from Homebridge v2.5.1: a value you declare differently from the last time you registered the accessory is treated as a new setting, and is used.
 - To set the current state of a restored accessory, call `updateAccessoryState()` once the `registerPlatformAccessories()` promise has resolved.
 
 ### 2. Always Compare Before Updating
@@ -92,7 +97,7 @@ setInterval(async () => {
 
 **Attribute-controlling handlers** (like `on()`, `off()`, `moveToLevel()`) automatically update their own attribute. Only manually update OTHER attributes (side effects) or for external changes (Flow B).
 
-**Command/action handlers** (like `pause()`, `resume()`, `start()`) don't have automatic updates and MUST manually update state.
+**Command/action handlers** (like `pause()`, `resume()`) don't have automatic updates and MUST manually update state.
 
 #### Examples
 
@@ -353,6 +358,6 @@ Add the `supports-matter` keyword to your plugin's `package.json`, next to the `
 
 From Homebridge UI v5.28.0, plugins with this keyword show a Matter badge on their plugin card, so users can see which plugins expose accessories to Matter before installing.
 
-Only add it if your plugin registers Matter accessories itself. It is not needed for plugins that only produce HAP accessories, as Homebridge can bridge those to Matter anyway.
+Only add it if your plugin registers Matter accessories itself. It is not for plugins that only produce HAP accessories. Homebridge does not turn those into Matter accessories.
 
 See [Matter Plugins](https://github.com/homebridge/homebridge/wiki/Matter-Plugins) for more detail.
